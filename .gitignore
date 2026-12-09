@@ -1,10 +1,14 @@
-investor_trend.csv
-deal_rank.csv
-etf/.krx_cookies.json
-etf/run_daily.log
-earnings/run_daily.log
-earnings/transcripts/
-serve_dashboard.log
 *.pem
 __pycache__/
 *.pyc
+*.log
+etf/.krx_cookies.json
+earnings/transcripts/
+financials/cache/
+macro/cache/
+credentials.json
+# 유튜브 en/ko 스크립트 전문: 저작권 있는 원 콘텐츠라 저장소/서버에 올리지 않는다
+youtube/*/*/en/
+youtube/*/*/ko/
+# 뉴스 원문 스니펫: 로컬 전용(요약 작성용), 서버에 올리지 않는다
+news/news_raw.csv

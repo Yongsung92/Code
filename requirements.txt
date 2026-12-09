@@ -1,3 +1,14 @@
+# 공통 / 배치 (python run.py)
 requests
-beautifulsoup4
-keyring
+beautifulsoup4   # dart
+lxml             # macro RPO, financials EDGAR XBRL 파싱
+keyring          # dart, etf 자격증명 (save_credentials.py)
+pandas           # flow RSI 계산
+openpyxl         # macro 뉴욕 연은 기대인플레이션 엑셀
+selenium         # etf KRX 자동 로그인
+webdriver-manager
+
+# 구루/기업 탭 영상 추가할 때만 (youtube/person_transcripts.py, ffmpeg 필요)
+yt-dlp
+openai-whisper
+pypdf

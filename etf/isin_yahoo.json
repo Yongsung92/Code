@@ -1,0 +1,822 @@
+{
+ "AU0000185993": {
+  "name": "IREN LTD",
+  "symbol": "IREN"
+ },
+ "CA0585861085": {
+  "name": "BALLARD POWER SYSTEMS INC",
+  "symbol": "BLDP.TO"
+ },
+ "CA13321L1085": {
+  "name": "CAMECO CORP",
+  "symbol": "CCO.TO"
+ },
+ "CA2926717083": {
+  "name": "ENERGY FUELS INC",
+  "symbol": "EFR.TO"
+ },
+ "CNE100000296": {
+  "name": "BYD CO LTD-H",
+  "symbol": "1211.HK"
+ },
+ "CNE100000ML7": {
+  "name": "NAURA TECHNOLOGY GROUP CO-A",
+  "symbol": "002371.SZ"
+ },
+ "CNE1000018M7": {
+  "name": "SUNGROW POWER SUPPLY CO LT-A",
+  "symbol": "300274.SZ"
+ },
+ "CNE100001CY9": {
+  "name": "ZHONGJI INNOLIGHT CO LTD-A",
+  "symbol": "300308.SZ"
+ },
+ "CNE100001T80": {
+  "name": "CGN POWER CO LTD-H",
+  "symbol": "1816.HK"
+ },
+ "CNE100002615": {
+  "name": "EOPTOLINK TECHNOLOGY INC L-A",
+  "symbol": "300502.SZ"
+ },
+ "CNE1000031W9": {
+  "name": "GANFENG LITHIUM GROUP CO L-H",
+  "symbol": "1772.HK"
+ },
+ "CNE100005K77": {
+  "name": "ZHEJIANG LEAPMOTOR TECHNOLOG",
+  "symbol": "9863.HK"
+ },
+ "CNE100006CQ4": {
+  "name": "UBTECH ROBOTICS CORP LTD-H",
+  "symbol": "9880.HK"
+ },
+ "CNE100007DH9": {
+  "name": "Z AI CO LTD",
+  "symbol": "2513.HK"
+ },
+ "DE000A0D6554": {
+  "name": "NORDEX SE",
+  "symbol": "NDX1.DE"
+ },
+ "DE000A0DJ6J9": {
+  "name": "SMA Solar Technology AG",
+  "symbol": "S92.DE"
+ },
+ "DE000ENER6Y0": {
+  "name": "SIEMENS ENERGY",
+  "symbol": "ENR.DE"
+ },
+ "DK0060094928": {
+  "name": "ORSTED A/S",
+  "symbol": "ORSTED.CO"
+ },
+ "DK0061539921": {
+  "name": "VESTAS WIND SYSTEMS A/S",
+  "symbol": "VWS.CO"
+ },
+ "DK0064307839": {
+  "name": "Orsted AS",
+  "symbol": "ORSTED.CO"
+ },
+ "FR0000044448": {
+  "name": "Nexans SA",
+  "symbol": "NEX.PA"
+ },
+ "FR0000121972": {
+  "name": "SCHNEIDER ELECTRIC SE",
+  "symbol": "SU.PA"
+ },
+ "HK0000218211": {
+  "name": "HUA HONG GRACE SEMICONDUCTOR",
+  "symbol": "1347.HK"
+ },
+ "IE00B4BNMY34": {
+  "name": "ACCENTURE PLC-CL A",
+  "symbol": "ACN"
+ },
+ "IE00B8KQN827": {
+  "name": "EATON CORP PLC",
+  "symbol": "ETN"
+ },
+ "IE00BKVD2N49": {
+  "name": "SEAGATE TECHNOLOGY HOLDINGS",
+  "symbol": "STX"
+ },
+ "IL0010823792": {
+  "name": "TOWER SEMICONDUCTOR LTD",
+  "symbol": "TSEM"
+ },
+ "IL0010958192": {
+  "name": "PERION NETWORK LTD",
+  "symbol": "PERI"
+ },
+ "JP3122400009": {
+  "name": "ADVANTEST CORP",
+  "symbol": "6857.T"
+ },
+ "JP3236330001": {
+  "name": "KIOXIA HOLDINGS CORP",
+  "symbol": "285A.T"
+ },
+ "JP3811000003": {
+  "name": "FUJIKURA LTD",
+  "symbol": "5803.T"
+ },
+ "JP3818000006": {
+  "name": "FUJITSU LIMITED",
+  "symbol": "6702.T"
+ },
+ "JP3914400001": {
+  "name": "MURATA MANUFACTURING CO LTD",
+  "symbol": "6981.T"
+ },
+ "KYG017191142": {
+  "name": "ALIBABA GROUP HOLDING LTD",
+  "symbol": "9988.HK"
+ },
+ "KYG037AX1015": {
+  "name": "AMBARELLA INC",
+  "symbol": "AMBA"
+ },
+ "KYG1644A1004": {
+  "name": "BRIGHT SMART SECURITIES AND",
+  "symbol": "1428.HK"
+ },
+ "KYG2029E1052": {
+  "name": "CGN MINING CO LTD",
+  "symbol": "1164.HK"
+ },
+ "KYG254571055": {
+  "name": "CREDO TECHNOLOGY GROUP HOLDI",
+  "symbol": "CRDO"
+ },
+ "KYG4602S1057": {
+  "name": "HORIZON ROBOTICS INC",
+  "symbol": "9660.HK"
+ },
+ "KYG6181S1093": {
+  "name": "MINIMAX GROUP INC",
+  "symbol": "0100.HK"
+ },
+ "KYG8020E1199": {
+  "name": "SEMICONDUCTOR MANUFACTURING",
+  "symbol": "0981.HK"
+ },
+ "KYG875721634": {
+  "name": "TENCENT HOLDINGS LTD",
+  "symbol": "0700.HK"
+ },
+ "KYG8976D1079": {
+  "name": "Toyo Co Ltd",
+  "symbol": "TOYO"
+ },
+ "KYG9830T1067": {
+  "name": "XIAOMI CORP-CLASS B",
+  "symbol": "1810.HK"
+ },
+ "NL0009538784": {
+  "name": "NXP SEMICONDUCTORS NV",
+  "symbol": "NXPI"
+ },
+ "NL0009805522": {
+  "name": "NEBIUS GROUP NV",
+  "symbol": "NBIS"
+ },
+ "US00217D1000": {
+  "name": "AST SPACEMOBILE INC",
+  "symbol": "ASTS"
+ },
+ "US00246W1036": {
+  "name": "AXT INC",
+  "symbol": "AXTI"
+ },
+ "US00724F1012": {
+  "name": "ADOBE INC",
+  "symbol": "ADBE"
+ },
+ "US00760J1088": {
+  "name": "AEHR TEST SYSTEMS",
+  "symbol": "AEHR"
+ },
+ "US0079031078": {
+  "name": "ADVANCED MICRO DEVICES",
+  "symbol": "AMD"
+ },
+ "US0079731008": {
+  "name": "ADV ENERGY INDS",
+  "symbol": "AEIS"
+ },
+ "US0126531013": {
+  "name": "ALBEMARLE CORP",
+  "symbol": "ALB"
+ },
+ "US01609W1027": {
+  "name": "ALIBABA GROUP HOLDING-SP ADR",
+  "symbol": "BABA"
+ },
+ "US02079K1079": {
+  "name": "ALPHABET INC-CL C",
+  "symbol": "GOOG"
+ },
+ "US02156V1098": {
+  "name": "OKLO INC",
+  "symbol": "OKLO"
+ },
+ "US0231351067": {
+  "name": "AMAZON.COM INC",
+  "symbol": "AMZN"
+ },
+ "US0316521006": {
+  "name": "AMKOR TECHNOLOGY INC",
+  "symbol": "AMKR"
+ },
+ "US0326541051": {
+  "name": "ANALOG DEVICES",
+  "symbol": "ADI"
+ },
+ "US03703U1079": {
+  "name": "ANTHROPIC PBC-CL A",
+  "symbol": "ANT"
+ },
+ "US0378331005": {
+  "name": "APPLE INC",
+  "symbol": "AAPL"
+ },
+ "US03823U1025": {
+  "name": "APPLIED OPTOELECTRONICS INC",
+  "symbol": "AAOI"
+ },
+ "US03831W1080": {
+  "name": "APPLOVIN CORP-CLASS A",
+  "symbol": "APP"
+ },
+ "US03957W1062": {
+  "name": "Archrock Inc",
+  "symbol": "AROC"
+ },
+ "US0396531008": {
+  "name": "ARCOSA INC",
+  "symbol": "ACA"
+ },
+ "US0404131064": {
+  "name": "ARISTA NETWORKS INC",
+  "symbol": "ANET"
+ },
+ "US0404132054": {
+  "name": "ARISTA NETWORKS INC",
+  "symbol": "ANET"
+ },
+ "US04041L1061": {
+  "name": "Aris Water Solutions Inc",
+  "symbol": "ARIS"
+ },
+ "US0420682058": {
+  "name": "ARM HOLDINGS PLC-ADR",
+  "symbol": "ARM"
+ },
+ "US04271T1007": {
+  "name": "ARRAY TECHNOLOGIES INC",
+  "symbol": "ARRY"
+ },
+ "US04626A1034": {
+  "name": "ASTERA LABS INC",
+  "symbol": "ALAB"
+ },
+ "US05605H1005": {
+  "name": "BWX TECHNOLOGIES INC",
+  "symbol": "BWXT"
+ },
+ "US0567521085": {
+  "name": "BAIDU INC - SPON ADR",
+  "symbol": "BIDU"
+ },
+ "US05722G1004": {
+  "name": "BAKER HUGHES CO",
+  "symbol": "BKR"
+ },
+ "US08975B1098": {
+  "name": "BIGBEAR.AI HOLDINGS INC",
+  "symbol": "BBAI"
+ },
+ "US0937121079": {
+  "name": "BLOOM ENERGY CORP- A",
+  "symbol": "BE"
+ },
+ "US11135F1012": {
+  "name": "BROADCOM INC",
+  "symbol": "AVGO"
+ },
+ "US12430A1025": {
+  "name": "BUZZFEED INC",
+  "symbol": "BZFD"
+ },
+ "US12468P1049": {
+  "name": "C3.AI INC-A",
+  "symbol": "AI"
+ },
+ "US12738K1097": {
+  "name": "Cadeler A/S",
+  "symbol": "CDLR"
+ },
+ "US15643U1043": {
+  "name": "CENTRUS ENERGY CORP-CLASS A",
+  "symbol": "LEU"
+ },
+ "US16115Q3083": {
+  "name": "Chart Industries Inc",
+  "symbol": "GTLS"
+ },
+ "US16411R2085": {
+  "name": "CHENIERE ENERGY INC",
+  "symbol": "LNG"
+ },
+ "US1717793095": {
+  "name": "CIENA CORP",
+  "symbol": "CIEN"
+ },
+ "US17253J1060": {
+  "name": "CIPHER MINING INC",
+  "symbol": "CIFR"
+ },
+ "US1725731079": {
+  "name": "CIRCLE INTERNET GROUP INC",
+  "symbol": "CRCL"
+ },
+ "US18915M1071": {
+  "name": "CLOUDFLARE INC - CLASS A",
+  "symbol": "NET"
+ },
+ "US19247G1076": {
+  "name": "COHERENT CORP",
+  "symbol": "COHR"
+ },
+ "US19260Q1076": {
+  "name": "COINBASE GLOBAL INC -CLASS A",
+  "symbol": "COIN"
+ },
+ "US1999081045": {
+  "name": "Comfort Systems USA Inc",
+  "symbol": "FIX"
+ },
+ "US21037T1097": {
+  "name": "CONSTELLATION ENERGY",
+  "symbol": "CEG"
+ },
+ "US21873S1087": {
+  "name": "COREWEAVE INC-CL A",
+  "symbol": "CRWV"
+ },
+ "US21874A1060": {
+  "name": "CORE SCIENTIFIC INC",
+  "symbol": "CORZ"
+ },
+ "US2193501051": {
+  "name": "CORNING INC",
+  "symbol": "GLW"
+ },
+ "US22266T1097": {
+  "name": "COUPANG INC",
+  "symbol": "CPNG"
+ },
+ "US22788C1053": {
+  "name": "CROWDSTRIKE HOLDINGS INC - A",
+  "symbol": "CRWD"
+ },
+ "US23804L1035": {
+  "name": "DATADOG INC - CLASS A",
+  "symbol": "DDOG"
+ },
+ "US24703L2025": {
+  "name": "DELL TECHNOLOGIES -C",
+  "symbol": "DELL"
+ },
+ "US25063F1075": {
+  "name": "DESTINY TECH100 INC",
+  "symbol": "DXYZ"
+ },
+ "US26740W1099": {
+  "name": "D-WAVE QUANTUM INC",
+  "symbol": "QBTS"
+ },
+ "US26884L1098": {
+  "name": "EQT CORP",
+  "symbol": "EQT"
+ },
+ "US2786421030": {
+  "name": "EBAY INC",
+  "symbol": "EBAY"
+ },
+ "US2787681061": {
+  "name": "ECHOSTAR CORP-A",
+  "symbol": "ECHO"
+ },
+ "US29355A1079": {
+  "name": "Enphase Energy Inc",
+  "symbol": "ENPH"
+ },
+ "US29415C1018": {
+  "name": "EOS ENERGY ENTERPRISES INC",
+  "symbol": "EOSE"
+ },
+ "US30303M1027": {
+  "name": "META PLATFORMS INC-CLASS A",
+  "symbol": "META"
+ },
+ "US3364331070": {
+  "name": "FIRST SOLAR INC",
+  "symbol": "FSLR"
+ },
+ "US34379V1035": {
+  "name": "FLUENCE ENERGY INC",
+  "symbol": "FLNC"
+ },
+ "US34631F1021": {
+  "name": "Forgent Power Solutions Inc",
+  "symbol": "FPS"
+ },
+ "US3463751087": {
+  "name": "FORMFACTOR INC",
+  "symbol": "FORM"
+ },
+ "US35834F1049": {
+  "name": "T1 Energy Inc",
+  "symbol": "TE"
+ },
+ "US36828A1016": {
+  "name": "GE Vernova LLC",
+  "symbol": "GEV"
+ },
+ "US3687361044": {
+  "name": "GENERAC HOLDINGS INC",
+  "symbol": "GNRC"
+ },
+ "US3696043013": {
+  "name": "GENERAL ELECTRIC CO",
+  "symbol": "GE"
+ },
+ "US3742751056": {
+  "name": "GETTY IMAGES HOLDINGS INC",
+  "symbol": "GETY"
+ },
+ "US37637K1088": {
+  "name": "GITLAB INC-CL A",
+  "symbol": "GTLB"
+ },
+ "US44980X1090": {
+  "name": "IPG PHOTONICS CORP",
+  "symbol": "IPGP"
+ },
+ "US4576422053": {
+  "name": "INNODATA INC",
+  "symbol": "INOD"
+ },
+ "US4581401001": {
+  "name": "INTEL CORP",
+  "symbol": "INTC"
+ },
+ "US4592001014": {
+  "name": "INTL BUSINESS MACHINES CORP",
+  "symbol": "IBM"
+ },
+ "US46120E6023": {
+  "name": "INTUITIVE SURGICAL INC",
+  "symbol": "ISRG"
+ },
+ "US46222L1089": {
+  "name": "IONQ INC",
+  "symbol": "IONQ"
+ },
+ "US49456B1017": {
+  "name": "KINDER MORGAN INC",
+  "symbol": "KMI"
+ },
+ "US50012A1088": {
+  "name": "Kodiak Gas Services Inc",
+  "symbol": "KGS"
+ },
+ "US52567D1072": {
+  "name": "LEMONADE INC",
+  "symbol": "LMND"
+ },
+ "US55024U1097": {
+  "name": "LUMENTUM HOLDINGS INC",
+  "symbol": "LITE"
+ },
+ "US5533681012": {
+  "name": "MP MATERIALS CL A ORD",
+  "symbol": "MP"
+ },
+ "US5738741041": {
+  "name": "MARVELL TECHNOLOGY INC",
+  "symbol": "MRVL"
+ },
+ "US58733R1023": {
+  "name": "MERCADOLIBRE INC",
+  "symbol": "MELI"
+ },
+ "US5949181045": {
+  "name": "MICROSOFT CORP",
+  "symbol": "MSFT"
+ },
+ "US5949724083": {
+  "name": "STRATEGY INC",
+  "symbol": "MSTR"
+ },
+ "US5951121038": {
+  "name": "MICRON TECHNOLOGY INC",
+  "symbol": "MU"
+ },
+ "US60741F1049": {
+  "name": "MOBILEYE GLOBAL INC-A",
+  "symbol": "MBLY"
+ },
+ "US60937P1066": {
+  "name": "MONGODB INC",
+  "symbol": "MDB"
+ },
+ "US6323071042": {
+  "name": "NATERA INC",
+  "symbol": "NTRA"
+ },
+ "US63942X1063": {
+  "name": "NAVITAS SEMICONDUCTOR CORP",
+  "symbol": "NVTS"
+ },
+ "US64081V1098": {
+  "name": "NERDY INC",
+  "symbol": "NRDY"
+ },
+ "US64110D1046": {
+  "name": "NETAPP INC",
+  "symbol": "NTAP"
+ },
+ "US65290E1010": {
+  "name": "Nextpower Inc",
+  "symbol": "NXT"
+ },
+ "US65339F1012": {
+  "name": "NEXTERA ENERGY INC",
+  "symbol": "NEE"
+ },
+ "US67066G1040": {
+  "name": "NVIDIA CORP",
+  "symbol": "NVDA"
+ },
+ "US67079K1007": {
+  "name": "NUSCALE POWER CORP",
+  "symbol": "SMR"
+ },
+ "US6792951054": {
+  "name": "OKTA INC",
+  "symbol": "OKTA"
+ },
+ "US6821891057": {
+  "name": "ON SEMICONDUCTOR",
+  "symbol": "ON"
+ },
+ "US68389X1054": {
+  "name": "ORACLE CORP",
+  "symbol": "ORCL"
+ },
+ "US69608A1088": {
+  "name": "PALANTIR TECHNOLOGIES INC-A",
+  "symbol": "PLTR"
+ },
+ "US6974351057": {
+  "name": "PALO ALTO NETWORKS INC",
+  "symbol": "PANW"
+ },
+ "US7223041028": {
+  "name": "PDD HOLDINGS INC",
+  "symbol": "PDD"
+ },
+ "US72352L1061": {
+  "name": "PINTEREST INC- CLASS A",
+  "symbol": "PINS"
+ },
+ "US72703X1063": {
+  "name": "PLANET LABS PBC",
+  "symbol": "PL"
+ },
+ "US72919P2020": {
+  "name": "Plug Power Inc",
+  "symbol": "PLUG"
+ },
+ "US7391281067": {
+  "name": "POWELL INDUSTRIES INC",
+  "symbol": "POWL"
+ },
+ "US74624M1027": {
+  "name": "EVERPURE INC-A",
+  "symbol": "P"
+ },
+ "US7475251036": {
+  "name": "QUALCOMM INC",
+  "symbol": "QCOM"
+ },
+ "US74762E1029": {
+  "name": "Quanta Services Inc",
+  "symbol": "PWR"
+ },
+ "US74766W1080": {
+  "name": "QUANTUM COMPUTING INC",
+  "symbol": "QUBT"
+ },
+ "US74768A1043": {
+  "name": "QUANTINUUM INC-A",
+  "symbol": "QNT"
+ },
+ "US75629V1044": {
+  "name": "RECURSION PHARMACEUTICALS-A",
+  "symbol": "RXRX"
+ },
+ "US75734B1008": {
+  "name": "REDDIT INC-CL A",
+  "symbol": "RDDT"
+ },
+ "US7595301083": {
+  "name": "RELX PLC - SPON ADR",
+  "symbol": "RELX"
+ },
+ "US76655K1034": {
+  "name": "RIGETTI COMPUTING INC",
+  "symbol": "RGTI"
+ },
+ "US7707001027": {
+  "name": "ROBINHOOD MARKETS INC - A",
+  "symbol": "HOOD"
+ },
+ "US7710491033": {
+  "name": "ROBLOX CORP -CLASS A",
+  "symbol": "RBLX"
+ },
+ "US7731211089": {
+  "name": "ROCKET LAB CORP",
+  "symbol": "RKLB"
+ },
+ "US7766961061": {
+  "name": "ROPER TECHNOLOGIES INC",
+  "symbol": "ROP"
+ },
+ "US78392B2060": {
+  "name": "SK HYNIX INC-ADR",
+  "symbol": "SKHY"
+ },
+ "US79466L3024": {
+  "name": "SALESFORCE INC",
+  "symbol": "CRM"
+ },
+ "US80004C2008": {
+  "name": "SANDISK CORP",
+  "symbol": "SNDK"
+ },
+ "US8030542042": {
+  "name": "SAP SE-SPONSORED ADR",
+  "symbol": "SAP"
+ },
+ "US80810D1037": {
+  "name": "SCHRODINGER INC",
+  "symbol": "SDGR"
+ },
+ "US81141R1005": {
+  "name": "SEA LTD-ADR",
+  "symbol": "SE"
+ },
+ "US81758H1068": {
+  "name": "SERVE ROBOTICS INC",
+  "symbol": "SERV"
+ },
+ "US81762P1021": {
+  "name": "SERVICENOW INC",
+  "symbol": "NOW"
+ },
+ "US82489W1071": {
+  "name": "SHOALS TECHNOLOGIES GROUP -A",
+  "symbol": "SHLS"
+ },
+ "US8256901005": {
+  "name": "SHUTTERSTOCK INC",
+  "symbol": "SSTK"
+ },
+ "US82706C1080": {
+  "name": "SILICON MOTION TECHNOL-ADR",
+  "symbol": "SIMO"
+ },
+ "US8334451098": {
+  "name": "SNOWFLAKE INC",
+  "symbol": "SNOW"
+ },
+ "US83417M1045": {
+  "name": "SOLAREDGE TECHNOLOGIES INC",
+  "symbol": "SEDG"
+ },
+ "US83418M1036": {
+  "name": "Solaris Energy Infrastructure Inc",
+  "symbol": "SEI"
+ },
+ "US8361001071": {
+  "name": "SOUNDHOUND AI INC-A",
+  "symbol": "SOUN"
+ },
+ "US84615Q1031": {
+  "name": "SPACE EXPLORATION TECHN-CL A",
+  "symbol": "SPCX"
+ },
+ "US85208T1079": {
+  "name": "SPRINKLR INC-A",
+  "symbol": "CXM"
+ },
+ "US8610121027": {
+  "name": "STMICROELECTRONICS NV-NY SHS",
+  "symbol": "STM"
+ },
+ "US86771W1053": {
+  "name": "Sunrun Inc",
+  "symbol": "RUN"
+ },
+ "US86800U1043": {
+  "name": "SUPER MICRO COMPUTER INC",
+  "symbol": "SMCI"
+ },
+ "US8740391003": {
+  "name": "TAIWAN SEMICONDUCTOR-SP ADR",
+  "symbol": "TSM"
+ },
+ "US87422Q1094": {
+  "name": "Talen Energy Corp",
+  "symbol": "TLN"
+ },
+ "US88023B1035": {
+  "name": "TEMPUS AI INC-CL A",
+  "symbol": "TEM"
+ },
+ "US8807701029": {
+  "name": "TERADYNE INC",
+  "symbol": "TER"
+ },
+ "US88160R1014": {
+  "name": "TESLA INC",
+  "symbol": "TSLA"
+ },
+ "US8825081040": {
+  "name": "TEXAS INSTRUMENTS",
+  "symbol": "TXN"
+ },
+ "US90138F1021": {
+  "name": "TWILIO INC - A",
+  "symbol": "TWLO"
+ },
+ "US90364P1057": {
+  "name": "UIPATH INC - CLASS A",
+  "symbol": "PATH"
+ },
+ "US9115491030": {
+  "name": "UNITED STATES ANTIMONY CORP",
+  "symbol": "UAMY"
+ },
+ "US9168961038": {
+  "name": "URANIUM ENERGY CORP",
+  "symbol": "UEC"
+ },
+ "US91733P1075": {
+  "name": "USA RARE EARTH INC",
+  "symbol": "USAR"
+ },
+ "US92537N1081": {
+  "name": "Vertiv Holdings Co",
+  "symbol": "VRT"
+ },
+ "US9255501051": {
+  "name": "VIAVI SOLUTIONS INC",
+  "symbol": "VIAV"
+ },
+ "US9258151029": {
+  "name": "Vicor Corp",
+  "symbol": "VICR"
+ },
+ "US92840M1027": {
+  "name": "VISTRA CORP",
+  "symbol": "VST"
+ },
+ "US9581021055": {
+  "name": "WESTERN DIGITAL CORP",
+  "symbol": "WDC"
+ },
+ "US9586691035": {
+  "name": "Western Midstream Partners LP",
+  "symbol": "WES"
+ },
+ "US98138H1014": {
+  "name": "WORKDAY INC-CLASS A",
+  "symbol": "WDAY"
+ },
+ "USN070592100": {
+  "name": "ASML HOLDING NV-NY REG SHS",
+  "symbol": "ASML"
+ },
+ "VGG2662B1031": {
+  "name": "CRITICAL METALS CORP",
+  "symbol": "CRML"
+ }
+}

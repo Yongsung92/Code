@@ -1,0 +1,28 @@
+# .clinerules — Cline 작업 규칙 (이 저장소)
+
+전체 문서는 루트 `CLAUDE.md` 참고. 아래는 반드시 지킬 핵심 규칙.
+
+## 범위
+- **요청받은 것만 수정한다.** 새 탭/새 페이지/새 파일/리팩터가 필요해 보이면 **먼저 제안**하고 허락을 받은 뒤 진행.
+- 큰 작업·삭제·덮어쓰기·대량 변경은 **계획(Plan)을 먼저** 제시하고 승인 후 실행.
+- 파일을 지우거나 구조를 바꾸기 전에 사용자에게 확인.
+
+## 안전
+- 자격증명(`*.pem`, `credentials.json`, keyring 값)은 **읽기·출력·커밋 금지**.
+- `git diff`로 범위 밖 변경이 없는지 확인 후 커밋.
+- 운영 서버 반영은 사용자가 요청했을 때만.
+
+## 코딩
+- 기존 스크립트 패턴을 따른다: docstring, `main() -> int`, `raise SystemExit(main())`, 한국어 주석/로그.
+- CSV `utf-8-sig`, JSON `ensure_ascii=False`.
+- 새 지표는 **3곳 동시 수정**: ① 수집 스크립트 ② `run.py` JOBS ③ `sync.py` PATTERNS.
+- 프론트는 인라인 JS로, 기존 헬퍼(`renderMultiLineChart`, `simpleTable` 등) 재사용.
+
+## 검증 (수정 후 필수)
+- `python -m py_compile <파일>`
+- `dashboard.html` 인라인 JS는 추출 후 `node --check`
+- 웹 UI는 헤드리스 Selenium으로 렌더링 확인
+- 새 수집기는 1회 실제 실행해 결과 값 확인
+
+## 명령
+- `python run.py` (자동 배치+업로드) · `python run.py macro --no-upload` · `python sync.py` · `python serve_dashboard.py`(로컬 8791)

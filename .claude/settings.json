@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:data.krx.co.kr)",
+      "Bash(python -c \"import selenium; print\\(selenium.__version__\\)\")",
+      "Bash(python _inspect_login.py)",
+      "Bash(python -c \"import krx_login\")",
+      "Bash(python -m py_compile koact.py krx_login.py)",
+      "Bash(python -m py_compile krx_login.py)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:developer.chrome.com)",
+      "Bash(python _test_perm.py)"
+    ]
+  }
+}

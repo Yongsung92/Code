@@ -1,0 +1,33 @@
+{
+ "updated_at": "2026-11-26",
+ "note": "RPO 고객 구성은 회사가 정기적으로 공시하지 않아 실적 콜 발언·계약 공시·언론 보도로 정리(손 갱신). 비중은 회사 공식 수치가 아니면 '추정'으로 표시.",
+ "rows": [
+  [
+   "마이크로소프트 (상업용 6,770억)",
+   "OpenAI 약 45% (회사 공시, FY26 2분기·25년 12월 말 기준). 이후 분기는 비중 미공개 - FY26 4분기 콜에서 OpenAI 제외 RPO +25%. Anthropic 계약도 잔고를 늘림. 1Q27(26년 9월 말)에는 고객 미공개 대형 Azure 계약 추가"
+  ],
+  [
+   "아마존 (AWS 백로그 5,780억)",
+   "Anthropic 10년 1,100억 달러 take-or-pay(최대 공개 계약, 약 19% 추정), OpenAI 계약(규모 미공개)·Trainium 다년·수 GW 약정. 두 계약이 26년 1~9월 백로그 증가분의 약 63% 차지(추정). Jassy: '어느 한 회사도 백로그의 4분의 1이 안 됨'"
+  ],
+  [
+   "알파벳 (클라우드 백로그 5,610억)",
+   "Anthropic 약정 약 1,213억 달러(약 22% 추정, 회사는 미공개). TPU 고객 약 100곳(Anthropic·Apple 포함), 메타 클라우드 계약(규모 미공개)"
+  ],
+  [
+   "오라클 (RPO 6,640억)",
+   "OpenAI 약 3,000억 달러(약 45% 추정, 회사는 SEC 문서에서 고객명 미공개). 공개된 고객 목록: OpenAI·xAI·메타·NVIDIA·AMD (메타·xAI 규모 미공개)"
+  ],
+  [
+   "코어위브 (RPO 1,323억)",
+   "계약 공시 기준 OpenAI 최대 약 224억, 메타 약 142억(~2031)+약 210억(26년 3월), Jane Street 약 60억 달러. 3Q26 매출 상위 2곳이 30%·24%(고객명 미공개), 25년엔 마이크로소프트가 매출의 67%"
+  ]
+ ],
+ "sources": [
+  "Microsoft FY26 Q2 콜(Constellation Research)",
+  "Levelheaded Investing: AWS $578B 백로그",
+  "Motley Fool: Anthropic Google 약정 $121B",
+  "Motley Fool: Oracle 백로그/매출 비율",
+  "sec-api.io: CoreWeave Q3 2026"
+ ]
+}
