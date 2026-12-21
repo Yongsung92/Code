@@ -446,8 +446,9 @@ def year_figures(filings: list, end: str, months: int = 12) -> dict:
     if v["gross_profit"] is None and v["revenue"] is not None and v["cogs"] is not None:
         v["gross_profit"] = v["revenue"] - v["cogs"]
     v["op_income"] = F.dur("ProfitLossFromOperatingActivities", "OperatingIncomeLoss")
-    v["net_income"] = F.dur("ProfitLoss", "NetIncomeLoss")
-    v["net_income_owner"] = F.dur("ProfitLossAttributableToOwnersOfParent", "NetIncomeLoss")
+    v["net_income"] = F.dur("ProfitLoss", "NetIncomeLoss", "NetIncomeLossAvailableToCommonStockholdersBasic")
+    v["net_income_owner"] = F.dur("ProfitLossAttributableToOwnersOfParent", "NetIncomeLoss",
+                                  "NetIncomeLossAvailableToCommonStockholdersBasic")
     v["nci_income"] = F.dur("ProfitLossAttributableToNoncontrollingInterests",
                             "NetIncomeLossAttributableToNoncontrollingInterest") or 0
     if v["net_income_owner"] is None:
@@ -457,6 +458,9 @@ def year_figures(filings: list, end: str, months: int = 12) -> dict:
     v["rnd"] = F.dur("ResearchAndDevelopmentExpense")
     sga = F.dur("SellingGeneralAndAdministrativeExpense")
     v["sga"] = _sum(v["selling"], v["admin"], v["rnd"]) if sga is None else _sum(sga, v["rnd"])
+    if v["op_income"] is None and v["gross_profit"] is not None and v["sga"] is not None:
+        # OperatingIncomeLoss 태그가 없는 회사(ETNㆍCOHRㆍKLAC 등)는 매출총이익 − 판관비ㆍR&D로 계산
+        v["op_income"] = v["gross_profit"] - v["sga"]
     # US-GAAP 손익계산서는 판매비와 관리비를 한 줄(SG&A)로 공시하는 경우가 많다
     v["sga_combined"] = sga if sga is not None and v["selling"] is None and v["admin"] is None else None
     # 영업이익 안에 있는 기타 영업손익 (IFRS 기능별 손익계산서): 기타수익/기타비용/나머지

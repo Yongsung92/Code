@@ -148,9 +148,9 @@ def download_audio(url: str, out_dir: str) -> tuple:
         # URL에 플레이리스트(&list=...)가 같이 붙어 있어도 그 영상 하나만 받는다 -
         # 꺼두면 info["id"]가 플레이리스트 id가 되어 버려 엉뚱한 파일을 찾다가 실패한다.
         "noplaylist": True,
-        # 웹 플레이어 경로가 "The page needs to be reloaded" 오류를 내는 경우가 있어
-        # (유튜브 쪽 변경으로 종종 깨짐) android 클라이언트로 우회한다.
-        "extractor_args": {"youtube": {"player_client": ["android"]}},
+        # 웹 플레이어 경로가 "The page needs to be reloaded", android는 "format not available"
+        # 오류를 내는 경우가 있어(유튜브 쪽 변경으로 종종 깨짐) android_vr 클라이언트로 우회한다.
+        "extractor_args": {"youtube": {"player_client": ["android_vr"]}},
         "postprocessors": [{
             "key": "FFmpegExtractAudio",
             "preferredcodec": "mp3",

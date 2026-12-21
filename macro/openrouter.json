@@ -1,200 +1,200 @@
 {
- "updated_at": "2026-12-09 12:52",
+ "updated_at": "2026-12-14 06:04",
  "latest": {
-  "date": "2026-12-08",
-  "top20_total_t": 173.1,
-  "top20_prompt_t": 169.83,
-  "top20_comp_t": 3.27,
-  "comp_share_pct": 1.89,
+  "date": "2026-12-12",
+  "top20_total_t": 192.72,
+  "top20_prompt_t": 189.03,
+  "top20_comp_t": 3.69,
+  "comp_share_pct": 1.91,
   "native_reasoning_t": 0.0,
-  "flagship_share_pct": 12.0,
+  "flagship_share_pct": 12.6,
   "apps_day": {
-   "total_t": 9.93,
-   "agent_t": 8.93,
-   "agent_pct": 89.9
+   "total_t": 9.32,
+   "agent_t": 8.29,
+   "agent_pct": 89.0
   },
   "apps_week": {
-   "total_t": 62.59,
-   "agent_t": 55.2,
-   "agent_pct": 88.2
+   "total_t": 75.11,
+   "agent_t": 66.74,
+   "agent_pct": 88.9
   },
   "apps_month": {
-   "total_t": 253.54,
-   "agent_t": 219.55,
-   "agent_pct": 86.6
+   "total_t": 267.26,
+   "agent_t": 233.22,
+   "agent_pct": 87.3
   },
   "top_models": [
    {
     "model": "deepseek/deepseek-v4.1-flash-20261017",
     "open": true,
-    "total_t": 72.16,
-    "prompt_t": 71.23,
-    "comp_t": 0.93,
-    "spend_m": 8.99
+    "total_t": 79.27,
+    "prompt_t": 78.28,
+    "comp_t": 0.99,
+    "spend_m": 11.37
    },
    {
     "model": "z-ai/glm-5.3-flash-20260826",
     "open": true,
-    "total_t": 13.46,
-    "prompt_t": 13.15,
-    "comp_t": 0.31,
-    "spend_m": 0.61
+    "total_t": 14.35,
+    "prompt_t": 14.05,
+    "comp_t": 0.3,
+    "spend_m": 1.11
    },
    {
     "model": "deepseek/deepseek-v4.1-flash-20260910",
     "open": true,
-    "total_t": 12.72,
-    "prompt_t": 12.43,
-    "comp_t": 0.29,
-    "spend_m": 1.63
+    "total_t": 12.62,
+    "prompt_t": 12.34,
+    "comp_t": 0.28,
+    "spend_m": 1.85
    },
    {
     "model": "anthropic/claude-opus-5.5-20260921",
     "open": false,
-    "total_t": 10.21,
-    "prompt_t": 10.14,
-    "comp_t": 0.07,
-    "spend_m": 41.96
+    "total_t": 11.85,
+    "prompt_t": 11.77,
+    "comp_t": 0.08,
+    "spend_m": 48.63
    },
    {
-    "model": "tencent/hy4-flash-20261116",
-    "open": true,
-    "total_t": 8.03,
-    "prompt_t": 7.97,
-    "comp_t": 0.06,
-    "spend_m": 0.58
-   },
-   {
-    "model": "openai/gpt-6-luna-20260922",
+    "model": "meta/muse-ember-1.1-20261208",
     "open": false,
-    "total_t": 7.73,
-    "prompt_t": 7.41,
-    "comp_t": 0.33,
-    "spend_m": 0.9
+    "total_t": 11.03,
+    "prompt_t": 10.62,
+    "comp_t": 0.41,
+    "spend_m": 0.0
    },
    {
     "model": "moonshotai/kimi-k3.1-pro-20261023",
     "open": true,
-    "total_t": 5.91,
-    "prompt_t": 5.83,
-    "comp_t": 0.09,
-    "spend_m": 2.19
+    "total_t": 8.43,
+    "prompt_t": 8.27,
+    "comp_t": 0.17,
+    "spend_m": 3.43
    },
    {
-    "model": "nvidia/nemotron-3-ultra-550b-a55b-20260604",
+    "model": "openai/gpt-6-luna-20260922",
+    "open": false,
+    "total_t": 8.13,
+    "prompt_t": 7.79,
+    "comp_t": 0.34,
+    "spend_m": 0.95
+   },
+   {
+    "model": "tencent/hy4-flash-20261116",
     "open": true,
-    "total_t": 4.57,
-    "prompt_t": 4.53,
-    "comp_t": 0.04,
-    "spend_m": 2.82
+    "total_t": 7.32,
+    "prompt_t": 7.26,
+    "comp_t": 0.06,
+    "spend_m": 0.53
    },
    {
     "model": "minimax/minimax-m3.1-flash-20261019",
     "open": true,
-    "total_t": 4.4,
-    "prompt_t": 4.32,
+    "total_t": 4.43,
+    "prompt_t": 4.34,
     "comp_t": 0.08,
-    "spend_m": 0.69
+    "spend_m": 0.35
    },
    {
-    "model": "google/gemini-4-neon-20261118",
-    "open": false,
-    "total_t": 3.55,
-    "prompt_t": 3.49,
-    "comp_t": 0.06,
-    "spend_m": 11.35
+    "model": "amazon/ergo-1.0-20261201",
+    "open": true,
+    "total_t": 3.96,
+    "prompt_t": 3.92,
+    "comp_t": 0.04,
+    "spend_m": 4.04
    }
   ],
   "top_models_spend": [
    {
     "model": "anthropic/claude-opus-5.5-20260921",
     "open": false,
-    "total_t": 10.21,
-    "prompt_t": 10.14,
-    "comp_t": 0.07,
-    "spend_m": 41.96
-   },
-   {
-    "model": "google/gemini-4-neon-20261118",
-    "open": false,
-    "total_t": 3.55,
-    "prompt_t": 3.49,
-    "comp_t": 0.06,
-    "spend_m": 11.35
+    "total_t": 11.85,
+    "prompt_t": 11.77,
+    "comp_t": 0.08,
+    "spend_m": 48.63
    },
    {
     "model": "deepseek/deepseek-v4.1-flash-20261017",
     "open": true,
-    "total_t": 72.16,
-    "prompt_t": 71.23,
-    "comp_t": 0.93,
-    "spend_m": 8.99
+    "total_t": 79.27,
+    "prompt_t": 78.28,
+    "comp_t": 0.99,
+    "spend_m": 11.37
+   },
+   {
+    "model": "google/gemini-4-neon-20261118",
+    "open": false,
+    "total_t": 3.36,
+    "prompt_t": 3.3,
+    "comp_t": 0.05,
+    "spend_m": 10.72
    },
    {
     "model": "anthropic/claude-sonnet-5.5-20260928",
     "open": false,
-    "total_t": 3.1,
-    "prompt_t": 3.05,
+    "total_t": 3.25,
+    "prompt_t": 3.2,
     "comp_t": 0.05,
-    "spend_m": 6.58
+    "spend_m": 6.91
    },
    {
     "model": "openai/gpt-6.2-sol-20261117",
     "open": false,
-    "total_t": 2.63,
-    "prompt_t": 2.61,
-    "comp_t": 0.02,
-    "spend_m": 5.44
+    "total_t": 2.77,
+    "prompt_t": 2.75,
+    "comp_t": 0.03,
+    "spend_m": 5.75
    },
    {
     "model": "amazon/ergo-1.0-20261201",
     "open": true,
-    "total_t": 3.16,
-    "prompt_t": 3.13,
-    "comp_t": 0.03,
-    "spend_m": 3.23
-   },
-   {
-    "model": "nvidia/nemotron-3-ultra-550b-a55b-20260604",
-    "open": true,
-    "total_t": 4.57,
-    "prompt_t": 4.53,
+    "total_t": 3.96,
+    "prompt_t": 3.92,
     "comp_t": 0.04,
-    "spend_m": 2.82
+    "spend_m": 4.04
    },
    {
     "model": "moonshotai/kimi-k3.1-pro-20261023",
     "open": true,
-    "total_t": 5.91,
-    "prompt_t": 5.83,
-    "comp_t": 0.09,
-    "spend_m": 2.19
+    "total_t": 8.43,
+    "prompt_t": 8.27,
+    "comp_t": 0.17,
+    "spend_m": 3.43
    },
    {
     "model": "deepseek/deepseek-v4.1-flash-20260910",
     "open": true,
-    "total_t": 12.72,
-    "prompt_t": 12.43,
-    "comp_t": 0.29,
-    "spend_m": 1.63
+    "total_t": 12.62,
+    "prompt_t": 12.34,
+    "comp_t": 0.28,
+    "spend_m": 1.85
    },
    {
-    "model": "openai/gpt-6-luna-20260922",
-    "open": false,
-    "total_t": 7.73,
-    "prompt_t": 7.41,
-    "comp_t": 0.33,
-    "spend_m": 0.9
+    "model": "nvidia/nemotron-3-ultra-550b-a55b-20260604",
+    "open": true,
+    "total_t": 3.95,
+    "prompt_t": 3.9,
+    "comp_t": 0.04,
+    "spend_m": 1.22
+   },
+   {
+    "model": "z-ai/glm-5.3-flash-20260826",
+    "open": true,
+    "total_t": 14.35,
+    "prompt_t": 14.05,
+    "comp_t": 0.3,
+    "spend_m": 1.11
    }
   ],
   "top_apps_week": [
    {
-    "rank": 3,
+    "rank": 2,
     "title": "Claude Code",
     "categories": [
      "cli-agent"
     ],
-    "tokens_t": 15.97
+    "tokens_t": 21.46
    },
    {
     "rank": 4,
@@ -203,7 +203,7 @@
      "personal-agent",
      "cli-agent"
     ],
-    "tokens_t": 11.62
+    "tokens_t": 13.62
    },
    {
     "rank": 5,
@@ -211,7 +211,7 @@
     "categories": [
      "cli-agent"
     ],
-    "tokens_t": 8.27
+    "tokens_t": 10.02
    },
    {
     "rank": 6,
@@ -220,46 +220,46 @@
      "cli-agent",
      "ide-extension"
     ],
-    "tokens_t": 7.56
+    "tokens_t": 6.89
    },
    {
     "rank": 7,
-    "title": "Strix",
-    "categories": [
-     "cli-agent"
-    ],
-    "tokens_t": 2.92
-   },
-   {
-    "rank": 8,
     "title": "Codex",
     "categories": [
      "cli-agent"
     ],
-    "tokens_t": 2.67
+    "tokens_t": 4.51
    },
    {
-    "rank": 9,
-    "title": "omp",
+    "rank": 8,
+    "title": "Strix",
     "categories": [
      "cli-agent"
     ],
-    "tokens_t": 2.58
+    "tokens_t": 3.28
    },
    {
     "rank": 10,
     "title": "DeepSeek Harness",
     "categories": [],
-    "tokens_t": 2.34
+    "tokens_t": 3.1
    },
    {
-    "rank": 12,
+    "rank": 11,
+    "title": "omp",
+    "categories": [
+     "cli-agent"
+    ],
+    "tokens_t": 3.04
+   },
+   {
+    "rank": 13,
     "title": "OpenClaw",
     "categories": [
      "personal-agent",
      "cli-agent"
     ],
-    "tokens_t": 1.73
+    "tokens_t": 1.95
    },
    {
     "rank": 14,
@@ -267,7 +267,7 @@
     "categories": [
      "cli-agent"
     ],
-    "tokens_t": 1.35
+    "tokens_t": 1.36
    }
   ]
  },
@@ -367,9 +367,9 @@
    "provider": "DeepSeek",
    "id": "deepseek/deepseek-v4.1-flash",
    "name": "DeepSeek: DeepSeek V4.1 Flash",
-   "prompt": 0.12,
-   "completion": 0.48,
-   "cache_read": 0.0024,
+   "prompt": 0.14,
+   "completion": 0.42,
+   "cache_read": 0.0042,
    "open": true
   },
   {
@@ -397,13 +397,13 @@
   {
    "week": "2025-12-08",
    "partial": false,
-   "total_t": 3.91,
-   "openai_t": 0.25,
-   "anthropic_t": 0.43,
-   "google_t": 0.64,
-   "deepseek_t": 0.0,
-   "other_top_t": 0.46,
-   "others_t": 2.13
+   "total_t": 0.66,
+   "openai_t": 0.07,
+   "anthropic_t": 0.06,
+   "google_t": 0.08,
+   "deepseek_t": 0.02,
+   "other_top_t": 0.09,
+   "others_t": 0.35
   },
   {
    "week": "2025-12-15",
@@ -968,977 +968,978 @@
   },
   {
    "week": "2026-12-07",
-   "partial": true,
-   "total_t": 72.68,
-   "openai_t": 2.74,
-   "anthropic_t": 3.89,
+   "partial": false,
+   "total_t": 245.83,
+   "openai_t": 8.27,
+   "anthropic_t": 11.37,
    "google_t": 0.0,
-   "deepseek_t": 26.22,
-   "other_top_t": 12.99,
-   "others_t": 26.83
+   "deepseek_t": 94.63,
+   "other_top_t": 48.2,
+   "others_t": 83.35
   }
  ],
  "weekly_spend": {
   "blended_rates": {
-   "anthropic": 3.3052,
-   "openai": 1.2676,
-   "google": 1.92,
-   "deepseek": 0.1355
+   "anthropic": 3.5029,
+   "openai": 1.2065,
+   "google": 1.9032,
+   "deepseek": 0.1516
   },
-  "fallback_rate": 0.6529,
+  "fallback_rate": 0.6611,
   "weekly_rates": {
    "2025-12-08": {
-    "x-ai": 2.0504,
-    "google": 1.6074,
-    "anthropic": 3.3052,
-    "openai": 0.1284
+    "x-ai": 2.0443,
+    "openai": 0.1515,
+    "google": 1.9032,
+    "anthropic": 3.5029,
+    "deepseek": 0.2873
    },
    "2025-12-15": {
-    "x-ai": 2.0504,
-    "google": 1.5159,
-    "anthropic": 3.3052,
-    "openai": 0.1284,
-    "deepseek": 0.2869,
-    "xiaomi": 0.2605
+    "x-ai": 2.0443,
+    "google": 1.5027,
+    "anthropic": 3.5029,
+    "openai": 0.1515,
+    "deepseek": 0.2873,
+    "xiaomi": 0.2661
    },
    "2025-12-22": {
-    "x-ai": 2.0504,
-    "xiaomi": 0.2605,
-    "google": 1.2315,
-    "anthropic": 3.3052,
-    "deepseek": 0.2869
+    "x-ai": 2.0443,
+    "xiaomi": 0.2661,
+    "google": 1.1877,
+    "anthropic": 3.5029,
+    "deepseek": 0.2873
    },
    "2025-12-29": {
-    "x-ai": 2.0504,
-    "google": 1.1719,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "xiaomi": 0.2605
+    "x-ai": 2.0443,
+    "google": 1.1221,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "xiaomi": 0.2661
    },
    "2026-01-05": {
-    "anthropic": 3.3052,
-    "x-ai": 2.0504,
-    "xiaomi": 0.2605,
-    "google": 1.059,
-    "deepseek": 0.2869
+    "anthropic": 3.5029,
+    "x-ai": 2.0443,
+    "xiaomi": 0.2661,
+    "google": 1.0075,
+    "deepseek": 0.2873
    },
    "2026-01-12": {
-    "anthropic": 3.3052,
-    "xiaomi": 0.2605,
-    "x-ai": 2.0504,
-    "google": 1.5265,
-    "deepseek": 0.2869
+    "anthropic": 3.5029,
+    "xiaomi": 0.2661,
+    "x-ai": 2.0443,
+    "google": 1.4726,
+    "deepseek": 0.2873
    },
    "2026-01-19": {
-    "anthropic": 3.3052,
-    "xiaomi": 0.2605,
-    "x-ai": 2.0504,
-    "google": 1.0222,
-    "deepseek": 0.2869
+    "anthropic": 3.5029,
+    "xiaomi": 0.2661,
+    "x-ai": 2.0443,
+    "google": 0.9628,
+    "deepseek": 0.2873
    },
    "2026-01-26": {
-    "anthropic": 3.3052,
-    "google": 1.2493,
-    "deepseek": 0.2869,
-    "x-ai": 2.0504,
-    "moonshotai": 0.6614,
-    "openai": 0.1284
+    "anthropic": 3.5029,
+    "google": 1.1691,
+    "deepseek": 0.2873,
+    "x-ai": 2.0443,
+    "moonshotai": 0.6495,
+    "openai": 0.1515
    },
    "2026-02-02": {
-    "moonshotai": 0.6614,
-    "google": 0.9911,
-    "anthropic": 3.3052,
-    "deepseek": 0.2869,
-    "minimax": 0.2604,
-    "x-ai": 2.0504
+    "moonshotai": 0.6495,
+    "google": 0.9278,
+    "anthropic": 3.5029,
+    "deepseek": 0.2873,
+    "minimax": 0.1905,
+    "x-ai": 2.0443
    },
    "2026-02-09": {
-    "minimax": 0.3297,
-    "moonshotai": 0.6614,
-    "google": 1.2455,
-    "deepseek": 0.2869,
-    "z-ai": 1.127,
-    "anthropic": 3.3052,
-    "x-ai": 2.0504
+    "minimax": 0.3317,
+    "moonshotai": 0.6495,
+    "google": 1.1651,
+    "deepseek": 0.2873,
+    "z-ai": 1.1106,
+    "anthropic": 3.5029,
+    "x-ai": 2.0443
    },
    "2026-02-16": {
-    "minimax": 0.3297,
-    "moonshotai": 0.6614,
-    "google": 0.854,
-    "z-ai": 1.127,
-    "deepseek": 0.2869,
-    "x-ai": 2.0504,
-    "anthropic": 3.3052
+    "minimax": 0.3317,
+    "moonshotai": 0.6495,
+    "google": 0.7366,
+    "z-ai": 1.1106,
+    "deepseek": 0.2873,
+    "x-ai": 2.0443,
+    "anthropic": 3.5029
    },
    "2026-02-23": {
-    "minimax": 0.3297,
-    "google": 0.854,
-    "deepseek": 0.2869,
-    "moonshotai": 0.6614,
-    "anthropic": 3.3052,
-    "x-ai": 2.0504
+    "minimax": 0.3317,
+    "google": 0.7366,
+    "deepseek": 0.2873,
+    "moonshotai": 0.6495,
+    "anthropic": 3.5029,
+    "x-ai": 2.0443
    },
    "2026-03-02": {
-    "minimax": 0.3297,
-    "google": 0.854,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "stepfun": 0.9562,
-    "moonshotai": 0.6614,
-    "x-ai": 2.0504
+    "minimax": 0.3317,
+    "google": 0.7366,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "stepfun": 0.9705,
+    "moonshotai": 0.6495,
+    "x-ai": 2.0443
    },
    "2026-03-09": {
-    "minimax": 0.3297,
-    "stepfun": 0.9562,
-    "deepseek": 0.2869,
-    "google": 1.2335,
-    "anthropic": 3.3052,
-    "moonshotai": 0.6614
+    "minimax": 0.3317,
+    "stepfun": 0.9705,
+    "deepseek": 0.2873,
+    "google": 1.1519,
+    "anthropic": 3.5029,
+    "moonshotai": 0.6495
    },
    "2026-03-16": {
-    "xiaomi": 0.2605,
-    "stepfun": 0.9562,
-    "minimax": 0.3297,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "z-ai": 1.2883,
-    "google": 0.854
+    "xiaomi": 0.2661,
+    "stepfun": 0.9705,
+    "minimax": 0.3317,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "z-ai": 1.2974,
+    "google": 0.7366
    },
    "2026-03-23": {
-    "xiaomi": 0.2605,
-    "stepfun": 0.9562,
-    "minimax": 0.5622,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "google": 0.854,
-    "z-ai": 1.2883
+    "xiaomi": 0.2661,
+    "stepfun": 0.9705,
+    "minimax": 0.5688,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "google": 0.7366,
+    "z-ai": 1.2974
    },
    "2026-03-30": {
-    "qwen": 0.2961,
-    "xiaomi": 0.2605,
-    "stepfun": 0.9562,
-    "minimax": 0.7262,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "google": 0.854
+    "qwen": 0.2657,
+    "xiaomi": 0.2661,
+    "stepfun": 0.9705,
+    "minimax": 0.736,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "google": 0.7366
    },
    "2026-04-06": {
-    "qwen": 0.2961,
-    "deepseek": 0.2869,
-    "anthropic": 3.3052,
-    "minimax": 0.5355,
-    "google": 0.854,
-    "nvidia": 0.4072,
-    "xiaomi": 0.2605
+    "qwen": 0.2657,
+    "deepseek": 0.2873,
+    "anthropic": 3.5029,
+    "minimax": 0.5416,
+    "google": 0.7366,
+    "nvidia": 0.2359,
+    "xiaomi": 0.2661
    },
    "2026-04-13": {
-    "anthropic": 3.3052,
-    "deepseek": 0.2869,
-    "xiaomi": 0.2605,
-    "google": 0.608,
-    "minimax": 0.5191,
-    "x-ai": 2.0504
+    "anthropic": 3.5029,
+    "deepseek": 0.2873,
+    "xiaomi": 0.2661,
+    "google": 0.5303,
+    "minimax": 0.5249,
+    "x-ai": 2.0443
    },
    "2026-04-20": {
-    "moonshotai": 1.0685,
-    "anthropic": 3.3052,
-    "deepseek": 0.2869,
-    "google": 0.854,
-    "minimax": 0.7262,
-    "x-ai": 2.0504,
-    "stepfun": 0.9562
+    "moonshotai": 0.8023,
+    "anthropic": 3.5029,
+    "deepseek": 0.2873,
+    "google": 0.7366,
+    "minimax": 0.736,
+    "x-ai": 2.0443,
+    "stepfun": 0.9705
    },
    "2026-04-27": {
-    "tencent": 0.2001,
-    "moonshotai": 1.0685,
-    "anthropic": 3.3052,
-    "google": 0.854,
-    "deepseek": 0.2032,
-    "stepfun": 0.9562,
-    "minimax": 0.7262
+    "tencent": 0.124,
+    "moonshotai": 0.8023,
+    "anthropic": 3.5029,
+    "google": 0.7366,
+    "deepseek": 0.2035,
+    "stepfun": 0.9705,
+    "minimax": 0.736
    },
    "2026-05-04": {
-    "tencent": 0.2001,
-    "moonshotai": 1.0685,
-    "anthropic": 3.3052,
-    "deepseek": 0.3942,
-    "google": 0.854
+    "tencent": 0.124,
+    "moonshotai": 0.8023,
+    "anthropic": 3.5029,
+    "deepseek": 0.3949,
+    "google": 0.7366
    },
    "2026-05-11": {
-    "tencent": 0.2001,
-    "deepseek": 0.3286,
-    "anthropic": 3.3052,
-    "google": 0.854,
-    "moonshotai": 1.0685
+    "tencent": 0.124,
+    "deepseek": 0.3292,
+    "anthropic": 3.5029,
+    "google": 0.7366,
+    "moonshotai": 0.8023
    },
    "2026-05-18": {
-    "deepseek": 0.2905,
-    "tencent": 0.2001,
-    "anthropic": 3.3052,
-    "google": 0.854,
-    "stepfun": 0.9562
+    "deepseek": 0.291,
+    "tencent": 0.124,
+    "anthropic": 3.5029,
+    "google": 0.7366,
+    "stepfun": 0.9705
    },
    "2026-05-25": {
-    "deepseek": 0.3225,
-    "tencent": 0.2001,
-    "anthropic": 3.3052,
-    "xiaomi": 0.2605
+    "deepseek": 0.3231,
+    "tencent": 0.124,
+    "anthropic": 3.5029,
+    "xiaomi": 0.2661
    },
    "2026-06-01": {
-    "deepseek": 0.342,
-    "tencent": 0.2001,
-    "minimax": 0.557,
-    "xiaomi": 0.2605,
-    "anthropic": 3.3052
+    "deepseek": 0.3426,
+    "tencent": 0.124,
+    "minimax": 0.3122,
+    "xiaomi": 0.2661,
+    "anthropic": 3.5029
    },
    "2026-06-08": {
-    "deepseek": 0.3472,
-    "minimax": 0.557,
-    "tencent": 0.2001,
-    "xiaomi": 0.2605,
-    "anthropic": 3.3052
+    "deepseek": 0.348,
+    "minimax": 0.3122,
+    "tencent": 0.124,
+    "xiaomi": 0.2661,
+    "anthropic": 3.5029
    },
    "2026-06-15": {
-    "deepseek": 0.3735,
-    "xiaomi": 0.2605,
-    "minimax": 0.557,
-    "tencent": 0.2001,
-    "anthropic": 3.3052
+    "deepseek": 0.3743,
+    "xiaomi": 0.2661,
+    "minimax": 0.3122,
+    "tencent": 0.124,
+    "anthropic": 3.5029
    },
    "2026-06-22": {
-    "deepseek": 0.3451,
-    "xiaomi": 0.2605,
-    "minimax": 0.557,
-    "tencent": 0.2001,
-    "anthropic": 3.3052,
-    "z-ai": 0.1549
+    "deepseek": 0.3459,
+    "xiaomi": 0.2661,
+    "minimax": 0.3122,
+    "tencent": 0.124,
+    "anthropic": 3.5029,
+    "z-ai": 0.6713
    },
    "2026-06-29": {
-    "deepseek": 0.3467,
-    "xiaomi": 0.2605,
-    "minimax": 0.557,
-    "tencent": 0.2001,
-    "z-ai": 0.1549,
-    "anthropic": 3.3052,
-    "stepfun": 0.2815
+    "deepseek": 0.3474,
+    "xiaomi": 0.2661,
+    "minimax": 0.3122,
+    "tencent": 0.124,
+    "z-ai": 0.6713,
+    "anthropic": 3.5029,
+    "stepfun": 0.2371
    },
    "2026-07-06": {
-    "tencent": 0.2001,
-    "xiaomi": 0.2605,
-    "deepseek": 0.3831,
-    "minimax": 0.557,
-    "z-ai": 0.1549,
-    "anthropic": 3.3052,
-    "nvidia": 0.4072
+    "tencent": 0.124,
+    "xiaomi": 0.2661,
+    "deepseek": 0.3839,
+    "minimax": 0.3122,
+    "z-ai": 0.6713,
+    "anthropic": 3.5029,
+    "nvidia": 0.2359
    },
    "2026-07-13": {
-    "tencent": 0.2001,
-    "xiaomi": 0.2605,
-    "deepseek": 0.3698,
-    "minimax": 0.557,
-    "z-ai": 0.1549,
-    "nvidia": 0.4072,
-    "anthropic": 3.3052
+    "tencent": 0.124,
+    "xiaomi": 0.2661,
+    "deepseek": 0.3706,
+    "minimax": 0.3122,
+    "z-ai": 0.6713,
+    "nvidia": 0.2359,
+    "anthropic": 3.5029
    },
    "2026-07-20": {
-    "xiaomi": 0.2605,
-    "deepseek": 0.3679,
-    "tencent": 0.1652,
-    "z-ai": 0.1549,
-    "nvidia": 0.4072,
-    "minimax": 0.557,
-    "stepfun": 0.2815
+    "xiaomi": 0.2661,
+    "deepseek": 0.3686,
+    "tencent": 0.124,
+    "z-ai": 0.6713,
+    "nvidia": 0.2359,
+    "minimax": 0.3122,
+    "stepfun": 0.2371
    },
    "2026-07-27": {
-    "deepseek": 0.3513,
-    "xiaomi": 0.2605,
-    "tencent": 0.1496,
-    "z-ai": 0.1549,
-    "nvidia": 0.4072,
-    "minimax": 0.557,
-    "openai": 0.2645,
-    "stepfun": 0.2815
+    "deepseek": 0.3521,
+    "xiaomi": 0.2661,
+    "tencent": 0.124,
+    "z-ai": 0.6713,
+    "nvidia": 0.2359,
+    "minimax": 0.3122,
+    "openai": 0.2295,
+    "stepfun": 0.2371
    },
    "2026-08-03": {
     "deepseek": 0.2192,
-    "tencent": 0.1496,
-    "xiaomi": 0.2605,
-    "openai": 0.2645,
-    "z-ai": 0.1549,
-    "nvidia": 0.4072,
-    "google": 1.0356
+    "tencent": 0.124,
+    "xiaomi": 0.2661,
+    "openai": 0.2295,
+    "z-ai": 0.6713,
+    "nvidia": 0.2359,
+    "google": 1.0214
    },
    "2026-08-10": {
-    "deepseek": 0.2152,
-    "tencent": 0.1496,
-    "openai": 0.2645,
-    "z-ai": 0.1549,
-    "xiaomi": 0.2605,
-    "anthropic": 5.4422,
-    "google": 1.0356
+    "deepseek": 0.2151,
+    "tencent": 0.124,
+    "openai": 0.2295,
+    "z-ai": 0.6713,
+    "xiaomi": 0.2661,
+    "anthropic": 5.5163,
+    "google": 1.0214
    },
    "2026-08-17": {
-    "deepseek": 0.1759,
-    "xiaomi": 0.2605,
-    "tencent": 0.1496,
-    "openai": 0.2645,
-    "nvidia": 0.4072,
-    "z-ai": 0.1549
+    "deepseek": 0.1757,
+    "xiaomi": 0.2661,
+    "tencent": 0.124,
+    "openai": 0.2295,
+    "nvidia": 0.2359,
+    "z-ai": 0.6713
    },
    "2026-08-24": {
-    "deepseek": 0.0956,
-    "xiaomi": 0.2605,
-    "openai": 0.2645,
-    "tencent": 0.1496,
-    "z-ai": 0.0453,
-    "nvidia": 0.4072,
-    "google": 1.5132
+    "deepseek": 0.0952,
+    "xiaomi": 0.2661,
+    "openai": 0.2295,
+    "tencent": 0.124,
+    "z-ai": 0.0984,
+    "nvidia": 0.2359,
+    "google": 0.9348
    },
    "2026-08-31": {
-    "openai": 0.2645,
-    "z-ai": 0.1064,
-    "deepseek": 0.0956,
-    "tencent": 0.6852,
-    "minimax": 0.2604,
-    "nvidia": 0.4072
+    "openai": 0.2295,
+    "z-ai": 0.105,
+    "deepseek": 0.0952,
+    "tencent": 0.124,
+    "minimax": 0.1905,
+    "nvidia": 0.2359
    },
    "2026-09-07": {
-    "openai": 0.2645,
-    "z-ai": 0.0998,
-    "deepseek": 0.1378,
-    "nvidia": 0.4072,
-    "xiaomi": 0.2605,
-    "google": 0.9737
+    "openai": 0.2295,
+    "z-ai": 0.1043,
+    "deepseek": 0.1073,
+    "nvidia": 0.2359,
+    "xiaomi": 0.2661,
+    "google": 0.9732
    },
    "2026-09-14": {
-    "deepseek": 0.1926,
-    "z-ai": 0.1,
-    "openai": 0.2645,
-    "nvidia": 0.4072,
+    "deepseek": 0.123,
+    "z-ai": 0.1044,
+    "openai": 0.2295,
+    "nvidia": 0.2359,
     "meta": 0.101,
-    "google": 0.9737
+    "google": 0.9732
    },
    "2026-09-21": {
-    "deepseek": 0.2091,
-    "z-ai": 0.0909,
-    "openai": 0.2275,
-    "nvidia": 0.4072
+    "deepseek": 0.1277,
+    "z-ai": 0.1034,
+    "openai": 0.2012,
+    "nvidia": 0.2359
    },
    "2026-09-28": {
-    "deepseek": 0.2267,
-    "z-ai": 0.0453,
-    "openai": 0.1781,
-    "nvidia": 0.4072,
-    "xiaomi": 0.1423
+    "deepseek": 0.1327,
+    "z-ai": 0.0984,
+    "openai": 0.1636,
+    "nvidia": 0.2359,
+    "xiaomi": 0.1422
    },
    "2026-10-05": {
-    "deepseek": 0.2548,
-    "z-ai": 0.1189,
-    "xiaomi": 0.1423,
+    "deepseek": 0.1407,
+    "z-ai": 0.1064,
+    "xiaomi": 0.1422,
     "openai": 0.1169,
-    "nvidia": 0.4072,
-    "anthropic": 4.7264
+    "nvidia": 0.2359,
+    "anthropic": 5.7173
    },
    "2026-10-12": {
-    "deepseek": 0.2401,
-    "z-ai": 0.1382,
+    "deepseek": 0.1401,
+    "z-ai": 0.1085,
     "openai": 0.1169,
-    "anthropic": 4.7264,
-    "nvidia": 0.4072,
-    "xiaomi": 0.1423
+    "anthropic": 5.7173,
+    "nvidia": 0.2359,
+    "xiaomi": 0.1422
    },
    "2026-10-19": {
-    "deepseek": 0.1768,
-    "minimax": 0.2604,
-    "z-ai": 0.1313,
+    "deepseek": 0.1444,
+    "minimax": 0.1905,
+    "z-ai": 0.1078,
     "openai": 0.1169,
-    "anthropic": 4.7264,
-    "nvidia": 0.4072,
-    "xiaomi": 0.1423
+    "anthropic": 5.7173,
+    "nvidia": 0.2359,
+    "xiaomi": 0.1422
    },
    "2026-10-26": {
-    "deepseek": 0.1561,
-    "z-ai": 0.1137,
-    "openai": 0.1628,
-    "anthropic": 4.7264,
-    "minimax": 0.1577
+    "deepseek": 0.1412,
+    "z-ai": 0.1058,
+    "openai": 0.1518,
+    "anthropic": 5.7173,
+    "minimax": 0.0793
    },
    "2026-11-02": {
-    "deepseek": 0.1603,
-    "z-ai": 0.0453,
-    "openai": 0.8855,
-    "anthropic": 4.7264,
-    "minimax": 0.1577,
-    "moonshotai": 2.1728
+    "deepseek": 0.1441,
+    "z-ai": 0.0984,
+    "openai": 1.3763,
+    "anthropic": 5.7173,
+    "minimax": 0.0793,
+    "moonshotai": 2.774
    },
    "2026-11-09": {
-    "deepseek": 0.1557,
-    "z-ai": 0.12,
-    "openai": 0.8081,
-    "anthropic": 4.7264,
-    "moonshotai": 2.1728,
-    "minimax": 0.1577
+    "deepseek": 0.1441,
+    "z-ai": 0.1065,
+    "openai": 1.2495,
+    "anthropic": 5.7173,
+    "moonshotai": 2.774,
+    "minimax": 0.0793
    },
    "2026-11-16": {
-    "deepseek": 0.1532,
-    "tencent": 0.0716,
-    "z-ai": 0.0453,
+    "deepseek": 0.144,
+    "tencent": 0.0718,
+    "z-ai": 0.0984,
     "openai": 0.1169,
-    "anthropic": 4.7264,
-    "minimax": 0.1577,
-    "moonshotai": 2.1728,
-    "nvidia": 0.4072
+    "anthropic": 5.7173,
+    "minimax": 0.0793,
+    "moonshotai": 2.774,
+    "nvidia": 0.2359
    },
    "2026-11-23": {
-    "deepseek": 0.1424,
-    "tencent": 0.0716,
-    "z-ai": 0.1286,
+    "deepseek": 0.1438,
+    "tencent": 0.0718,
+    "z-ai": 0.1075,
     "openai": 0.1169,
-    "anthropic": 4.7264,
-    "minimax": 0.1577,
-    "moonshotai": 2.1728
+    "anthropic": 5.7173,
+    "minimax": 0.0793,
+    "moonshotai": 2.774
    },
    "2026-11-30": {
-    "deepseek": 0.1447,
-    "z-ai": 0.0453,
-    "tencent": 0.0716,
-    "anthropic": 4.7264,
+    "deepseek": 0.1439,
+    "z-ai": 0.0984,
+    "tencent": 0.0718,
+    "anthropic": 5.7173,
     "openai": 0.1169,
-    "moonshotai": 2.1728,
-    "minimax": 0.1577,
-    "nvidia": 0.4072
+    "moonshotai": 2.774,
+    "minimax": 0.0793,
+    "nvidia": 0.2359
    },
    "2026-12-07": {
-    "deepseek": 0.1473,
-    "z-ai": 0.0453,
-    "anthropic": 4.7264,
+    "deepseek": 0.1438,
+    "z-ai": 0.0984,
+    "meta": 0.1847,
+    "anthropic": 5.7173,
+    "moonshotai": 2.774,
     "openai": 0.1169,
-    "tencent": 0.0716,
-    "moonshotai": 2.1728,
-    "nvidia": 0.4072,
-    "minimax": 0.1577
+    "tencent": 0.0718,
+    "minimax": 0.0793
    }
   },
   "series": [
    {
     "week": "2025-12-15",
     "partial": false,
-    "total_m": 8.37,
-    "anthropic_m": 2.79,
-    "openai_m": 0.86,
-    "google_m": 2.26,
+    "total_m": 8.49,
+    "anthropic_m": 2.95,
+    "openai_m": 0.83,
+    "google_m": 2.24,
     "deepseek_m": 0.1,
-    "other_m": 2.36
+    "other_m": 2.37
    },
    {
     "week": "2025-12-22",
     "partial": false,
-    "total_m": 7.54,
-    "anthropic_m": 2.41,
-    "openai_m": 0.75,
-    "google_m": 1.91,
+    "total_m": 7.62,
+    "anthropic_m": 2.56,
+    "openai_m": 0.71,
+    "google_m": 1.87,
     "deepseek_m": 0.13,
-    "other_m": 2.34
+    "other_m": 2.35
    },
    {
     "week": "2025-12-29",
     "partial": false,
-    "total_m": 7.25,
-    "anthropic_m": 2.33,
-    "openai_m": 0.69,
-    "google_m": 1.88,
+    "total_m": 7.33,
+    "anthropic_m": 2.46,
+    "openai_m": 0.66,
+    "google_m": 1.83,
     "deepseek_m": 0.14,
-    "other_m": 2.21
+    "other_m": 2.23
    },
    {
     "week": "2026-01-05",
     "partial": false,
-    "total_m": 9.0,
-    "anthropic_m": 3.6,
-    "openai_m": 0.89,
-    "google_m": 2.12,
+    "total_m": 9.13,
+    "anthropic_m": 3.81,
+    "openai_m": 0.85,
+    "google_m": 2.06,
     "deepseek_m": 0.13,
-    "other_m": 2.27
+    "other_m": 2.29
    },
    {
     "week": "2026-01-12",
     "partial": false,
-    "total_m": 11.98,
-    "anthropic_m": 4.82,
-    "openai_m": 1.21,
-    "google_m": 3.36,
+    "total_m": 12.15,
+    "anthropic_m": 5.11,
+    "openai_m": 1.15,
+    "google_m": 3.28,
     "deepseek_m": 0.14,
-    "other_m": 2.45
+    "other_m": 2.46
    },
    {
     "week": "2026-01-19",
     "partial": false,
-    "total_m": 10.57,
-    "anthropic_m": 4.16,
-    "openai_m": 1.22,
-    "google_m": 2.34,
+    "total_m": 10.7,
+    "anthropic_m": 4.41,
+    "openai_m": 1.16,
+    "google_m": 2.26,
     "deepseek_m": 0.15,
-    "other_m": 2.69
+    "other_m": 2.7
    },
    {
     "week": "2026-01-26",
     "partial": false,
-    "total_m": 11.79,
-    "anthropic_m": 4.56,
-    "openai_m": 1.16,
-    "google_m": 3.03,
-    "deepseek_m": 0.18,
-    "other_m": 2.86
+    "total_m": 11.91,
+    "anthropic_m": 4.83,
+    "openai_m": 1.11,
+    "google_m": 2.93,
+    "deepseek_m": 0.19,
+    "other_m": 2.85
    },
    {
     "week": "2026-02-02",
     "partial": false,
-    "total_m": 12.75,
-    "anthropic_m": 4.87,
-    "openai_m": 1.55,
-    "google_m": 2.62,
-    "deepseek_m": 0.22,
-    "other_m": 3.49
+    "total_m": 12.82,
+    "anthropic_m": 5.16,
+    "openai_m": 1.47,
+    "google_m": 2.52,
+    "deepseek_m": 0.23,
+    "other_m": 3.44
    },
    {
     "week": "2026-02-09",
     "partial": false,
-    "total_m": 16.15,
-    "anthropic_m": 5.42,
-    "openai_m": 1.84,
-    "google_m": 3.44,
+    "total_m": 16.26,
+    "anthropic_m": 5.74,
+    "openai_m": 1.75,
+    "google_m": 3.33,
     "deepseek_m": 0.25,
-    "other_m": 5.2
+    "other_m": 5.18
    },
    {
     "week": "2026-02-16",
     "partial": false,
-    "total_m": 17.18,
-    "anthropic_m": 6.26,
-    "openai_m": 1.83,
-    "google_m": 3.52,
+    "total_m": 17.35,
+    "anthropic_m": 6.63,
+    "openai_m": 1.74,
+    "google_m": 3.39,
     "deepseek_m": 0.25,
-    "other_m": 5.33
+    "other_m": 5.34
    },
    {
     "week": "2026-02-23",
     "partial": false,
-    "total_m": 17.58,
-    "anthropic_m": 7.28,
-    "openai_m": 1.84,
-    "google_m": 4.01,
+    "total_m": 17.82,
+    "anthropic_m": 7.72,
+    "openai_m": 1.75,
+    "google_m": 3.86,
     "deepseek_m": 0.26,
-    "other_m": 4.19
+    "other_m": 4.23
    },
    {
     "week": "2026-03-02",
     "partial": false,
-    "total_m": 19.63,
-    "anthropic_m": 7.79,
-    "openai_m": 2.56,
-    "google_m": 4.32,
+    "total_m": 19.82,
+    "anthropic_m": 8.25,
+    "openai_m": 2.44,
+    "google_m": 4.16,
     "deepseek_m": 0.27,
-    "other_m": 4.7
+    "other_m": 4.69
    },
    {
     "week": "2026-03-09",
     "partial": false,
-    "total_m": 21.92,
-    "anthropic_m": 8.57,
-    "openai_m": 2.62,
-    "google_m": 4.6,
-    "deepseek_m": 0.32,
-    "other_m": 5.8
+    "total_m": 22.19,
+    "anthropic_m": 9.09,
+    "openai_m": 2.5,
+    "google_m": 4.45,
+    "deepseek_m": 0.33,
+    "other_m": 5.83
    },
    {
     "week": "2026-03-16",
     "partial": false,
-    "total_m": 23.86,
-    "anthropic_m": 9.37,
-    "openai_m": 2.49,
-    "google_m": 4.89,
-    "deepseek_m": 0.35,
-    "other_m": 6.75
+    "total_m": 24.24,
+    "anthropic_m": 9.93,
+    "openai_m": 2.37,
+    "google_m": 4.74,
+    "deepseek_m": 0.36,
+    "other_m": 6.84
    },
    {
     "week": "2026-03-23",
     "partial": false,
-    "total_m": 25.7,
-    "anthropic_m": 9.44,
-    "openai_m": 2.75,
-    "google_m": 4.62,
+    "total_m": 26.11,
+    "anthropic_m": 10.01,
+    "openai_m": 2.62,
+    "google_m": 4.48,
     "deepseek_m": 0.39,
-    "other_m": 8.5
+    "other_m": 8.62
    },
    {
     "week": "2026-03-30",
     "partial": false,
-    "total_m": 23.86,
-    "anthropic_m": 9.06,
-    "openai_m": 2.57,
-    "google_m": 4.47,
-    "deepseek_m": 0.37,
-    "other_m": 7.39
+    "total_m": 24.03,
+    "anthropic_m": 9.6,
+    "openai_m": 2.45,
+    "google_m": 4.33,
+    "deepseek_m": 0.38,
+    "other_m": 7.28
    },
    {
     "week": "2026-04-06",
     "partial": false,
-    "total_m": 23.57,
-    "anthropic_m": 9.93,
-    "openai_m": 3.31,
-    "google_m": 5.46,
-    "deepseek_m": 0.39,
-    "other_m": 4.47
+    "total_m": 23.76,
+    "anthropic_m": 10.52,
+    "openai_m": 3.15,
+    "google_m": 5.3,
+    "deepseek_m": 0.4,
+    "other_m": 4.39
    },
    {
     "week": "2026-04-13",
     "partial": false,
-    "total_m": 25.39,
-    "anthropic_m": 11.84,
-    "openai_m": 3.18,
-    "google_m": 4.65,
+    "total_m": 25.88,
+    "anthropic_m": 12.55,
+    "openai_m": 3.02,
+    "google_m": 4.48,
     "deepseek_m": 0.4,
-    "other_m": 5.33
+    "other_m": 5.43
    },
    {
     "week": "2026-04-20",
     "partial": false,
-    "total_m": 29.43,
-    "anthropic_m": 12.65,
-    "openai_m": 3.24,
-    "google_m": 5.7,
-    "deepseek_m": 0.42,
-    "other_m": 7.42
+    "total_m": 29.51,
+    "anthropic_m": 13.41,
+    "openai_m": 3.08,
+    "google_m": 5.54,
+    "deepseek_m": 0.43,
+    "other_m": 7.06
    },
    {
     "week": "2026-04-27",
     "partial": false,
-    "total_m": 26.66,
-    "anthropic_m": 11.11,
-    "openai_m": 3.21,
-    "google_m": 5.62,
-    "deepseek_m": 0.41,
-    "other_m": 6.32
+    "total_m": 26.39,
+    "anthropic_m": 11.77,
+    "openai_m": 3.06,
+    "google_m": 5.46,
+    "deepseek_m": 0.42,
+    "other_m": 5.68
    },
    {
     "week": "2026-05-04",
     "partial": false,
-    "total_m": 28.61,
-    "anthropic_m": 12.34,
-    "openai_m": 3.33,
-    "google_m": 5.78,
+    "total_m": 28.34,
+    "anthropic_m": 13.08,
+    "openai_m": 3.17,
+    "google_m": 5.61,
     "deepseek_m": 1.13,
-    "other_m": 6.02
+    "other_m": 5.34
    },
    {
     "week": "2026-05-11",
     "partial": false,
-    "total_m": 30.39,
-    "anthropic_m": 13.71,
-    "openai_m": 3.37,
-    "google_m": 6.4,
-    "deepseek_m": 1.34,
-    "other_m": 5.57
+    "total_m": 30.41,
+    "anthropic_m": 14.53,
+    "openai_m": 3.2,
+    "google_m": 6.22,
+    "deepseek_m": 1.35,
+    "other_m": 5.1
    },
    {
     "week": "2026-05-18",
     "partial": false,
-    "total_m": 33.13,
-    "anthropic_m": 15.78,
-    "openai_m": 3.77,
-    "google_m": 7.2,
+    "total_m": 33.64,
+    "anthropic_m": 16.72,
+    "openai_m": 3.58,
+    "google_m": 7.02,
     "deepseek_m": 1.63,
-    "other_m": 4.76
+    "other_m": 4.69
    },
    {
     "week": "2026-05-25",
     "partial": false,
-    "total_m": 37.43,
-    "anthropic_m": 18.41,
-    "openai_m": 3.73,
-    "google_m": 8.05,
-    "deepseek_m": 1.77,
-    "other_m": 5.47
+    "total_m": 38.15,
+    "anthropic_m": 19.51,
+    "openai_m": 3.55,
+    "google_m": 7.98,
+    "deepseek_m": 1.78,
+    "other_m": 5.33
    },
    {
     "week": "2026-06-01",
     "partial": false,
-    "total_m": 39.23,
-    "anthropic_m": 17.49,
-    "openai_m": 3.65,
-    "google_m": 8.23,
+    "total_m": 39.19,
+    "anthropic_m": 18.54,
+    "openai_m": 3.48,
+    "google_m": 8.16,
     "deepseek_m": 2.27,
-    "other_m": 7.59
+    "other_m": 6.74
    },
    {
     "week": "2026-06-08",
     "partial": false,
-    "total_m": 47.57,
-    "anthropic_m": 22.59,
-    "openai_m": 4.01,
-    "google_m": 8.42,
-    "deepseek_m": 2.39,
-    "other_m": 10.16
+    "total_m": 47.34,
+    "anthropic_m": 23.94,
+    "openai_m": 3.82,
+    "google_m": 8.35,
+    "deepseek_m": 2.42,
+    "other_m": 8.81
    },
    {
     "week": "2026-06-15",
     "partial": false,
-    "total_m": 47.73,
-    "anthropic_m": 21.74,
-    "openai_m": 4.76,
-    "google_m": 8.01,
-    "deepseek_m": 2.95,
-    "other_m": 10.27
+    "total_m": 47.81,
+    "anthropic_m": 23.04,
+    "openai_m": 4.53,
+    "google_m": 7.94,
+    "deepseek_m": 2.97,
+    "other_m": 9.33
    },
    {
     "week": "2026-06-22",
     "partial": false,
-    "total_m": 47.33,
-    "anthropic_m": 21.44,
-    "openai_m": 4.63,
-    "google_m": 7.81,
-    "deepseek_m": 2.44,
-    "other_m": 11.02
+    "total_m": 48.39,
+    "anthropic_m": 22.72,
+    "openai_m": 4.41,
+    "google_m": 7.74,
+    "deepseek_m": 2.46,
+    "other_m": 11.07
    },
    {
     "week": "2026-06-29",
     "partial": false,
-    "total_m": 48.75,
-    "anthropic_m": 23.58,
-    "openai_m": 4.67,
-    "google_m": 8.31,
-    "deepseek_m": 2.76,
-    "other_m": 9.43
+    "total_m": 49.79,
+    "anthropic_m": 24.99,
+    "openai_m": 4.45,
+    "google_m": 8.24,
+    "deepseek_m": 2.77,
+    "other_m": 9.34
    },
    {
     "week": "2026-07-06",
     "partial": false,
-    "total_m": 50.0,
-    "anthropic_m": 23.8,
-    "openai_m": 4.69,
-    "google_m": 7.98,
-    "deepseek_m": 3.16,
-    "other_m": 10.36
+    "total_m": 50.91,
+    "anthropic_m": 25.23,
+    "openai_m": 4.47,
+    "google_m": 7.91,
+    "deepseek_m": 3.18,
+    "other_m": 10.13
    },
    {
     "week": "2026-07-13",
     "partial": false,
-    "total_m": 53.39,
-    "anthropic_m": 24.26,
-    "openai_m": 5.44,
-    "google_m": 8.16,
-    "deepseek_m": 3.07,
-    "other_m": 12.46
+    "total_m": 54.11,
+    "anthropic_m": 25.71,
+    "openai_m": 5.18,
+    "google_m": 8.09,
+    "deepseek_m": 3.08,
+    "other_m": 12.05
    },
    {
     "week": "2026-07-20",
     "partial": false,
-    "total_m": 47.58,
-    "anthropic_m": 17.47,
-    "openai_m": 5.07,
-    "google_m": 9.36,
-    "deepseek_m": 3.59,
-    "other_m": 12.09
+    "total_m": 48.92,
+    "anthropic_m": 18.51,
+    "openai_m": 4.82,
+    "google_m": 9.28,
+    "deepseek_m": 3.6,
+    "other_m": 12.7
    },
    {
     "week": "2026-07-27",
     "partial": false,
-    "total_m": 44.91,
-    "anthropic_m": 15.09,
-    "openai_m": 5.13,
-    "google_m": 9.32,
-    "deepseek_m": 3.95,
-    "other_m": 11.43
+    "total_m": 45.99,
+    "anthropic_m": 15.99,
+    "openai_m": 4.84,
+    "google_m": 9.24,
+    "deepseek_m": 3.99,
+    "other_m": 11.93
    },
    {
     "week": "2026-08-03",
     "partial": false,
-    "total_m": 48.02,
-    "anthropic_m": 16.02,
-    "openai_m": 6.41,
-    "google_m": 10.21,
-    "deepseek_m": 3.87,
-    "other_m": 11.5
+    "total_m": 49.7,
+    "anthropic_m": 16.98,
+    "openai_m": 6.0,
+    "google_m": 10.11,
+    "deepseek_m": 3.88,
+    "other_m": 12.73
    },
    {
     "week": "2026-08-10",
     "partial": false,
-    "total_m": 60.52,
-    "anthropic_m": 26.84,
-    "openai_m": 7.04,
-    "google_m": 11.07,
-    "deepseek_m": 4.2,
-    "other_m": 11.37
+    "total_m": 62.44,
+    "anthropic_m": 27.78,
+    "openai_m": 6.59,
+    "google_m": 10.96,
+    "deepseek_m": 4.21,
+    "other_m": 12.9
    },
    {
     "week": "2026-08-17",
     "partial": false,
-    "total_m": 62.14,
-    "anthropic_m": 16.14,
-    "openai_m": 7.72,
-    "google_m": 13.18,
-    "deepseek_m": 3.54,
-    "other_m": 21.55
+    "total_m": 63.28,
+    "anthropic_m": 17.11,
+    "openai_m": 7.24,
+    "google_m": 13.06,
+    "deepseek_m": 3.56,
+    "other_m": 22.31
    },
    {
     "week": "2026-08-24",
     "partial": false,
-    "total_m": 68.03,
-    "anthropic_m": 15.85,
-    "openai_m": 8.5,
-    "google_m": 14.57,
-    "deepseek_m": 2.17,
-    "other_m": 26.94
+    "total_m": 65.44,
+    "anthropic_m": 16.79,
+    "openai_m": 7.92,
+    "google_m": 12.21,
+    "deepseek_m": 2.22,
+    "other_m": 26.3
    },
    {
     "week": "2026-08-31",
     "partial": false,
-    "total_m": 70.68,
-    "anthropic_m": 18.84,
-    "openai_m": 10.52,
-    "google_m": 14.06,
-    "deepseek_m": 2.13,
-    "other_m": 25.13
+    "total_m": 61.21,
+    "anthropic_m": 19.97,
+    "openai_m": 9.72,
+    "google_m": 13.94,
+    "deepseek_m": 2.18,
+    "other_m": 15.4
    },
    {
     "week": "2026-09-07",
     "partial": false,
-    "total_m": 63.1,
-    "anthropic_m": 15.95,
-    "openai_m": 12.13,
-    "google_m": 11.95,
-    "deepseek_m": 3.34,
-    "other_m": 19.73
+    "total_m": 60.25,
+    "anthropic_m": 16.91,
+    "openai_m": 11.14,
+    "google_m": 11.87,
+    "deepseek_m": 2.75,
+    "other_m": 17.58
    },
    {
     "week": "2026-09-14",
     "partial": false,
-    "total_m": 64.61,
-    "anthropic_m": 15.33,
-    "openai_m": 11.66,
-    "google_m": 11.21,
-    "deepseek_m": 6.14,
-    "other_m": 20.28
+    "total_m": 60.8,
+    "anthropic_m": 16.24,
+    "openai_m": 10.88,
+    "google_m": 11.13,
+    "deepseek_m": 4.18,
+    "other_m": 18.36
    },
    {
     "week": "2026-09-21",
     "partial": false,
-    "total_m": 79.95,
-    "anthropic_m": 17.42,
-    "openai_m": 11.56,
-    "google_m": 13.25,
-    "deepseek_m": 6.76,
-    "other_m": 30.97
+    "total_m": 76.31,
+    "anthropic_m": 18.46,
+    "openai_m": 10.83,
+    "google_m": 13.13,
+    "deepseek_m": 4.3,
+    "other_m": 29.6
    },
    {
     "week": "2026-09-28",
     "partial": false,
-    "total_m": 99.27,
-    "anthropic_m": 21.32,
-    "openai_m": 12.39,
-    "google_m": 12.99,
-    "deepseek_m": 8.18,
-    "other_m": 44.39
+    "total_m": 96.07,
+    "anthropic_m": 22.59,
+    "openai_m": 11.73,
+    "google_m": 12.88,
+    "deepseek_m": 4.94,
+    "other_m": 43.93
    },
    {
     "week": "2026-10-05",
     "partial": false,
-    "total_m": 119.85,
-    "anthropic_m": 45.7,
-    "openai_m": 13.52,
-    "google_m": 12.89,
-    "deepseek_m": 12.46,
-    "other_m": 35.27
+    "total_m": 118.29,
+    "anthropic_m": 51.99,
+    "openai_m": 12.91,
+    "google_m": 12.78,
+    "deepseek_m": 7.32,
+    "other_m": 33.29
    },
    {
     "week": "2026-10-12",
     "partial": false,
-    "total_m": 123.73,
-    "anthropic_m": 52.91,
-    "openai_m": 11.05,
-    "google_m": 13.38,
-    "deepseek_m": 10.58,
-    "other_m": 35.81
+    "total_m": 124.44,
+    "anthropic_m": 60.45,
+    "openai_m": 10.56,
+    "google_m": 13.26,
+    "deepseek_m": 6.54,
+    "other_m": 33.62
    },
    {
     "week": "2026-10-19",
     "partial": false,
-    "total_m": 129.62,
-    "anthropic_m": 65.03,
-    "openai_m": 12.01,
-    "google_m": 12.33,
-    "deepseek_m": 10.31,
-    "other_m": 29.94
+    "total_m": 133.59,
+    "anthropic_m": 74.78,
+    "openai_m": 11.48,
+    "google_m": 12.22,
+    "deepseek_m": 8.79,
+    "other_m": 26.33
    },
    {
     "week": "2026-10-26",
     "partial": false,
-    "total_m": 125.37,
-    "anthropic_m": 56.68,
-    "openai_m": 12.86,
-    "google_m": 12.49,
-    "deepseek_m": 11.06,
-    "other_m": 32.28
+    "total_m": 129.47,
+    "anthropic_m": 64.84,
+    "openai_m": 12.2,
+    "google_m": 12.38,
+    "deepseek_m": 10.14,
+    "other_m": 29.91
    },
    {
     "week": "2026-11-02",
     "partial": false,
-    "total_m": 145.2,
-    "anthropic_m": 54.62,
-    "openai_m": 19.35,
-    "google_m": 12.15,
-    "deepseek_m": 12.81,
-    "other_m": 46.28
+    "total_m": 158.53,
+    "anthropic_m": 62.68,
+    "openai_m": 24.39,
+    "google_m": 12.04,
+    "deepseek_m": 11.74,
+    "other_m": 47.68
    },
    {
     "week": "2026-11-09",
     "partial": false,
-    "total_m": 140.55,
-    "anthropic_m": 58.57,
-    "openai_m": 17.53,
-    "google_m": 13.71,
-    "deepseek_m": 12.62,
-    "other_m": 38.12
+    "total_m": 150.16,
+    "anthropic_m": 67.02,
+    "openai_m": 22.23,
+    "google_m": 13.59,
+    "deepseek_m": 11.87,
+    "other_m": 35.45
    },
    {
     "week": "2026-11-16",
     "partial": false,
-    "total_m": 163.76,
-    "anthropic_m": 58.34,
-    "openai_m": 12.7,
-    "google_m": 18.56,
-    "deepseek_m": 13.17,
-    "other_m": 60.98
+    "total_m": 165.74,
+    "anthropic_m": 66.77,
+    "openai_m": 12.13,
+    "google_m": 18.4,
+    "deepseek_m": 12.54,
+    "other_m": 55.91
    },
    {
     "week": "2026-11-23",
     "partial": false,
-    "total_m": 150.35,
-    "anthropic_m": 57.59,
-    "openai_m": 12.18,
-    "google_m": 21.31,
-    "deepseek_m": 17.05,
-    "other_m": 42.22
+    "total_m": 159.13,
+    "anthropic_m": 65.67,
+    "openai_m": 11.64,
+    "google_m": 21.12,
+    "deepseek_m": 17.31,
+    "other_m": 43.38
    },
    {
     "week": "2026-11-30",
     "partial": false,
-    "total_m": 164.83,
-    "anthropic_m": 73.98,
-    "openai_m": 15.33,
-    "google_m": 21.05,
-    "deepseek_m": 15.18,
-    "other_m": 39.3
+    "total_m": 177.17,
+    "anthropic_m": 84.92,
+    "openai_m": 14.63,
+    "google_m": 20.86,
+    "deepseek_m": 15.19,
+    "other_m": 41.57
    },
    {
     "week": "2026-12-07",
-    "partial": true,
-    "total_m": 58.8,
-    "anthropic_m": 28.85,
-    "openai_m": 4.17,
-    "google_m": 6.86,
-    "deepseek_m": 4.04,
-    "other_m": 14.88
+    "partial": false,
+    "total_m": 202.94,
+    "anthropic_m": 100.0,
+    "openai_m": 13.42,
+    "google_m": 20.6,
+    "deepseek_m": 14.38,
+    "other_m": 54.54
    }
   ]
  },
@@ -1952,10 +1953,66 @@
    "flagship_share_pct": 12.0,
    "apps_day_t": 9.93,
    "apps_day_agent_pct": 89.9,
-   "apps_week_t": 62.59,
-   "apps_week_agent_pct": 88.2,
-   "apps_month_t": 253.54,
-   "apps_month_agent_pct": 86.6
+   "apps_week_t": 70.54,
+   "apps_week_agent_pct": 88.4,
+   "apps_month_t": 261.47,
+   "apps_month_agent_pct": 86.7
+  },
+  {
+   "date": "2026-12-09",
+   "top20_total_t": 174.41,
+   "top20_prompt_t": 171.23,
+   "top20_comp_t": 3.17,
+   "comp_share_pct": 1.82,
+   "flagship_share_pct": 12.6,
+   "apps_day_t": 10.61,
+   "apps_day_agent_pct": 88.9,
+   "apps_week_t": 72.1,
+   "apps_week_agent_pct": 88.7,
+   "apps_month_t": 264.23,
+   "apps_month_agent_pct": 86.9
+  },
+  {
+   "date": "2026-12-10",
+   "top20_total_t": 175.29,
+   "top20_prompt_t": 171.96,
+   "top20_comp_t": 3.33,
+   "comp_share_pct": 1.9,
+   "flagship_share_pct": 13.1,
+   "apps_day_t": 10.94,
+   "apps_day_agent_pct": 86.2,
+   "apps_week_t": 73.89,
+   "apps_week_agent_pct": 88.6,
+   "apps_month_t": 266.6,
+   "apps_month_agent_pct": 87.0
+  },
+  {
+   "date": "2026-12-11",
+   "top20_total_t": 182.67,
+   "top20_prompt_t": 179.2,
+   "top20_comp_t": 3.47,
+   "comp_share_pct": 1.9,
+   "flagship_share_pct": 12.8,
+   "apps_day_t": 9.58,
+   "apps_day_agent_pct": 87.7,
+   "apps_week_t": 74.63,
+   "apps_week_agent_pct": 88.7,
+   "apps_month_t": 267.32,
+   "apps_month_agent_pct": 87.2
+  },
+  {
+   "date": "2026-12-12",
+   "top20_total_t": 192.72,
+   "top20_prompt_t": 189.03,
+   "top20_comp_t": 3.69,
+   "comp_share_pct": 1.91,
+   "flagship_share_pct": 12.6,
+   "apps_day_t": 9.32,
+   "apps_day_agent_pct": 89.0,
+   "apps_week_t": 75.11,
+   "apps_week_agent_pct": 88.9,
+   "apps_month_t": 267.26,
+   "apps_month_agent_pct": 87.3
   }
  ],
  "price_history": [
@@ -2021,6 +2078,391 @@
      "prompt": 0.12,
      "completion": 0.48,
      "cache_read": 0.0024
+    },
+    "Z.ai GLM": {
+     "id": "z-ai/glm-5.4",
+     "prompt": 1.4,
+     "completion": 4.4,
+     "cache_read": 0.26
+    },
+    "Moonshot Kimi": {
+     "id": "moonshotai/kimi-k3.1-pro",
+     "prompt": 0.253,
+     "completion": 8.1,
+     "cache_read": 0.18
+    }
+   }
+  },
+  {
+   "date": "2026-12-10",
+   "models": {
+    "OpenAI 플래그십": {
+     "id": "openai/gpt-6.2-astra-pro",
+     "prompt": 8.0,
+     "completion": 40.0,
+     "cache_read": 0.4
+    },
+    "OpenAI 경량/중급": {
+     "id": "openai/gpt-6.2-sol-pro",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 플래그십": {
+     "id": "anthropic/claude-opus-5.5",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Anthropic 중급": {
+     "id": "anthropic/claude-sonnet-5.5",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 경량": {
+     "id": "anthropic/claude-haiku-5.5",
+     "prompt": 0.1,
+     "completion": 0.5,
+     "cache_read": 0.01
+    },
+    "Google 플래그십": {
+     "id": "google/gemini-4-carbon",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Google 미드 (Neon)": {
+     "id": "google/gemini-4-neon",
+     "prompt": 3.0,
+     "completion": 15.0,
+     "cache_read": 0.15
+    },
+    "Google 경량": {
+     "id": "google/gemini-4-hydrogen",
+     "prompt": 1.5,
+     "completion": 7.5,
+     "cache_read": 0.075
+    },
+    "Amazon (Ergo)": {
+     "id": "amazon/ergo-1.0",
+     "prompt": 1.0,
+     "completion": 3.0,
+     "cache_read": 0.03
+    },
+    "DeepSeek 주력": {
+     "id": "deepseek/deepseek-v4.1-flash",
+     "prompt": 0.12,
+     "completion": 0.48,
+     "cache_read": 0.0024
+    },
+    "Z.ai GLM": {
+     "id": "z-ai/glm-5.4",
+     "prompt": 1.4,
+     "completion": 4.4,
+     "cache_read": 0.26
+    },
+    "Moonshot Kimi": {
+     "id": "moonshotai/kimi-k3.1-pro",
+     "prompt": 0.253,
+     "completion": 8.1,
+     "cache_read": 0.18
+    }
+   }
+  },
+  {
+   "date": "2026-12-11",
+   "models": {
+    "OpenAI 플래그십": {
+     "id": "openai/gpt-6.2-astra-pro",
+     "prompt": 8.0,
+     "completion": 40.0,
+     "cache_read": 0.4
+    },
+    "OpenAI 경량/중급": {
+     "id": "openai/gpt-6.2-sol-pro",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 플래그십": {
+     "id": "anthropic/claude-opus-5.5",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Anthropic 중급": {
+     "id": "anthropic/claude-sonnet-5.5",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 경량": {
+     "id": "anthropic/claude-haiku-5.5",
+     "prompt": 0.1,
+     "completion": 0.5,
+     "cache_read": 0.01
+    },
+    "Google 플래그십": {
+     "id": "google/gemini-4-carbon",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Google 미드 (Neon)": {
+     "id": "google/gemini-4-neon",
+     "prompt": 3.0,
+     "completion": 15.0,
+     "cache_read": 0.15
+    },
+    "Google 경량": {
+     "id": "google/gemini-4-hydrogen",
+     "prompt": 1.5,
+     "completion": 7.5,
+     "cache_read": 0.075
+    },
+    "Amazon (Ergo)": {
+     "id": "amazon/ergo-1.0",
+     "prompt": 1.0,
+     "completion": 3.0,
+     "cache_read": 0.03
+    },
+    "DeepSeek 주력": {
+     "id": "deepseek/deepseek-v4.1-flash",
+     "prompt": 0.12,
+     "completion": 0.48,
+     "cache_read": 0.0024
+    },
+    "Z.ai GLM": {
+     "id": "z-ai/glm-5.4",
+     "prompt": 1.4,
+     "completion": 4.4,
+     "cache_read": 0.26
+    },
+    "Moonshot Kimi": {
+     "id": "moonshotai/kimi-k3.1-pro",
+     "prompt": 0.253,
+     "completion": 8.1,
+     "cache_read": 0.18
+    }
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "models": {
+    "OpenAI 플래그십": {
+     "id": "openai/gpt-6.2-astra-pro",
+     "prompt": 8.0,
+     "completion": 40.0,
+     "cache_read": 0.4
+    },
+    "OpenAI 경량/중급": {
+     "id": "openai/gpt-6.2-sol-pro",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 플래그십": {
+     "id": "anthropic/claude-opus-5.5",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Anthropic 중급": {
+     "id": "anthropic/claude-sonnet-5.5",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 경량": {
+     "id": "anthropic/claude-haiku-5.5",
+     "prompt": 0.1,
+     "completion": 0.5,
+     "cache_read": 0.01
+    },
+    "Google 플래그십": {
+     "id": "google/gemini-4-carbon",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Google 미드 (Neon)": {
+     "id": "google/gemini-4-neon",
+     "prompt": 3.0,
+     "completion": 15.0,
+     "cache_read": 0.15
+    },
+    "Google 경량": {
+     "id": "google/gemini-4-hydrogen",
+     "prompt": 1.5,
+     "completion": 7.5,
+     "cache_read": 0.075
+    },
+    "Amazon (Ergo)": {
+     "id": "amazon/ergo-1.0",
+     "prompt": 1.0,
+     "completion": 3.0,
+     "cache_read": 0.03
+    },
+    "DeepSeek 주력": {
+     "id": "deepseek/deepseek-v4.1-flash",
+     "prompt": 0.05,
+     "completion": 0.48,
+     "cache_read": 0.018
+    },
+    "Z.ai GLM": {
+     "id": "z-ai/glm-5.4",
+     "prompt": 1.4,
+     "completion": 4.4,
+     "cache_read": 0.26
+    },
+    "Moonshot Kimi": {
+     "id": "moonshotai/kimi-k3.1-pro",
+     "prompt": 0.253,
+     "completion": 8.1,
+     "cache_read": 0.18
+    }
+   }
+  },
+  {
+   "date": "2026-12-13",
+   "models": {
+    "OpenAI 플래그십": {
+     "id": "openai/gpt-6.2-astra-pro",
+     "prompt": 8.0,
+     "completion": 40.0,
+     "cache_read": 0.4
+    },
+    "OpenAI 경량/중급": {
+     "id": "openai/gpt-6.2-sol-pro",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 플래그십": {
+     "id": "anthropic/claude-opus-5.5",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Anthropic 중급": {
+     "id": "anthropic/claude-sonnet-5.5",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 경량": {
+     "id": "anthropic/claude-haiku-5.5",
+     "prompt": 0.1,
+     "completion": 0.5,
+     "cache_read": 0.01
+    },
+    "Google 플래그십": {
+     "id": "google/gemini-4-carbon",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Google 미드 (Neon)": {
+     "id": "google/gemini-4-neon",
+     "prompt": 3.0,
+     "completion": 15.0,
+     "cache_read": 0.15
+    },
+    "Google 경량": {
+     "id": "google/gemini-4-hydrogen",
+     "prompt": 1.5,
+     "completion": 7.5,
+     "cache_read": 0.075
+    },
+    "Amazon (Ergo)": {
+     "id": "amazon/ergo-1.0",
+     "prompt": 1.0,
+     "completion": 3.0,
+     "cache_read": 0.03
+    },
+    "DeepSeek 주력": {
+     "id": "deepseek/deepseek-v4.1-flash",
+     "prompt": 0.15,
+     "completion": 0.2,
+     "cache_read": 0.02
+    },
+    "Z.ai GLM": {
+     "id": "z-ai/glm-5.4",
+     "prompt": 1.4,
+     "completion": 4.4,
+     "cache_read": 0.26
+    },
+    "Moonshot Kimi": {
+     "id": "moonshotai/kimi-k3.1-pro",
+     "prompt": 0.253,
+     "completion": 8.1,
+     "cache_read": 0.18
+    }
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "models": {
+    "OpenAI 플래그십": {
+     "id": "openai/gpt-6.2-astra-pro",
+     "prompt": 8.0,
+     "completion": 40.0,
+     "cache_read": 0.4
+    },
+    "OpenAI 경량/중급": {
+     "id": "openai/gpt-6.2-sol-pro",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 플래그십": {
+     "id": "anthropic/claude-opus-5.5",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Anthropic 중급": {
+     "id": "anthropic/claude-sonnet-5.5",
+     "prompt": 2.0,
+     "completion": 10.0,
+     "cache_read": 0.1
+    },
+    "Anthropic 경량": {
+     "id": "anthropic/claude-haiku-5.5",
+     "prompt": 0.1,
+     "completion": 0.5,
+     "cache_read": 0.01
+    },
+    "Google 플래그십": {
+     "id": "google/gemini-4-carbon",
+     "prompt": 4.0,
+     "completion": 20.0,
+     "cache_read": 0.2
+    },
+    "Google 미드 (Neon)": {
+     "id": "google/gemini-4-neon",
+     "prompt": 3.0,
+     "completion": 15.0,
+     "cache_read": 0.15
+    },
+    "Google 경량": {
+     "id": "google/gemini-4-hydrogen",
+     "prompt": 1.5,
+     "completion": 7.5,
+     "cache_read": 0.075
+    },
+    "Amazon (Ergo)": {
+     "id": "amazon/ergo-1.0",
+     "prompt": 1.0,
+     "completion": 3.0,
+     "cache_read": 0.03
+    },
+    "DeepSeek 주력": {
+     "id": "deepseek/deepseek-v4.1-flash",
+     "prompt": 0.14,
+     "completion": 0.42,
+     "cache_read": 0.0042
     },
     "Z.ai GLM": {
      "id": "z-ai/glm-5.4",

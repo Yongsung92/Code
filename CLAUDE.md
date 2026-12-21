@@ -7,13 +7,14 @@
 
 | 경로 | 역할 |
 |---|---|
-| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news / 수동: financials·valuechain |
+| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news·valuechain / 수동: financials |
 | `sync.py` | 로컬 → Lightsail 업로드(패턴에 맞는 파일만 tar.gz로 완전 미러) |
 | `dashboard.html` | 단일 파일 프론트(HTML + CSS + 인라인 JS). 페이지/탭 전환·차트·표 |
 | `serve_dashboard.py` | 로컬 정적 서버 `http://127.0.0.1:8791/dashboard.html` |
+| `llm/` | 배치 공통 LLM 자원: `client.py`(OpenRouter 호출), `prompts/`(뉴스 요약 프롬프트), `set_openrouter_key.py` |
 | `macro/`, `flow/`, `etf/`, `dart/`, `news/`, `financials/`, `valuechain/` | 배치별 수집 스크립트 + 산출물 |
-| `earnings/`, `youtube/` | 실적 요약·영상 색인(요청 시 작성) |
-| `save_credentials.py` | OS 자격증명(keyring)에 KRX/DART/EDINET 키 저장 |
+| `earnings/`, `youtube/` | 실적 요약 draft·영상 색인(전사 원문은 로컬 전용) |
+| `save_credentials.py` | OS 자격증명(keyring)에 KRX/DART/EDINET/OpenRouter 키 저장 |
 
 ## 2. 실행 / 검증 명령
 
@@ -23,6 +24,12 @@ python run.py macro --no-upload     # 특정 배치만, 업로드 없이
 python run.py etf flow              # 골라서 실행
 python sync.py                      # 배치 없이 로컬 상태만 업로드
 python serve_dashboard.py           # 로컬 대시보드(8791)
+python news/summarize_daily.py --date 2026-12-09 --dry-run       # 일일 뉴스 요약 배치 테스트(파일 미저장)
+python news/summarize_weekly.py --date 2026-12-07 --dry-run      # 주간 뉴스 요약 배치 테스트(파일 미저장)
+python macro/fetch_ai_arr.py                                     # AI ARR(2사 합산 + SpaceX 별도) 갱신
+python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --print-prompt  # 실적 입력 확인(LLM 호출 없음)
+python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --dry-run       # 실적 draft 미리보기
+python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish       # 검토 후 summary/index 반영
 ```
 
 검증(수정 후 **반드시**):
@@ -47,8 +54,18 @@ python serve_dashboard.py           # 로컬 대시보드(8791)
 ## 5. 서버 / 배포
 - 서버 배치 코드: `/home/ubuntu/dashboard-batch`
 - 배포: `publish_dashboard.py` (rsync 완전 미러, `/var/www/etf-dashboard`)
-- cron: 매일 **06:00 KST** `run_daily.sh` (자동 배치 → 배포), 로그 `cron.log`
+- 로컬에서 바로 반영: `python sync.py` (PATTERNS에 맞는 파일만 web root로 완전 미러)
+- cron: 매일 **06:00 KST** `run_daily.sh` (자동 배치 → 뉴스 요약 → 배포), 로그 `cron.log`
+- 일일 뉴스 요약: `news/summarize_daily.py`를 `run_daily.sh`가 배치 뒤 직접 실행. 서버 `credentials.json`의 `OPENROUTER_API_KEY`를 쓰며, 키 값은 저장소·로그에 남기지 않는다.
+- 주간 뉴스 요약: 월요일 일일 요약 뒤 `news/summarize_weekly.py`를 실행해 지난주 월~일을 `weekly_YYYY-MM-DD.txt`로 생성하고 `news_index.json`을 갱신한다.
+- AI ARR: `macro/fetch_ai_arr.py`가 06.ai의 Anthropic·OpenAI 최신 추정치를 2사 합산(total)으로 갱신하고, SpaceX는 합산에서 제외한 별도 연환산 매출로 유지한다. 보도·추정 기준이며 회사별 회계 기준이 달라 방향성 지표로만 쓴다.
+- RPO 고객 구성: `macro/fetch_rpo_customers.py`가 새 SEC 공시·뉴스에 고객명·금액이 명시된 경우만 LLM으로 검토해 `macro/rpo_customers.json`을 갱신한다. 근거가 없거나 불확실하면 기존 값을 유지한다.
+- AI CAPEX: `macro/fetch_ai_capex.py`가 새 SEC 공시·뉴스에 회사 CAPEX 가이던스가 명시된 경우만 `macro/ai_capex.json`의 CAPEX 가이던스 표를 자동 갱신한다. 데이터센터 GW·Goldman Sachs 등 리서치 전망 표는 제거했다.
+- 작업 구분: **매일 배치**(cron 06:00 → `run_daily.sh` → `run.py` 자동 배치 + `news/summarize_daily.py` + 월요일 `news/summarize_weekly.py` + `publish_dashboard.py`)와 **수동 작업**(`run.py financials`, `earnings/summarize_earnings.py`, `youtube/person_transcripts.py`, 손 편집 JSON) 두 가지뿐이다. 별도 에이전트 실행기는 없으며, LLM을 쓰는 요약도 배치 스크립트가 `llm/`을 직접 import해 실행한다.
+- 실적 요약은 로컬 전용이다. `earnings/summarize_earnings.py`가 `earnings/transcripts/`와 `financials`/`valuechain`을 읽어 `earnings/drafts/`에 draft를 만들고, 검토 후 `--publish`로 `earnings/summary/`+index에 반영한다. 전사 원문과 draft는 서버에 올리지 않고, 공개 반영은 검토 후 `python sync.py`로 한다.
+- OpenRouter 키 변경: 서버에서 `venv/bin/python llm/set_openrouter_key.py` 실행(SSH `-t`로 TTY 필요). 형식이 틀리면 저장하지 않고 최대 3회 다시 입력받는다.
 - 서버 반영까지 하려면 로컬 수정 후 서버에 복사하고 `publish_dashboard.py` 실행
+- **자동 반영(예외):** `밸류체인`·`기업가/투자자 영상`·`기업/산업 영상` 탭 변경은 검증 후 **별도 요청 없이** `python sync.py`로 공개 서버에 반영한다. `sync.py`는 PATTERNS 전체를 미러하므로 무관한 미커밋 변경이 섞이지 않도록 배포 전 `git status`/`git diff`로 범위를 확인한다. `dashboard.html`이 포함되면 다른 탭 회귀도 Selenium으로 확인한다.
 
 ## 6. 작업 방식
 - 큰/위험한 작업은 **계획 먼저** → 승인 → 실행.

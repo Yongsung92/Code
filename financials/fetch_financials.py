@@ -338,7 +338,7 @@ def _clean(text: str) -> str:
 
 
 def segment_key(name: str) -> str:
-    return re.sub(r"\s|\(.*?\)", "", name)
+    return re.sub(r"\s|\(.*?\)", "", (name or "").lower())
 
 
 def parse_segment_revenue(doc: str):
@@ -1469,7 +1469,8 @@ def main() -> int:
             age = (time.time() - os.path.getmtime(path)) / 86400
             stored = old_data.get("source_key")
             if fkey is None:
-                unchanged = age < 7  # 대만ㆍ중국ㆍ홍콩ㆍ유럽: 7일마다 다시 만든다
+                # 날짜 기준으로 매일 한 번 다시 만든다(파일 시각 기준 age<1일 때 다음 배치에서 건너뛰는 문제 방지)
+                unchanged = old_data.get("updated_at") == datetime.date.today().isoformat()
             else:
                 unchanged = fkey not in ("error",) and (stored == fkey or (stored is None and age < 3))
             if not unchanged:

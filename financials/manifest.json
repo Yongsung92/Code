@@ -948,5 +948,85 @@
   "name": "한솔테크닉스",
   "code": "004710",
   "market": "KR"
+ },
+ {
+  "name": "onsemi",
+  "code": "ON",
+  "market": "US"
+ },
+ {
+  "name": "nVent",
+  "code": "NVT",
+  "market": "US"
+ },
+ {
+  "name": "DaVita",
+  "code": "DVA",
+  "market": "US"
+ },
+ {
+  "name": "나테라",
+  "code": "NTRA",
+  "market": "US"
+ },
+ {
+  "name": "레비티",
+  "code": "RVTY",
+  "market": "US"
+ },
+ {
+  "name": "Nanya Technology",
+  "code": "2408",
+  "market": "TW"
+ },
+ {
+  "name": "Winbond",
+  "code": "2344",
+  "market": "TW"
+ },
+ {
+  "name": "Delta Electronics",
+  "code": "2308",
+  "market": "TW"
+ },
+ {
+  "name": "AVC",
+  "code": "3017",
+  "market": "TW"
+ },
+ {
+  "name": "엘티씨",
+  "code": "170920",
+  "market": "KR"
+ },
+ {
+  "name": "프로티나",
+  "code": "468530",
+  "market": "KR"
+ },
+ {
+  "name": "씨어스",
+  "code": "458870",
+  "market": "KR"
+ },
+ {
+  "name": "쓰리빌리언",
+  "code": "394800",
+  "market": "KR"
+ },
+ {
+  "name": "큐리오시스",
+  "code": "494120",
+  "market": "KR"
+ },
+ {
+  "name": "Schneider Electric",
+  "code": "SU",
+  "market": "EU"
+ },
+ {
+  "name": "Munters",
+  "code": "MTRS",
+  "market": "EU"
  }
 ]

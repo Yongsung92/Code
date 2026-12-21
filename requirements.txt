@@ -12,3 +12,5 @@ webdriver-manager
 yt-dlp
 openai-whisper
 pypdf
+youtube-transcript-api  # 자막이 있는 영상은 Whisper 없이 전사 (pypdf는 매일 배치 macro/fetch_factset.py용)
+

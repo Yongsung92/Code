@@ -1,0 +1,8 @@
+{
+ "_comment": "FRED(DFEDTARU)가 FOMC 발효일 직후 갱신되기 전까지 임시로 쓰는 목표범위. until_date 이후 자동 무시(FRED가 따라잡으면 삭제 가능).",
+ "lower": 4.0,
+ "upper": 4.25,
+ "from_date": "2026-12-10",
+ "until_date": "2026-12-31",
+ "note": "FOMC 2026-12-09 +25bp, effective 2026-12-10 (Fed implementation note)"
+}

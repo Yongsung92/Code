@@ -23,6 +23,11 @@ KNOWN = {
     "TPRO": {"lei": "8156007154CD8334D053", "yahoo": "TPRO.MI"},
     "ASML": {"lei": "724500Y6DUVHQD6OXN27", "yahoo": "ASML.AS"},
     "ASM": {"lei": "7245001I22ND6ZFHX623", "yahoo": "ASM.AS"},
+    "IFX": {"lei": "TSI2PJM6EPETEQ4X1U25", "yahoo": "IFX.DE"},
+    "SMHN": {"lei": "529900C3KRUTSYDK7N87", "yahoo": "SMHN.DE"},
+    "LPK": {"lei": "529900BCQXUJL7J96G45", "yahoo": "LPK.DE"},
+    "SU": {"lei": "969500A1YF1XUYYXS284", "yahoo": "SU.PA"},
+    "MTRS": {"lei": "549300KYCB37YAVUV523", "yahoo": "MTRS.ST"},
 }
 
 

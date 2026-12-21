@@ -41,10 +41,24 @@ N_MONTHS = 13  # 이번 달부터 13개 월물 (CME 표와 같은 범위)
 
 
 def target_range():
-    """현재 목표범위 (하단, 상단) %. fetch_macro.py가 받아 둔 fedfunds.csv(FRED 목표범위 상단)의 마지막 값 기준."""
+    """현재 목표범위 (하단, 상단) %. fetch_macro.py가 받아 둔 fedfunds.csv(FRED 목표범위 상단)의 마지막 값 기준.
+
+    FRED(DFEDTARU)는 FOMC 결정 다음 날(미국 시간)에야 갱신되므로, 발효일 직후 공백을
+    fed_target_override.json으로 임시 보정한다(until_date 이후 자동 무시).
+    """
     with open(os.path.join(HERE, "fedfunds.csv"), encoding="utf-8-sig") as f:
         rows = [r for r in csv.reader(f)][1:]
     hi = float(rows[-1][1])
+    override_path = os.path.join(HERE, "fed_target_override.json")
+    if os.path.exists(override_path):
+        try:
+            with open(override_path, encoding="utf-8") as f:
+                o = json.load(f)
+            today = datetime.date.today().isoformat()
+            if o.get("from_date", "") <= today <= o.get("until_date", "9999-12-31"):
+                hi = float(o["upper"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
     return hi - 0.25, hi
 
 

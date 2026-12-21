@@ -4,6 +4,8 @@ __pycache__/
 *.log
 etf/.krx_cookies.json
 earnings/transcripts/
+earnings/drafts/
+earnings/insights/history/
 financials/cache/
 macro/cache/
 credentials.json
@@ -12,3 +14,8 @@ youtube/*/*/en/
 youtube/*/*/ko/
 # 뉴스 원문 스니펫: 로컬 전용(요약 작성용), 서버에 올리지 않는다
 news/news_raw.csv
+# 테스트용 대시보드: 로컬 실험 파일(공개 서버·커밋 대상 아님)
+dashboard-test.html
+
+# 로컬 전용 테마 대시보드: 펀드 내부 데이터 포함(커밋·서버 업로드 금지)
+local_dash/

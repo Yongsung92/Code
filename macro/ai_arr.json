@@ -1,0 +1,178 @@
+{
+ "updated_at": "2026-12-15",
+ "unit": "$B",
+ "note": "Anthropic·OpenAI ARR(연환산 run-rate) 2사 합산 추이. SpaceX는 합산에서 제외하고 별도 연환산 매출로 표시. 회사별 회계 기준과 발표 시점이 달라 방향성 지표로만 볼 것.",
+ "sources": [
+  "06.ai ARR tracker",
+  "Dealroom ARR chart",
+  "SpaceX Q3 2026 X post",
+  "SEC SpaceX Q3 release"
+ ],
+ "source_urls": [
+  "https://06.ai/trackers/openai-anthropic-revenue",
+  "https://dealroom.co/charts/anthropic-vs-openai-arr",
+  "https://x.com/SpaceX/status/2112638276389790102",
+  "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
+ ],
+ "points": [
+  {
+   "date": "2026-01-01",
+   "anthropic": 9.0,
+   "openai": 21.4,
+   "spacex": 18.8,
+   "total": 30.4,
+   "basis": "reported",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "Dealroom ARR chart",
+     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+    }
+   ]
+  },
+  {
+   "date": "2026-02-28",
+   "anthropic": 19.0,
+   "openai": 25.0,
+   "spacex": 18.8,
+   "total": 44.0,
+   "basis": "reported",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "Dealroom ARR chart",
+     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+    }
+   ]
+  },
+  {
+   "date": "2026-04-30",
+   "anthropic": 30.0,
+   "openai": 25.0,
+   "spacex": 18.8,
+   "total": 55.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "Dealroom ARR chart",
+     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+    }
+   ]
+  },
+  {
+   "date": "2026-05-31",
+   "anthropic": 47.0,
+   "openai": 25.0,
+   "spacex": 18.8,
+   "total": 72.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "Dealroom ARR chart",
+     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+    }
+   ]
+  },
+  {
+   "date": "2026-07-22",
+   "anthropic": 74.3,
+   "openai": 41.3,
+   "spacex": 31.3,
+   "total": 115.6,
+   "basis": "reported",
+   "sources": [
+    {
+     "label": "Dealroom ARR chart",
+     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-31",
+   "anthropic": 81.0,
+   "openai": 50.0,
+   "spacex": 58.4,
+   "total": 131.0,
+   "basis": "reported",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "SEC SpaceX Q3 release",
+     "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
+    },
+    {
+     "label": "SpaceX Q3 2026 X post",
+     "url": "https://x.com/SpaceX/status/2112638276389790102"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "anthropic": 93.0,
+   "openai": 50.0,
+   "spacex": 58.4,
+   "total": 143.0,
+   "basis": "reported",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    },
+    {
+     "label": "SEC SpaceX Q3 release",
+     "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
+    },
+    {
+     "label": "SpaceX Q3 2026 X post",
+     "url": "https://x.com/SpaceX/status/2112638276389790102"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "anthropic": 101.0,
+   "openai": 52.0,
+   "spacex": 58.4,
+   "total": 153.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "anthropic": 101.0,
+   "openai": 52.0,
+   "spacex": 58.4,
+   "total": 153.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai ARR tracker",
+     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+    }
+   ]
+  }
+ ],
+ "total_basis": "Anthropic + OpenAI (SpaceX 제외)"
+}

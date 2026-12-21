@@ -6,10 +6,14 @@
   python run.py dart --no-upload # 실행만 하고 업로드는 안 함
   python run.py upload           # 배치 없이 지금 로컬 상태를 업로드만
 
-자동 배치: etf, dart, flow, macro, news
-수동 배치: financials, valuechain (요청할 때 `python run.py financials valuechain`)
-(구루/기업 탭은 youtube/person_transcripts.py로 영상별로 따로 추가한다. 실적 콜ㆍ미팅 요약과
- 뉴스 전날/지난주 요약은 요청할 때 직접 쓴다 - 배치가 끝나면 '요약 대기' 기업을 알려 준다)
+자동 배치(매일 06:00 서버 cron): etf, dart, flow, macro, news, valuechain, financials
+financials는 증분 갱신: 새 정기공시(10-K/10-Qㆍ사업/분기보고서 등)가 확인된 기업만 다시 만들고,
+나머지는 시가총액만 갱신한다.
+
+서버 run_daily.sh는 이 자동 배치 뒤에 news/summarize_daily.py(전날 뉴스 LLM 요약)와
+월요일에만 news/summarize_weekly.py(지난주 요약)를 실행하고 publish_dashboard.py로 공개 반영한다.
+실적 콜ㆍ미팅 요약(earnings/summarize_earnings.py)과 영상 색인(youtube/person_transcripts.py)은
+전사 원문이 로컬에만 있어 수동으로 돌린다. 배치가 끝나면 '요약 대기' 기업을 알려 준다.
 
 출력은 화면에 보여주면서 각 폴더의 run.log에도 쌓는다. 배치 하나가 실패해도 나머지는
 계속 돌고, 업로드는 지금 로컬에 있는 파일 기준으로 진행한다(실패한 배치는 이전 데이터 유지).
@@ -32,23 +36,45 @@ JOBS = {
     "etf": ["etf/fetch_etf.py"],
     "dart": ["dart/insider_buy_tracker.py", "dart/ir_tracker.py"],
     "flow": ["flow/fetch_flow.py"],
-    "macro": ["macro/fetch_macro.py", "macro/fetch_indicators.py", "macro/fetch_breadth.py", "macro/fetch_fedwatch.py", "macro/fetch_rpo.py", "macro/fetch_global.py", "macro/fetch_factset.py", "macro/fetch_openrouter.py", "macro/fetch_tw_monthly_rev.py", "macro/fetch_theme_relative.py"],
+    "macro": ["macro/fetch_macro.py", "macro/fetch_indicators.py", "macro/fetch_breadth.py", "macro/fetch_fedwatch.py", "macro/fetch_rpo.py", "macro/fetch_rpo_customers.py", "macro/fetch_ai_capex.py", "macro/fetch_global.py", "macro/fetch_factset.py", "macro/fetch_openrouter.py", "macro/fetch_ai_arr.py", "macro/fetch_tw_monthly_rev.py", "macro/fetch_theme_relative.py"],
     "financials": ["financials/fetch_financials.py"],
     "news": ["news/fetch_news.py"],
-    "valuechain": ["valuechain/fetch_valuechain.py"],
+    "valuechain": ["valuechain/fetch_valuechain.py", "earnings/fetch_transcript_status.py"],
+    "transcripts": ["earnings/check_transcripts.py"],
 }
 
-# 매일 자동으로 도는 배치. financials/valuechain은 요청할 때만 따로 실행한다.
-AUTO_JOBS = ["etf", "dart", "flow", "macro", "news"]
+# 매일 자동으로 도는 배치. financials는 증분 갱신 방식으로 함께 돈다.
+AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials"]
 
 
 PARTIAL = {}  # 스크립트는 성공(exit 0)했지만 일부 항목이 실패한 줄 {스크립트: [줄]}
 
 
+LOG_MAX_BYTES = 512 * 1024   # run.log가 이보다 커지면
+LOG_KEEP_BYTES = 256 * 1024  # 마지막 이만큼만 남기고 자른다(로그가 끝없이 쌓이지 않게)
+
+
+def trim_log(path: str) -> None:
+    """run.log가 LOG_MAX_BYTES를 넘으면 최근 LOG_KEEP_BYTES만 남긴다(줄 경계에서 자름)."""
+    try:
+        if os.path.getsize(path) <= LOG_MAX_BYTES:
+            return
+        with open(path, "rb") as f:
+            f.seek(-LOG_KEEP_BYTES, os.SEEK_END)
+            tail = f.read()
+        cut = tail.find(b"\n")
+        with open(path, "wb") as f:
+            f.write(tail[cut + 1:] if cut >= 0 else tail)
+    except OSError:
+        pass
+
+
 def run_script(rel_path: str) -> bool:
     script_dir, script = os.path.split(os.path.join(CODE_DIR, rel_path))
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
-    with open(os.path.join(script_dir, "run.log"), "a", encoding="utf-8") as log:
+    log_path = os.path.join(script_dir, "run.log")
+    trim_log(log_path)
+    with open(log_path, "a", encoding="utf-8") as log:
         def out(line: str) -> None:
             print(line, end="", flush=True)
             log.write(line)
@@ -74,21 +100,34 @@ def pending_summaries() -> list:
     try:
         with open(os.path.join(CODE_DIR, "valuechain", "valuechain.json"), encoding="utf-8") as f:
             companies = json.load(f)["companies"]
+        with open(os.path.join(CODE_DIR, "earnings", "transcript_status.json"), encoding="utf-8") as f:
+            status = json.load(f).get("items", {})
     except (OSError, ValueError, KeyError):
         return []
     latest = {}
     for path in glob.glob(os.path.join(CODE_DIR, "earnings", "summary", "*.txt")):
         m = re.fullmatch(r"(.+)_(\d{4}-\d{2}-\d{2})(_\d+)?\.txt", os.path.basename(path))
-        if m:
-            latest[m.group(1)] = max(latest.get(m.group(1), ""), m.group(2))
-    out = []
+        if not m:
+            continue
+        latest[m.group(1)] = max(latest.get(m.group(1), ""), m.group(2))
+    out, seen = [], set()
     for c in companies:
         if c.get("summary") != "Y" or c.get("country") == "한국":
             continue
-        last, have = c.get("last_earnings") or "", latest.get(c["ticker"], "")
-        due = (datetime.date.fromisoformat(last) - datetime.timedelta(days=3)).isoformat() if last else ""
-        if not have or (due and have < due):
-            out.append(f"{c['name']}({c['ticker']}) {last or '발표일 미상'}")
+        ticker = c["ticker"]
+        if ticker in seen:  # 여러 세그먼트에 중복 등록된 티커는 한 번만 알린다.
+            continue
+        seen.add(ticker)
+        last, have = c.get("last_earnings") or "", latest.get(ticker, "")
+        if not last:
+            continue
+        due = (datetime.date.fromisoformat(last) - datetime.timedelta(days=3)).isoformat()
+        if have and have >= due:
+            continue
+        # 실적 콜 전문이 실제로 게시된 기업만 요약 대기로 알린다.
+        st = status.get(ticker) or {}
+        if st.get("available") and (st.get("target_date") or st.get("date")) == last:
+            out.append(f"{c['name']}({ticker}) {last}")
     return out
 
 

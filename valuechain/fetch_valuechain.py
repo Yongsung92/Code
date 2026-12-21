@@ -1,6 +1,6 @@
 """
-밸류체인 탭용 시세 수집: companies.csv(chain=후공정 밸류체인/테크 플랫폼 등, segment=그 안의 분야)의 기업별 시가총액ㆍ전일 종가ㆍ등락률ㆍ52주 고저ㆍPERㆍ최근/다음 실적 발표일을 모아
-valuechain.json에 쓴다. 시가총액은 원화(억원)로 환산해 같은 분야 안에서 비교할 수 있게 한다.
+밸류체인 탭용 시세 수집: companies.csv(chain=후공정 밸류체인/테크 플랫폼 등, segment=그 안의 분야)의 기업별 시가총액ㆍ52주 고점/저가ㆍ최근/다음 실적 발표일을 모아
+valuechain.json에 쓴다. 시가총액은 원화(억원)로 환산해 같은 분야 안에서 비교할 수 있게 한다. 현재가ㆍPER은 수집하지 않는다.
 
 출처
   - 한국 종목(6자리 코드): 네이버 증권 모바일 API (m.stock.naver.com)
@@ -47,6 +47,18 @@ def _num(s):
     return float(m.group(0).replace(",", "")) if m else None
 
 
+def _derived(price, high52, low52) -> dict:
+    """현재가는 저장하지 않고, 대시보드용 52주 고점 대비ㆍ저가 대비ㆍ신저가 여부만 계산한다."""
+    out = {}
+    if price is not None and high52:
+        out["high52_drop_pct"] = round((price / high52 - 1) * 100, 1)
+    if price is not None and low52:
+        out["low52_gap_pct"] = round((price / low52 - 1) * 100, 1)
+        # 52주 최저가 대비 20% 미만 상승이면 '52주 신저가'권으로 분류
+        out["at_low52"] = bool(price < low52 * 1.20)
+    return out
+
+
 def _parse_cap(text: str):
     """'3조 4,400억' / '1,843억 USD' / '18.6억 USD' -> (억 단위 숫자, 통화)."""
     t = (text or "").replace(",", "").strip()
@@ -65,12 +77,10 @@ def _parse_cap(text: str):
 def fetch_kr(code: str) -> dict:
     d = requests.get(f"https://m.stock.naver.com/api/stock/{code}/integration", headers=UA, timeout=15).json()
     info = {x.get("code"): x.get("value") for x in d.get("totalInfos", [])}
-    b = requests.get(f"https://m.stock.naver.com/api/stock/{code}/basic", headers=UA, timeout=15).json()
     cap, ccy = _parse_cap(info.get("marketValue"))
-    return {"price": _num(b.get("closePrice")), "change_pct": _num(b.get("fluctuationsRatio")), "currency": "KRW",
-            "cap_eok": cap, "cap_ccy": ccy, "high52": _num(info.get("highPriceOf52Weeks")),
-            "low52": _num(info.get("lowPriceOf52Weeks")), "per": _num(info.get("per")),
-            "traded_at": (b.get("localTradedAt") or "")[:10]}
+    high52, low52 = _num(info.get("highPriceOf52Weeks")), _num(info.get("lowPriceOf52Weeks"))
+    return {"currency": "KRW", "cap_eok": cap, "cap_ccy": ccy, "high52": high52, "low52": low52,
+            **_derived(_num(info.get("lastClosePrice")), high52, low52)}
 
 
 def fetch_world(code: str) -> dict:
@@ -80,10 +90,9 @@ def fetch_world(code: str) -> dict:
     info = {x.get("code"): x.get("value") for x in d.get("stockItemTotalInfos", [])}
     cap, ccy = _parse_cap(info.get("marketValue"))
     price_ccy = (d.get("currencyType") or {}).get("code") or ccy
-    return {"price": _num(d.get("closePrice")), "change_pct": _num(d.get("fluctuationsRatio")), "currency": price_ccy,
-            "cap_eok": cap, "cap_ccy": ccy, "high52": _num(info.get("highPriceOf52Weeks")),
-            "low52": _num(info.get("lowPriceOf52Weeks")), "per": _num(info.get("per")),
-            "traded_at": (d.get("localTradedAt") or "")[:10]}
+    high52, low52 = _num(info.get("highPriceOf52Weeks")), _num(info.get("lowPriceOf52Weeks"))
+    return {"currency": price_ccy, "cap_eok": cap, "cap_ccy": ccy, "high52": high52, "low52": low52,
+            **_derived(_num(d.get("closePrice")), high52, low52)}
 
 
 _yahoo = {}
@@ -108,13 +117,10 @@ def fetch_yahoo(code: str) -> dict:
     if not res:
         raise RuntimeError("Yahoo에도 없는 코드")
     q = res[0]
-    ts = q.get("regularMarketTime")
-    return {"price": q.get("regularMarketPrice"), "change_pct": round(q["regularMarketChangePercent"], 2)
-            if q.get("regularMarketChangePercent") is not None else None,
-            "currency": q.get("currency"), "cap_eok": q["marketCap"] / 1e8 if q.get("marketCap") else None,
-            "cap_ccy": q.get("currency"), "high52": q.get("fiftyTwoWeekHigh"), "low52": q.get("fiftyTwoWeekLow"),
-            "per": q.get("trailingPE"),
-            "traded_at": datetime.datetime.utcfromtimestamp(ts).date().isoformat() if ts else ""}
+    high52, low52 = q.get("fiftyTwoWeekHigh"), q.get("fiftyTwoWeekLow")
+    return {"currency": q.get("currency"), "cap_eok": q["marketCap"] / 1e8 if q.get("marketCap") else None,
+            "cap_ccy": q.get("currency"), "high52": high52, "low52": low52,
+            **_derived(q.get("regularMarketPrice"), high52, low52)}
 
 
 def main() -> int:
@@ -141,7 +147,7 @@ def main() -> int:
                 rate = fx_to_krw(q["cap_ccy"]) if q.get("cap_eok") else None
             q["cap_krw_eok"] = round(q["cap_eok"] * rate) if rate else None
             item.update(q)
-            return item, code, f"  {r['name']:<20} 시총 {q['cap_krw_eok'] or 0:>12,}억원  {q['price']} {q['currency']} ({q['change_pct']}%)", False
+            return item, code, f"  {r['name']:<20} 시총 {q['cap_krw_eok'] or 0:>12,}억원  {q.get('currency') or ''}", False
         except Exception as e:
             return item, code, f"  {r['name']}: 조회 실패 {e}", True
 

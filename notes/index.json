@@ -1,0 +1,22 @@
+[
+ {
+  "date": "2026-12-15",
+  "title": "AI 에이전트 유형과 활용 구조",
+  "file": "notes/ai_agent_types_2026-12-15.md"
+ },
+ {
+  "date": "2026-12-11",
+  "title": "AI 데이터센터 3대 BTM 사례 비교: Nscale Monarch · Nebius Vineland · SpaceX Colossus",
+  "file": "notes/ai_datacenter_btm_2026-12-11.md"
+ },
+ {
+  "date": "2026-12-10",
+  "title": "6G 비전 페스트 2026 요약 보고서: 한국 통신장비 기업 중심",
+  "file": "notes/6g_vision_fest_2026-12-10.md"
+ },
+ {
+  "date": "2026-12-04",
+  "title": "AI 서버 통신 입문: 스케일업·스케일아웃·CPO",
+  "file": "notes/server_network_2026-12-04.md"
+ }
+]

@@ -5,6 +5,7 @@
   python save_credentials.py krx    # KRX 아이디/비밀번호 (etf 배치)
   python save_credentials.py dart   # DART Open API 인증키 (dart 배치)
   python save_credentials.py edinet # 일본 EDINET API 키 (financials 배치, 일본 기업)
+  python save_credentials.py openrouter # OpenRouter API 키 (로컬 LLM 요약)
 """
 import getpass
 import sys
@@ -41,8 +42,18 @@ def save_edinet() -> None:
     print("EDINET API 키 저장 완료.")
 
 
+def save_openrouter() -> None:
+    api_key = getpass.getpass("OpenRouter API 키 (화면에 표시되지 않습니다): ").strip()
+    if not api_key:
+        print("비어 있어 저장하지 않았습니다.")
+        return
+    keyring.set_password("openrouter", "api_key", api_key)
+    print("OpenRouter 키 저장 완료.")
+
+
 if __name__ == "__main__":
-    targets = {"krx": save_krx, "dart": save_dart, "edinet": save_edinet}
+    targets = {"krx": save_krx, "dart": save_dart, "edinet": save_edinet,
+               "openrouter": save_openrouter}
     if len(sys.argv) != 2 or sys.argv[1] not in targets:
         sys.exit(__doc__)
     targets[sys.argv[1]]()

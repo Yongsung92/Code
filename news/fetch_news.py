@@ -1,14 +1,15 @@
-﻿"""
+"""
 모니터링 탭 "산업 뉴스"용 기사 목록을 모은다(국내 + 해외).
 
 출처는 Bing 뉴스 RSS(키 불필요). 이 PC에서는 news.google.com 연결이 막혀 있어 Bing을 쓴다.
-분야(테크/에너지/우주·로봇, 2026-12-08 인프라→에너지, 우주→우주/로봇으로 개명) × 세부분야 키워드로 최신순 검색을 하고, 마지막으로 받은 시점
+분야(테크/에너지/우주·로봇·바이오, 2026-12-08 인프라→에너지, 2026-12-17 우주·로봇→우주·로봇·바이오로 개명) × 세부분야 키워드로 최신순 검색을 하고, 마지막으로 받은 시점
 (첫 실행이면 12일 전)보다 오래된 기사가 나올 때까지 페이지를 넘긴다.
 
-요약은 이 스크립트가 하지 않는다 - "뉴스 요약해줘"라고 요청하면 Claude Code 세션에서
-news_raw.csv를 읽고 summary/에 직접 쓴다(실적 스크립트 요약과 같은 방식, API 키·과금 없음).
+요약은 이 스크립트가 하지 않는다. 서버에서는 run_daily.sh가 배치 뒤
+news/summarize_daily.py로 전날 요약을 자동 작성하고, 월요일에는
+news/summarize_weekly.py로 지난주 요약도 자동 작성한다.
   summary/daily_YYYY-MM-DD.txt   - 그날(KST) 기사 요약
-  summary/weekly_YYYY-MM-DD.txt  - 그 주 월요일 날짜, 월~일 기사 요약 (월요일에 요청 시 작성)
+  summary/weekly_YYYY-MM-DD.txt  - 그 주 월요일 날짜, 월~일 기사 요약 (월요일 배치)
 요약 파일 형식: "## 테크" 같은 분야 제목 줄 + 그 아래 "- " 글머리 문장들.
 
 파일:
@@ -63,6 +64,12 @@ TOPICS = [
     ("테크", "광통신", "광통신 광트랜시버", "optical transceiver"),
     ("테크", "광통신", "광모듈 CPO", "co-packaged optics"),
     ("테크", "통신장비", "통신장비", "telecom network equipment"),
+    # 소프트웨어·플랫폼·보안 등 하드웨어 외 테크 기업도 포함한다(2026-12-15 추가)
+    ("테크", "클라우드·SaaS", "클라우드 SaaS", "cloud software SaaS"),
+    ("테크", "소프트웨어·플랫폼", "소프트웨어 플랫폼 빅테크", "enterprise software platform"),
+    ("테크", "사이버보안", "사이버보안", "cybersecurity software"),
+    ("테크", "핀테크·결제", "핀테크 결제", "fintech digital payments"),
+    ("테크", "인터넷·커머스", "인터넷 플랫폼 커머스", "e-commerce platform"),
     # AI랩은 회사마다 따로 검색한다(여러 회사명을 한 검색어에 넣으면 모두 들어간 기사만 걸린다)
     ("테크", "AI랩", "오픈AI", "OpenAI"),
     ("테크", "AI랩", "앤트로픽", "Anthropic AI"),
@@ -80,20 +87,25 @@ TOPICS = [
     ("에너지", "풍력", "풍력 발전", "offshore wind farm turbine"),
     ("에너지", "가스터빈", "가스터빈", "gas turbine"),
     ("에너지", "수소연료전지", "수소연료전지", "hydrogen fuel cell"),
-    ("우주/로봇", "발사체", "발사체 로켓", "rocket launch vehicle"),
-    ("우주/로봇", "위성체", "인공위성", "satellite constellation"),
-    ("우주/로봇", "우주 데이터센터", "우주 데이터센터", "space data center"),
-    ("우주/로봇", "지상서비스", "위성 지상국", "satellite ground station"),
-    ("우주/로봇", "지상서비스", "위성통신 서비스", "satellite communications service"),
-    ("우주/로봇", "특수금속", "티타늄 특수합금", "superalloy titanium aerospace"),
+    ("우주/로봇/바이오", "발사체", "발사체 로켓", "rocket launch vehicle"),
+    ("우주/로봇/바이오", "위성체", "인공위성", "satellite constellation"),
+    ("우주/로봇/바이오", "우주 데이터센터", "우주 데이터센터", "space data center"),
+    ("우주/로봇/바이오", "지상서비스", "위성 지상국", "satellite ground station"),
+    ("우주/로봇/바이오", "지상서비스", "위성통신 서비스", "satellite communications service"),
+    ("우주/로봇/바이오", "특수금속", "티타늄 특수합금", "superalloy titanium aerospace"),
     # 철강은 강관·후판까지 한 세부분야로 묶어 검색어 3개로 모은다
-    ("우주/로봇", "철강", "철강", "steel industry"),
-    ("우주/로봇", "철강", "강관", "steel pipe OCTG"),
-    ("우주/로봇", "철강", "후판", "steel plate shipbuilding"),
-    ("우주/로봇", "비철금속", "비철금속 구리 알루미늄", "copper aluminum prices"),
-    ("우주/로봇", "로봇", "로봇 산업", "industrial robot robotics"),
-    ("우주/로봇", "자율주행", "자율주행", "autonomous driving robotaxi"),
-    ("우주/로봇", "휴머노이드", "휴머노이드", "humanoid robot"),
+    ("우주/로봇/바이오", "철강", "철강", "steel industry"),
+    ("우주/로봇/바이오", "철강", "강관", "steel pipe OCTG"),
+    ("우주/로봇/바이오", "철강", "후판", "steel plate shipbuilding"),
+    ("우주/로봇/바이오", "비철금속", "비철금속 구리 알루미늄", "copper aluminum prices"),
+    ("우주/로봇/바이오", "로봇", "로봇 산업", "industrial robot robotics"),
+    ("우주/로봇/바이오", "자율주행", "자율주행", "autonomous driving robotaxi"),
+    ("우주/로봇/바이오", "휴머노이드", "휴머노이드", "humanoid robot"),
+    # 2026-12-17: AI를 활용해 성장하는 헬스케어(신약개발·진단·모니터링) 추가
+    ("우주/로봇/바이오", "AI 신약개발", "AI 신약개발", "AI drug discovery"),
+    ("우주/로봇/바이오", "AI 의료진단", "AI 의료 진단", "AI medical diagnosis imaging"),
+    ("우주/로봇/바이오", "AI 헬스케어 모니터링", "AI 헬스케어 모니터링", "AI healthcare monitoring wearable"),
+    ("우주/로봇/바이오", "디지털 헬스케어", "디지털 헬스케어", "digital health AI"),
 ]
 
 # 예전 세부분야 이름 -> 지금 이름 (이미 모아 둔 기사를 다시 분류할 때 쓴다)
@@ -263,7 +275,7 @@ def collect():
     last_mon = (now - datetime.timedelta(days=now.weekday() + 7)).strftime("%Y-%m-%d")
     for kind, d in (("daily", yday), ("weekly", last_mon)):
         if not os.path.exists(os.path.join(SUMMARY_DIR, f"{kind}_{d}.txt")):
-            print(f"요약 대기: {kind}_{d}.txt ('뉴스 요약해줘'라고 요청하면 작성)")
+            print(f"요약 대기: {kind}_{d}.txt (일일은 summarize_daily.py, 주간은 월요일 summarize_weekly.py가 자동 작성)")
 
 
 def main():

@@ -412,6 +412,37 @@
   #irTable td { color: var(--text-primary); }
   .vc-seg { margin-bottom: var(--sp-5); }
   .vc-chain-nav .etf-tab { font-size: 14px; font-weight: 700; padding: 8px 18px; }
+  .vc-cal { margin-bottom: var(--sp-5); }
+  .vc-cal .card-head { align-items: center; margin-bottom: var(--sp-3); }
+  .vc-cal-nav { display: flex; align-items: center; gap: var(--sp-2); }
+  .vc-cal-title { min-width: 112px; text-align: center; font-size: 14px; font-weight: 650; }
+  .vc-cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+  .vc-cal-week span { text-align: center; font-size: 11.5px; font-weight: 600; color: var(--text-muted); padding: 2px 0; }
+  .vc-cal-week span:first-child { color: var(--s8); }
+  .vc-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .vc-cal-day { background: var(--surface-raise); border: 1px solid var(--border); border-radius: 7px; min-height: 76px; padding: 4px 5px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .vc-cal-day.other { opacity: .42; background: transparent; }
+  .vc-cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .vc-cal-num { font-size: 11px; font-weight: 650; color: var(--text-secondary); line-height: 1.2; }
+  .vc-cal-ev { display: block; font-size: 10.5px; line-height: 1.3; padding: 1px 4px; border-radius: 4px; background: var(--other-wash); color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+  .vc-cal-ev.next { background: var(--accent-wash); color: var(--accent); font-weight: 650; }
+  .vc-cal-ev.est { border: 1px dashed var(--accent); }
+  .vc-cal-legend { margin: 10px 0 0; }
+  .vc-cal-legend .vc-cal-ev { display: inline-block; margin: 0 2px; padding: 0 5px; }
+  .vc-pending-top { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+  .vc-pending-top:empty { display: none; }
+  .vc-pending-note { margin: 0 0 var(--sp-3); }
+  .vc-pending-panel { margin: 0; }
+  .vc-pending-panel .card-head { margin-bottom: var(--sp-3); }
+  .vc-pstatus { display: inline-block; font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: var(--radius-chip); white-space: nowrap; }
+  .vc-pstatus.wait { background: var(--accent-wash); color: var(--accent); }
+  .vc-pstatus.none { background: var(--other-wash); color: var(--text-secondary); }
+  .vc-pending-company { font-weight: 650; font-size: 13.5px; }
+  @media (max-width: 720px) {
+    .vc-cal-day { min-height: 58px; padding: 3px; }
+    .vc-cal-ev { font-size: 9px; padding: 0 2px; }
+    .vc-cal-title { min-width: 86px; font-size: 13px; }
+  }
   .vc-seg .card-title span { font-weight: 500; color: var(--text-secondary); font-size: 12.5px; margin-left: 8px; }
   .vc-notes { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
   .vc-note-body { background: var(--surface-raise); border-radius: 8px; padding: 16px 20px; margin: 0 0 16px; max-width: 900px; line-height: 1.7; color: var(--text-primary); font-size: 14px; }
@@ -438,6 +469,7 @@
   .vc-table .flag { font-size: 11.5px; color: var(--text-secondary); }
   .vc-table th.mark, .vc-table td.mark { text-align: center; }
   .vc-table td.mark { color: var(--text-muted); }
+  .vc-table td.mark.low52-gap { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .vc-table td.mark a.yes { color: var(--s3); font-weight: 700; cursor: pointer; text-decoration: none; }
   .vc-table td.mark a.yes:hover { color: var(--accent); }
   .ind-new { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--text-primary) !important; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--accent); border-radius: 4px; }
@@ -448,6 +480,15 @@
   .news-sum ul { margin: 0; padding-left: 16px; }
   .news-sum li { font-size: 12.8px; line-height: 1.55; color: var(--text-primary); margin-bottom: 6px; }
   .news-sum .empty { font-size: 12.5px; color: var(--text-secondary); grid-column: 1 / -1; }
+  .news-sum ul.ir-big { list-style: none; padding-left: 0; }
+  .news-sum ul.ir-big li { margin-bottom: 8px; }
+  .news-sum ul.ir-big li.today { background: var(--accent-soft, rgba(80, 140, 255, 0.12)); border-radius: 6px; padding: 4px 6px; margin-left: -6px; }
+  .news-sum ul.ir-big b { color: var(--accent); margin-right: 2px; }
+  .news-sum ul.ir-big a { color: var(--text-primary); text-decoration: none; }
+  .news-sum ul.ir-big a:hover { color: var(--accent); text-decoration: underline; }
+  .news-sum .ir-big-line { margin-top: 3px; font-size: 12.8px; line-height: 1.55; }
+  .news-sum .ir-big-line .cat { display: inline-block; font-size: 11px; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+  .news-sum .ir-big-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-secondary); }
   @media (max-width: 1000px) { .news-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .news-sum { grid-template-columns: 1fr; } }
   .ir-week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); }
@@ -495,12 +536,14 @@
 
   <nav class="etf-tabs" id="pageTabs" role="tablist" aria-label="대시보드 선택" style="margin-bottom: var(--sp-5);">
     <button class="etf-tab active" data-page="flow" type="button">모니터링</button>
+    <button class="etf-tab" data-page="ai" type="button">AI 모니터링</button>
     <button class="etf-tab" data-page="etf" type="button">ETF 구성종목 비중</button>
     <button class="etf-tab" data-page="dart" type="button">임원 장내매수</button>
     <button class="etf-tab" data-page="ir" type="button">기업설명회 개최</button>
     <button class="etf-tab" data-page="valuechain" type="button">밸류체인</button>
+    <button class="etf-tab" data-page="notes" type="button">학습 노트</button>
+    <button class="etf-tab" data-page="records" type="button">기록</button>
     <button class="etf-tab" data-page="guru" type="button">기업가/투자자 영상</button>
-    <button class="etf-tab" data-page="company" type="button">기업/산업 영상</button>
   </nav>
 
   <div id="page-etf" style="display:none;">
@@ -828,60 +871,12 @@
 
   </div>
 
-  <div id="page-company" style="display:none;">
-
-    <header class="top">
-      <div>
-        <p class="eyebrow">기업 리서치 아카이브</p>
-        <h1>기업/산업 영상</h1>
-        <p class="subtitle" id="companySubtitle">기업별로 정리한 유튜브 영상 색인입니다.</p>
-      </div>
-    </header>
-
-    <section class="stat-row" id="companyStatRow"></section>
-
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <p class="card-title">영상 색인 (시간순)</p>
-          <p class="card-desc">
-            기업별로 쌓은 유튜브 영상(IR/투자자의 날 등)을 업로드 날짜순으로 정리합니다. 영어
-            스크립트/한국어 번역 전문은 저작권 있는 원 콘텐츠의 전사본이라 이 페이지에는 올리지
-            않고 로컬 파일로만 보관합니다 - "원문" 링크로 유튜브에서 직접 확인하세요.
-          </p>
-        </div>
-      </div>
-      <div class="table-toolbar">
-        <div style="display:flex; gap: var(--sp-3); align-items:center; flex-wrap:wrap;">
-          <input id="companySearch" placeholder="기업명/제목 검색" autocomplete="off" />
-          <select id="companyFilter"><option value="">전체 기업</option></select>
-        </div>
-        <span class="hint" id="companyCount"></span>
-      </div>
-      <div class="scroll-x">
-        <table class="holdings" id="companyTable">
-          <thead>
-            <tr>
-              <th data-key="upload_date">업로드일 <span class="arrow">▾</span></th>
-              <th data-key="company">기업</th>
-              <th data-key="title">제목</th>
-              <th>요약</th>
-              <th>원문</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer class="note">
-      데이터 출처: 각 기업 폴더의 index.csv(youtube/companies/) · 영어/한국어 스크립트 전문은
-      개인 로컬 파일로만 보관되며 이 대시보드에는 표시되지 않습니다.
-    </footer>
-
-  </div>
-
   <div id="page-valuechain" style="display:none;">
+
+    <div class="vc-pending-top">
+      <div id="vcPendingBox" class="etf-tabs"></div>
+      <div id="vcPendingPanel"></div>
+    </div>
 
     <header class="top">
       <div>
@@ -889,8 +884,26 @@
         <h1 id="vcTitle">밸류체인</h1>
         <p class="subtitle" id="vcSubtitle">분야별 국내ㆍ해외 기업과 시가총액</p>
       </div>
-      <div id="vcPendingBox" class="etf-tabs" style="align-self: center;"></div>
     </header>
+
+    <section class="card vc-cal" id="vcCalCard">
+      <div class="card-head">
+        <div>
+          <p class="card-title">실적 발표 캘린더</p>
+          <p class="hint" id="vcCalHint">최근 실적 발표일과 다음 실적 예정일 기준</p>
+        </div>
+        <div class="vc-cal-nav">
+          <button type="button" class="etf-tab" id="vcCalPrev" aria-label="이전 달">‹ 이전 달</button>
+          <strong class="vc-cal-title" id="vcCalTitle"></strong>
+          <button type="button" class="etf-tab" id="vcCalNext" aria-label="다음 달">다음 달 ›</button>
+        </div>
+      </div>
+      <div class="vc-cal-week" aria-hidden="true">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="vc-cal-grid" id="vcCalGrid"></div>
+      <p class="hint vc-cal-legend"><span class="vc-cal-ev next">예정</span> 다음 실적 예정일 · <span class="vc-cal-ev last">발표</span> 최근 실적 발표일 · 점선은 예상일</p>
+    </section>
 
     <div class="fin-picker" style="margin-bottom: var(--sp-3);">
       <input id="vcCompanySearch" placeholder="기업명/티커/제품 검색 (전체 밸류체인)" autocomplete="off" aria-label="밸류체인 기업 검색" />
@@ -932,7 +945,119 @@
 
   </div>
 
-  <div id="page-flow">
+  <div id="page-ai" style="display:none;">
+
+    <header class="top">
+      <div>
+        <p class="eyebrow">AI 모니터링</p>
+        <h1>AI 모니터링</h1>
+        <p class="subtitle">AI 인프라·수요 지표를 모아 보는 탭입니다.</p>
+      </div>
+    </header>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">AI 설비투자(CAPEX)</p>
+          <p class="card-desc" id="aiCapexDesc">하이퍼스케일러ㆍ네오클라우드의 연간 CAPEX 가이던스가 실적 발표 때마다 어떻게 바뀌었는지 정리합니다.</p>
+        </div>
+      </div>
+      <div id="aiCapexTables"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">Anthropic · OpenAI 합산 ARR 추이 (SpaceX 별도)</p>
+          <p class="card-desc" id="aiArrDesc">보도 기준 Anthropic·OpenAI 2사 합산 ARR과 SpaceX 연환산 매출입니다. SpaceX는 합산에서 제외했습니다.</p>
+        </div>
+      </div>
+      <div class="chart-frame" id="aiArrChart"></div>
+      <div id="aiArrSources" style="margin-top:8px; font-size:11.5px; line-height:1.7; color:var(--text-secondary);"></div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">하이퍼스케일러 · 네오클라우드 RPO(수주잔고) 분기별 추이</p>
+          <p class="card-desc" id="rpoDesc">
+            RPO(잔여이행의무) = 계약은 됐지만 아직 매출로 인식하지 않은 금액(기말 잔액, 십억달러). SEC 10-Q/10-K XBRL 기준이며
+            마이크로소프트는 상업용 RPO, 오라클은 회계분기 말(2ㆍ5ㆍ8ㆍ11월)이 속한 달력 분기로 맞춤. 아래 작은 줄은 전년 동기 대비 증가율. 메타는 RPO를 공시하지 않음.
+          </p>
+        </div>
+      </div>
+      <div id="rpoTable"></div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title">OpenRouter 토큰 사용량 · 에이전트 비중 · LLM API 가격</p>
+          <p class="card-desc" id="orDesc">
+            OpenRouter 공개 랭킹(상위 20개 모델 일간 토큰, 상위 20개 앱 주간 토큰·에이전트 비중)과 주요 LLM API 100만 토큰당 가격(USD)을 매일 누적 추적합니다.
+          </p>
+        </div>
+      </div>
+      <div class="stat-row" id="orStats" style="margin-bottom:16px;"></div>
+      <p class="card-desc" id="orWeeklyDesc" style="margin-bottom:8px;">주간 전체 토큰 사용량 추이 (최근 1년 · 조 토큰 T, 진행 중인 이번 주 제외)</p>
+      <div class="chart-frame" id="orWeeklyChart"></div>
+      <p class="card-desc" id="orWeeklySpendDesc" style="margin-top:16px; margin-bottom:8px;">주간 추정 지출 추이 (최근 1년 · 백만달러 $M, 주별 모델 믹스 가중평균 단가 기준 · 진행 중인 이번 주 제외)</p>
+      <div class="chart-frame" id="orWeeklySpendChart"></div>
+      <p class="card-desc" id="orAgentDesc" style="margin-top:16px; margin-bottom:8px;">주간 앱 에이전트 비중 추이</p>
+      <div class="chart-frame" id="orChart" style="display:none;"></div>
+      <p class="card-desc" style="margin-top:12px;">주요 LLM API 가격 (100만 토큰당 USD · 입력 / 출력 / 캐시)</p>
+      <div id="orPriceTable"></div>
+      <p class="card-desc" style="margin-top:16px;">OpenRouter 주간 상위 앱 · 일간 상위 모델 (토큰순 · 추정 지출순)</p>
+      <div class="news-sum" id="orTopBox"></div>
+    </section>
+  </div>
+
+  <div id="page-notes" style="display:none;">
+
+    <header class="top">
+      <div>
+        <p class="eyebrow">학습 노트</p>
+        <h1>학습 노트</h1>
+        <p class="subtitle">날짜·제목별 산업 리서치 학습 노트입니다.</p>
+      </div>
+    </header>
+
+    <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+      <section class="card" style="flex:0 1 340px; min-width:280px; padding:12px;">
+        <p class="card-title" style="font-size:14px; margin:0 0 8px;">노트 목록</p>
+        <div id="notesList"></div>
+      </section>
+      <section class="card" style="flex:1 1 600px; min-width:0; padding:20px 24px;">
+        <p class="card-title" id="notesTitle" style="font-size:16px; margin:0 0 8px;">노트</p>
+        <div id="notesBody" class="vc-note-body" style="max-width:none; margin:0; padding:0; background:transparent;"></div>
+      </section>
+    </div>
+
+    <footer class="note">노트 목록: notes/index.json · 본문: notes/*.md</footer>
+  </div>
+
+  <div id="page-records" style="display:none;">
+
+    <header class="top">
+      <div>
+        <p class="eyebrow">기록</p>
+        <h1>기록</h1>
+        <p class="subtitle">날짜별로 정리한 투자 메모입니다.</p>
+      </div>
+    </header>
+
+    <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
+      <section class="card" style="flex:0 1 260px; min-width:200px; padding:12px;">
+        <p class="card-title" style="font-size:14px; margin:0 0 8px;">날짜</p>
+        <div id="recordsList"></div>
+      </section>
+      <section class="card" style="flex:1 1 600px; min-width:0; padding:20px 24px;">
+        <p class="card-title" id="recordsTitle" style="font-size:16px; margin:0 0 8px;">기록</p>
+        <div id="recordsBody" class="vc-note-body" style="max-width:none; margin:0; padding:0; background:transparent;"></div>
+      </section>
+    </div>
+
+    <footer class="note">날짜별 기록: records/index.json · 본문: records/*.md</footer>
+  </div>
+
+<div id="page-flow">
 
     <header class="top">
       <div>
@@ -946,12 +1071,17 @@
       <div class="card-head">
         <div>
           <p class="card-title" id="newsSumTitle">산업 뉴스 요약</p>
-          <p class="card-desc" id="newsSumDesc">테크ㆍ에너지ㆍ우주/로봇 3개 분야로 나눠 정리한 국내ㆍ해외 뉴스 요약입니다.</p>
+          <p class="card-desc" id="newsSumDesc">테크ㆍ에너지ㆍ우주/로봇/바이오 3개 분야로 나눠 정리한 국내ㆍ해외 뉴스 요약입니다.</p>
         </div>
         <div class="ir-week-nav" id="newsPeriodNav">
           <button class="etf-tab active" type="button" data-period="daily">전날</button>
           <button class="etf-tab" type="button" data-period="weekly">지난주</button>
         </div>
+      </div>
+      <div class="ir-week-nav" id="newsDateNav" style="margin-bottom:12px;">
+        <button class="etf-tab" id="newsPrevDate" type="button">◀ 과거</button>
+        <select id="newsDateSelect" aria-label="일간 뉴스 날짜 선택" style="font-size:12.5px; padding:6px 10px; border-radius:6px; background:var(--surface-raise); color:var(--text-primary); border:1px solid var(--border);"></select>
+        <button class="etf-tab" id="newsNextDate" type="button">최신 ▶</button>
       </div>
       <div class="news-sum" id="newsSummary"></div>
     </section>
@@ -1117,49 +1247,11 @@
       <div id="fsTable"></div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <p class="card-title">AI 설비투자(CAPEX) · 데이터센터 용량</p>
-          <p class="card-desc" id="aiCapexDesc">하이퍼스케일러ㆍ네오클라우드의 연간 CAPEX 가이던스가 실적 발표 때마다 어떻게 바뀌었는지와 데이터센터 용량 전망.</p>
-        </div>
-      </div>
-      <div id="aiCapexTables"></div>
-    </section>
+    
 
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <p class="card-title">하이퍼스케일러 · 네오클라우드 RPO(수주잔고) 분기별 추이</p>
-          <p class="card-desc" id="rpoDesc">
-            RPO(잔여이행의무) = 계약은 됐지만 아직 매출로 인식하지 않은 금액(기말 잔액, 십억달러). SEC 10-Q/10-K XBRL 기준이며
-            마이크로소프트는 상업용 RPO, 오라클은 회계분기 말(2ㆍ5ㆍ8ㆍ11월)이 속한 달력 분기로 맞춤. 아래 작은 줄은 전년 동기 대비 증가율. 메타는 RPO를 공시하지 않음.
-          </p>
-        </div>
-      </div>
-      <div id="rpoTable"></div>
-    </section>
+    
 
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <p class="card-title">OpenRouter 토큰 사용량 · 에이전트 비중 · LLM API 가격</p>
-          <p class="card-desc" id="orDesc">
-            OpenRouter 공개 랭킹(상위 20개 모델 일간 토큰, 상위 20개 앱 주간 토큰·에이전트 비중)과 주요 LLM API 100만 토큰당 가격(USD)을 매일 누적 추적합니다.
-          </p>
-        </div>
-      </div>
-      <div class="stat-row" id="orStats" style="margin-bottom:16px;"></div>
-      <p class="card-desc" id="orWeeklyDesc" style="margin-bottom:8px;">주간 전체 토큰 사용량 추이 (최근 1년 · 조 토큰 T, 진행 중인 이번 주 제외)</p>
-      <div class="chart-frame" id="orWeeklyChart"></div>
-      <p class="card-desc" id="orWeeklySpendDesc" style="margin-top:16px; margin-bottom:8px;">주간 추정 지출 추이 (최근 1년 · 백만달러 $M, 주별 모델 믹스 가중평균 단가 기준 · 진행 중인 이번 주 제외)</p>
-      <div class="chart-frame" id="orWeeklySpendChart"></div>
-      <div class="chart-frame" id="orChart" style="display:none; margin-top:12px;"></div>
-      <p class="card-desc" style="margin-top:12px;">주요 LLM API 가격 (100만 토큰당 USD · 입력 / 출력 / 캐시)</p>
-      <div id="orPriceTable"></div>
-      <p class="card-desc" style="margin-top:16px;">OpenRouter 주간 상위 앱 · 일간 상위 모델 (토큰순 · 추정 지출순)</p>
-      <div class="news-sum" id="orTopBox"></div>
-    </section>
+    
 
     <section class="card">
       <div class="card-head">
@@ -1184,10 +1276,10 @@
           </p>
         </div>
         <div class="ir-week-nav" id="themeRangeNav">
-          <button class="etf-tab" type="button" data-days="30">1개월</button>
+          <button class="etf-tab active" type="button" data-days="30">1개월</button>
           <button class="etf-tab" type="button" data-days="90">3개월</button>
           <button class="etf-tab" type="button" data-days="180">6개월</button>
-          <button class="etf-tab active" type="button" data-days="365">1년</button>
+          <button class="etf-tab" type="button" data-days="365">1년</button>
           <button class="etf-tab" type="button" data-days="760">2년</button>
         </div>
       </div>
@@ -2470,9 +2562,7 @@
     });
   }
 
-  var irWeekOffset = 0;
-
-  function irYmd(d) {
+  var irWeekOffset = 0;  function irYmd(d) {
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
@@ -2565,11 +2655,13 @@
   // 탭 데이터는 그 탭을 처음 열 때 받는다 (모니터링에 필요한 flowㆍIR만 시작할 때 받음)
   var pageLoaded = {};
   var PAGE_LOADERS = {
+    ai: [["ai", function () { loadAiMonitoring(); }]],
     etf: [["etf", function () { autoLoadFromServer(); }]],
     dart: [["insider", function () { loadInsiderBuys(); }]],
     guru: [["guru", function () { loadGuru(); }]],
-    company: [["company", function () { loadCompany(); }]],
     valuechain: [["fin", function () { loadFinancials(); }], ["vc", function () { loadValuechain(); }]],
+    notes: [["notes", function () { loadNotes(); }]],
+    records: [["records", function () { loadRecords(); }]],
   };
   function ensurePageData(page) {
     if (location.protocol === "file:") return;
@@ -2587,8 +2679,10 @@
       document.getElementById("page-dart").style.display = page === "dart" ? "" : "none";
       document.getElementById("page-ir").style.display = page === "ir" ? "" : "none";
       document.getElementById("page-guru").style.display = page === "guru" ? "" : "none";
-      document.getElementById("page-company").style.display = page === "company" ? "" : "none";
       document.getElementById("page-flow").style.display = page === "flow" ? "" : "none";
+      document.getElementById("page-notes").style.display = page === "notes" ? "" : "none";
+      document.getElementById("page-records").style.display = page === "records" ? "" : "none";
+      document.getElementById("page-ai").style.display = page === "ai" ? "" : "none";
       document.getElementById("page-valuechain").style.display = page === "valuechain" ? "" : "none";
     });
   });
@@ -2789,199 +2883,33 @@
   });
 
   // ============================================================
-  // company: 기업별 유튜브 영상 색인 (업로드일 순) - 스크립트 전문은 표시하지 않는다
-  // ============================================================
-  var companyItems = [];
-  var companyFilter = "";
-  var companyValue = "";
-  var companySort = { key: "upload_date", dir: -1 };
-
-  function renderCompanyStats() {
-    var wrap = document.getElementById("companyStatRow");
-    wrap.innerHTML = "";
-    if (!companyItems.length) {
-      document.getElementById("companySubtitle").textContent = "아직 쌓인 영상이 없습니다.";
-      return;
-    }
-    var dates = companyItems.map(function (r) { return r.upload_date; }).filter(Boolean).sort();
-    var companies = new Set(companyItems.map(function (r) { return r.company; }));
-    var translated = companyItems.filter(function (r) { return r.ko_path; }).length;
-
-    var tiles = [
-      { label: "누적 영상 수", value: companyItems.length + "건" },
-      { label: "기업 수", value: companies.size + "개" },
-      { label: "번역 완료", value: translated + " / " + companyItems.length },
-      { label: "최신 업로드", value: dates.length ? fmtUploadDate(dates[dates.length - 1]) : "-" },
-    ];
-    tiles.forEach(function (t) {
-      var tile = document.createElement("div"); tile.className = "stat-tile";
-      var label = document.createElement("p"); label.className = "stat-label"; label.textContent = t.label;
-      var value = document.createElement("p"); value.className = "stat-value"; value.textContent = t.value;
-      tile.appendChild(label); tile.appendChild(value);
-      wrap.appendChild(tile);
-    });
-    document.getElementById("companySubtitle").textContent =
-      dates.length ? (fmtUploadDate(dates[0]) + " ~ " + fmtUploadDate(dates[dates.length - 1]) + " 기준") : "";
-  }
-
-  function populateCompanyOptions() {
-    var sel = document.getElementById("companyFilter");
-    var current = sel.value;
-    var companies = Array.from(new Set(companyItems.map(function (r) { return r.company; }))).sort(function (a, b) { return a.localeCompare(b, "ko"); });
-    sel.innerHTML = "";
-    var allOpt = document.createElement("option"); allOpt.value = ""; allOpt.textContent = "전체 기업"; sel.appendChild(allOpt);
-    companies.forEach(function (c) {
-      var opt = document.createElement("option"); opt.value = c; opt.textContent = c;
-      sel.appendChild(opt);
-    });
-    if (companies.indexOf(current) !== -1) sel.value = current;
-  }
-
-  function toggleCompanySummary(btn, detailRow, detailCell, summaryUrl) {
-    if (!detailRow.hidden) {
-      detailRow.hidden = true;
-      btn.textContent = "요약보기";
-      return;
-    }
-    detailRow.hidden = false;
-    btn.textContent = "접기";
-    if (detailCell.dataset.loaded) return;
-    detailCell.textContent = "불러오는 중...";
-    fetch(summaryUrl, { cache: "no-cache" })
-      .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
-      .then(function (text) {
-        detailCell.textContent = text.trim();
-        detailCell.dataset.loaded = "1";
-      })
-      .catch(function () { detailCell.textContent = "요약을 불러오지 못했습니다."; });
-  }
-
-  function renderCompanyTable() {
-    var tbody = document.querySelector("#companyTable tbody");
-    tbody.innerHTML = "";
-    var rows = companyItems;
-    if (companyFilter) {
-      var f = companyFilter.toLowerCase();
-      rows = rows.filter(function (r) {
-        return r.company.toLowerCase().indexOf(f) !== -1 || (r.title || "").toLowerCase().indexOf(f) !== -1;
-      });
-    }
-    if (companyValue) {
-      rows = rows.filter(function (r) { return r.company === companyValue; });
-    }
-    rows = rows.slice().sort(function (a, b) {
-      var k = companySort.key;
-      if (k === "upload_date") {
-        return companySort.dir * String(a.upload_date || "").localeCompare(String(b.upload_date || ""));
-      }
-      return companySort.dir * String(a[k] || "").localeCompare(String(b[k] || ""), "ko");
-    });
-
-    rows.forEach(function (r) {
-      var tr = document.createElement("tr");
-
-      var tdDate = document.createElement("td"); tdDate.className = "mono"; tdDate.textContent = fmtUploadDate(r.upload_date); tr.appendChild(tdDate);
-      var tdCompany = document.createElement("td"); tdCompany.textContent = r.company; tr.appendChild(tdCompany);
-      var tdTitle = document.createElement("td"); tdTitle.textContent = r.title || r.video_id; tr.appendChild(tdTitle);
-
-      var tdSummary = document.createElement("td");
-      if (r.summaryUrl) {
-        var toggleBtn = document.createElement("button");
-        toggleBtn.className = "btn ghost"; toggleBtn.type = "button"; toggleBtn.textContent = "요약보기";
-        toggleBtn.addEventListener("click", function () { toggleCompanySummary(toggleBtn, detailRow, detailCell, r.summaryUrl); });
-        tdSummary.appendChild(toggleBtn);
-      } else {
-        tdSummary.textContent = "-";
-      }
-      tr.appendChild(tdSummary);
-
-      var tdLink = document.createElement("td");
-      if (r.url) {
-        var a = document.createElement("a");
-        a.href = r.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "보기";
-        tdLink.appendChild(a);
-      }
-      tr.appendChild(tdLink);
-
-      tbody.appendChild(tr);
-
-      var detailRow = document.createElement("tr");
-      detailRow.hidden = true;
-      var detailCell = document.createElement("td");
-      detailCell.colSpan = 5;
-      detailCell.style.whiteSpace = "pre-wrap";
-      detailCell.style.background = "var(--surface-raise)";
-      detailRow.appendChild(detailCell);
-      tbody.appendChild(detailRow);
-    });
-
-    document.getElementById("companyCount").textContent = rows.length + " / " + companyItems.length + "건";
-    document.querySelectorAll("#companyTable th[data-key]").forEach(function (th) {
-      th.classList.toggle("sorted", th.dataset.key === companySort.key);
-      var arrow = th.querySelector(".arrow");
-      if (arrow) arrow.textContent = companySort.dir === 1 ? "▴" : "▾";
-    });
-  }
-
-  function loadCompany() {
-    fetch("youtube/companies/manifest.csv", { cache: "no-cache" })
-      .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
-      .then(function (text) {
-        var companies = parseCSV(text).map(function (r) { return r.company; }).filter(Boolean);
-        return Promise.all(companies.map(function (company) {
-          var path = "youtube/companies/" + encodeURIComponent(company) + "/index.csv";
-          return fetch(path, { cache: "no-cache" })
-            .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
-            .then(function (csvText) {
-              return parseCSV(csvText).map(function (r) {
-                var summaryPath = r["summary_path"];
-                return {
-                  company: company,
-                  video_id: r["video_id"],
-                  url: r["url"],
-                  title: r["title"],
-                  upload_date: r["upload_date"],
-                  status: r["status"],
-                  ko_path: r["ko_path"],
-                  summaryUrl: summaryPath
-                    ? "youtube/companies/" + encodeURIComponent(company) + "/" + summaryPath.replace(/\\/g, "/")
-                    : "",
-                };
-              });
-            })
-            .catch(function () { return []; });
-        }));
-      })
-      .then(function (perCompany) {
-        companyItems = [].concat.apply([], perCompany);
-        populateCompanyOptions();
-        renderCompanyStats();
-        renderCompanyTable();
-      })
-      .catch(function () { /* 아직 manifest가 없으면 무시한다 */ });
-  }
-
-  document.getElementById("companySearch").addEventListener("input", function (e) {
-    companyFilter = e.target.value.trim();
-    renderCompanyTable();
-  });
-  document.getElementById("companyFilter").addEventListener("change", function (e) {
-    companyValue = e.target.value;
-    renderCompanyTable();
-  });
-  document.querySelectorAll("#companyTable th[data-key]").forEach(function (th) {
-    th.addEventListener("click", function () {
-      var key = th.dataset.key;
-      if (companySort.key === key) companySort.dir *= -1;
-      else { companySort.key = key; companySort.dir = key === "upload_date" ? -1 : 1; }
-      renderCompanyTable();
-    });
-  });
-
-  // ============================================================
   // 공유 유틸: 날짜 파싱/포맷, 최근접 인덱스 탐색, 이중축 차트 렌더링
   // (나스닥종합·Baa10Y 신용스프레드 차트에서 쓰인다 - 모니터링 탭 쪽 loadFlow() 참고)
   // ============================================================
+
+  // 같은 파일을 여러 카드가 요청해도 한 번만 받는다(예: nasdaq.csv). 실패하면 reject.
+  var _fetchCache = {};
+  function fetchText(path) {
+    if (!_fetchCache[path]) {
+      _fetchCache[path] = fetch(path, { cache: "no-cache" }).then(function (res) {
+        if (!res.ok) throw new Error("missing " + path);
+        return res.text();
+      });
+      _fetchCache[path].catch(function () { delete _fetchCache[path]; });
+    }
+    return _fetchCache[path];
+  }
+  function fetchJson(path) { return fetchText(path).then(function (t) { return JSON.parse(t); }); }
+
+  // 화면에 보일 때(또는 200px 앞) 한 번만 loader를 실행한다. 지원 안 하는 브라우저는 바로 실행.
+  function lazyLoad(elId, loader) {
+    var el = document.getElementById(elId);
+    if (!el || !("IntersectionObserver" in window)) { loader(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loader(); }
+    }, { rootMargin: "200px 0px" });
+    io.observe(el);
+  }
 
   function dateToTime(yyyyMmDd) {
     var p = yyyyMmDd.split("-");
@@ -3245,7 +3173,7 @@
   }
 
   function loadNasdaqAdChart() {
-    function get(path) { return fetch(path, { cache: "no-cache" }).then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); }); }
+    var get = fetchText;
     Promise.all([get("macro/nasdaq.csv"), get("macro/nasdaq_ad.csv")]).then(function (t) {
       var nq = parseCSV(t[0]).map(function (r) { return { t: dateToTime(r.date), date: r.date, v: toNum(r.close) }; }).sort(function (a, b) { return a.t - b.t; });
       var ad = parseCSV(t[1]).map(function (r) {
@@ -3346,7 +3274,7 @@
   }
 
   function loadRatesCopperChart() {
-    function get(path) { return fetch(path, { cache: "no-cache" }).then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); }); }
+    var get = fetchText;
     function rows(text, col) {
       return parseCSV(text).map(function (r) { return { t: dateToTime(r.date), date: r.date, v: toNum(r[col]) }; })
         .filter(function (r) { return !isNaN(r.v); }).sort(function (a, b) { return a.t - b.t; });
@@ -3380,6 +3308,62 @@
     var tb = document.createElement("tbody");
     rows.forEach(function (r) { var x = document.createElement("tr"); r.forEach(function (c) { var td = document.createElement("td"); td.textContent = c; x.appendChild(td); }); tb.appendChild(x); });
     t.appendChild(tb); o.appendChild(t); host.appendChild(o);
+  }
+
+  function loadAiArr() {
+    fetch("macro/ai_arr.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("missing");
+      return r.json();
+    }).then(function (d) {
+      var pts = d.points || [];
+      var host = document.getElementById("aiArrChart");
+      var desc = document.getElementById("aiArrDesc");
+      if (pts.length < 2) {
+        host.textContent = "AI ARR 데이터가 아직 없습니다.";
+        return;
+      }
+      function rows(key) {
+        return pts.filter(function (p) { return p[key] != null; })
+          .map(function (p) { return { t: dateToTime(p.date), date: p.date, v: p[key] }; });
+      }
+      renderMultiLineChart("aiArrChart", [
+        { label: "2사 합산", rows: rows("total"), color: cssVar("--s1"), axis: "L" },
+        { label: "Anthropic", rows: rows("anthropic"), color: cssVar("--s5"), axis: "L" },
+        { label: "OpenAI", rows: rows("openai"), color: cssVar("--s3"), axis: "L" },
+        { label: "SpaceX(연환산 매출)", rows: rows("spacex"), color: cssVar("--s4"), axis: "L" }
+      ], {
+        lFmt: function (v) { return "$" + v.toFixed(0) + "B"; },
+        dots: true,
+        aria: "Anthropic, OpenAI 합산 ARR 추이 (SpaceX 별도)"
+      });
+      desc.textContent = d.note + " (" + d.updated_at + " 기준)";
+      var sourceHost = document.getElementById("aiArrSources");
+      sourceHost.innerHTML = "";
+      var sourceHead = document.createElement("p");
+      sourceHead.style.margin = "0 0 2px";
+      sourceHead.textContent = "출처 (포인트별 기준·링크)";
+      sourceHost.appendChild(sourceHead);
+      pts.forEach(function (p) {
+        if (!p.sources || !p.sources.length) return;
+        var line = document.createElement("div");
+        line.style.margin = "0";
+        var prefix = document.createElement("span");
+        prefix.textContent = p.date + " [" + (p.basis || "reported") + "] ";
+        line.appendChild(prefix);
+        p.sources.forEach(function (src, i) {
+          if (i) line.appendChild(document.createTextNode(" · "));
+          var a = document.createElement("a");
+          a.href = src.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = src.label;
+          line.appendChild(a);
+        });
+        sourceHost.appendChild(line);
+      });
+    }).catch(function () {
+      document.getElementById("aiArrChart").textContent = "AI 3사 ARR 데이터가 아직 없습니다.";
+    });
   }
 
   function loadRpo() {
@@ -3608,7 +3592,8 @@
     var W = 1040, H = 360, M = { top: 14, right: hasR ? 60 : 20, bottom: 30, left: 56 };
     var plotW = W - M.left - M.right, plotH = H - M.top - M.bottom;
     var all = [].concat.apply([], series.map(function (sr) { return sr.rows; }));
-    var t0 = Math.min.apply(null, all.map(function (r) { return r.t; })), t1 = Math.max.apply(null, all.map(function (r) { return r.t; }));
+    var t0 = o.xMin != null ? o.xMin : Math.min.apply(null, all.map(function (r) { return r.t; }));
+    var t1 = o.xMax != null ? o.xMax : Math.max.apply(null, all.map(function (r) { return r.t; }));
     if (t1 === t0) { t0 -= 86400000 * 3; t1 += 86400000 * 3; }
     var x = linScale(t0, t1, M.left, M.left + plotW);
     function niceRange(vals) {
@@ -3616,7 +3601,7 @@
       if (o.zero && lo > 0) lo = 0;
       if (hi === lo) { hi = hi * 1.1 + 1; lo = Math.min(lo, 0); }
       var span = hi - lo, raw = span / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; }).filter(function (s) { return s >= raw; })[0];
-      var top = Math.ceil(hi * 1.05 / step) * step;
+      var top = Math.ceil((hi + span * 0.05) / step) * step;
       if (o.max != null && top > o.max) top = o.max;
       return { lo: Math.floor(lo / step) * step, hi: top, step: step };
     }
@@ -3677,9 +3662,9 @@
   // 모니터링 탭의 나스닥종합 · Baa10Y 신용스프레드 차트 (옛 매크로 탭에서 옮겨옴).
   function loadNasdaqBaa10yChart() {
     Promise.all([
-      fetch("macro/nasdaq.csv", { cache: "no-cache" }).then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); }),
-      fetch("macro/baa10y.csv", { cache: "no-cache" }).then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); }),
-      fetch("macro/hy_spread.csv", { cache: "no-cache" }).then(function (res) { return res.ok ? res.text() : ""; }).catch(function () { return ""; }),
+      fetchText("macro/nasdaq.csv"),
+      fetchText("macro/baa10y.csv"),
+      fetchText("macro/hy_spread.csv").catch(function () { return ""; }),
     ]).then(function (texts) {
       var nasdaqFull = parseCSV(texts[0]).map(function (r) { return { t: dateToTime(r.date), date: r.date, v: toNum(r.close) }; }).sort(function (a, b) { return a.t - b.t; });
       var baa10y = parseCSV(texts[1]).map(function (r) { return { t: dateToTime(r.date), date: r.date, v: toNum(r.baa10y) }; }).sort(function (a, b) { return a.t - b.t; });
@@ -3717,9 +3702,9 @@
   // ============================================================
   // 모니터링: 산업 뉴스 (요약은 요청 시 작성, 헤드라인은 배치 수집)
   // ============================================================
-  var NEWS_CATS = ["테크", "에너지", "우주/로봇"];
+  var NEWS_CATS = ["테크", "에너지", "우주/로봇/바이오"];
   // 2026-12-08 이전 요약 파일은 옛 분야 이름(인프라·우주)으로 쓰여 있어 함께 찾는다
-  var NEWS_CAT_ALIAS = { "에너지": ["인프라"], "우주/로봇": ["우주"] };
+  var NEWS_CAT_ALIAS = { "에너지": ["인프라"], "우주/로봇/바이오": ["우주/로봇", "우주"] };
   function newsSection(sections, c) {
     if (sections[c]) return sections[c];
     var al = NEWS_CAT_ALIAS[c] || [];
@@ -3728,6 +3713,7 @@
   }
   var newsIndex = { daily: [], weekly: [] };
   var newsPeriod = "daily";
+  var newsSelectedDate = "";
 
   function newsYmd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function newsAddDays(ymd, n) { var p = ymd.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); return newsYmd(d); }
@@ -3738,13 +3724,49 @@
     var today = newsYmd(new Date());
     if (newsPeriod === "daily") {
       var y = newsAddDays(today, -1);
-      var key = newsIndex.daily.indexOf(y) !== -1 ? y : (newsIndex.daily[newsIndex.daily.length - 1] || y);
-      return { key: key, from: key, to: key, label: "전날 뉴스 (" + newsMd(key) + ")", file: "daily_" + key };
+      var key;
+      if (newsSelectedDate && newsIndex.daily.indexOf(newsSelectedDate) !== -1) key = newsSelectedDate;
+      else if (newsIndex.daily.indexOf(y) !== -1) key = y;
+      else key = newsIndex.daily[newsIndex.daily.length - 1] || y;
+      var lbl = key === y ? "전날 뉴스" : "일간 뉴스";
+      return { key: key, from: key, to: key, label: lbl + " (" + newsMd(key) + ")", file: "daily_" + key };
     }
     var d = new Date(); var mon = newsAddDays(newsYmd(d), -((d.getDay() + 6) % 7) - 7);
     var wk = newsIndex.weekly.indexOf(mon) !== -1 ? mon : (newsIndex.weekly[newsIndex.weekly.length - 1] || mon);
     var sun = newsAddDays(wk, 6);
     return { key: wk, from: wk, to: sun, label: "지난주 뉴스 (" + newsMd(wk) + " ~ " + newsMd(sun) + ")", file: "weekly_" + wk };
+  }
+
+  // 일간 요약 날짜 선택: index에 있는 날짜를 드롭다운(최신순)으로 보여주고 과거/최신 이동을 지원한다.
+  function renderNewsDateNav() {
+    var nav = document.getElementById("newsDateNav");
+    var sel = document.getElementById("newsDateSelect");
+    if (!nav || !sel) return;
+    if (newsPeriod !== "daily" || !newsIndex.daily.length) { nav.style.display = "none"; return; }
+    nav.style.display = "";
+    var asc = newsIndex.daily.slice().sort();
+    var rg = newsRange();
+    sel.innerHTML = "";
+    asc.slice().reverse().forEach(function (d) {
+      var o = document.createElement("option");
+      o.value = d;
+      var wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(d + "T12:00:00").getDay()];
+      o.textContent = d.slice(2).replace(/-/g, ".") + " (" + wd + ")";
+      sel.appendChild(o);
+    });
+    sel.value = rg.key;
+    var i = asc.indexOf(rg.key);
+    document.getElementById("newsPrevDate").disabled = i <= 0;
+    document.getElementById("newsNextDate").disabled = i < 0 || i >= asc.length - 1;
+  }
+
+  function shiftNewsDate(delta) {
+    var asc = newsIndex.daily.slice().sort();
+    var i = asc.indexOf(newsRange().key);
+    if (i < 0) return;
+    newsSelectedDate = asc[Math.min(asc.length - 1, Math.max(0, i + delta))];
+    renderNewsSummary();
+    renderNewsDateNav();
   }
 
   function renderNewsSummary() {
@@ -3785,18 +3807,29 @@
     fetch("news/news_index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); }).then(function (idx) {
       newsIndex = idx;
       if (newsIndex.updated_at) document.getElementById("newsSumDesc").textContent =
-        "테크ㆍ에너지ㆍ우주/로봇 3개 분야로 나눠 정리한 국내ㆍ해외 뉴스 요약입니다. 기사 수집: " + newsIndex.updated_at + " 기준.";
+        "테크ㆍ에너지ㆍ우주/로봇/바이오 3개 분야로 나눠 정리한 국내ㆍ해외 뉴스 요약입니다. 기사 수집: " + newsIndex.updated_at + " 기준.";
       renderNewsSummary();
+      renderNewsDateNav();
     }).catch(function () { /* 아직 생성되지 않은 파일이면 무시한다 */ });
   }
 
   document.querySelectorAll("#newsPeriodNav button").forEach(function (btn) {
     btn.addEventListener("click", function () {
       newsPeriod = btn.dataset.period;
+      if (newsPeriod === "daily") newsSelectedDate = "";
       document.querySelectorAll("#newsPeriodNav button").forEach(function (b) { b.classList.toggle("active", b === btn); });
       renderNewsSummary();
+      renderNewsDateNav();
     });
   });
+
+  document.getElementById("newsDateSelect").addEventListener("change", function () {
+    newsSelectedDate = this.value;
+    renderNewsSummary();
+    renderNewsDateNav();
+  });
+  document.getElementById("newsPrevDate").addEventListener("click", function () { shiftNewsDate(-1); });
+  document.getElementById("newsNextDate").addEventListener("click", function () { shiftNewsDate(1); });
 
   // FedWatch: macro/fedwatch.json (macro/fetch_fedwatch.py가 ZQ 선물로 계산)
   function loadFedWatch() {
@@ -4151,14 +4184,28 @@
           { label: "기타 제공사", rows: ws.map(function (w) { return { t: dateToTime(w.week), date: w.week, v: w.other_m }; }), color: cssVar("--s6"), axis: "L" }
         ], { lFmt: function (v) { return "$" + v.toFixed(0) + "M"; }, dots: true, aria: "OpenRouter 최근 1년 주간 추정 지출" });
       }
-      var hist = d.history || [];
+      var hist = (d.history || []).slice().sort(function (a, b) { return (a.date || "").localeCompare(b.date || ""); });
       var chartEl = document.getElementById("orChart");
-      if (hist.length >= 2) {
+      var agentDesc = document.getElementById("orAgentDesc");
+      var agentRows = hist.filter(function (h) { return h.apps_week_agent_pct != null; })
+        .map(function (h) { return { t: dateToTime(h.date), date: h.date, v: h.apps_week_agent_pct }; });
+      if (agentRows.length >= 2) {
+        var xMin = null, xMax = null;
+        if (wk.length) {
+          xMin = dateToTime(wk[0].week);
+          xMax = dateToTime(wk[wk.length - 1].week) + 6 * 86400000;
+        }
+        var aMin = agentRows[0].t, aMax = agentRows[agentRows.length - 1].t;
+        xMin = xMin == null ? aMin : Math.min(xMin, aMin);
+        xMax = xMax == null ? aMax : Math.max(xMax, aMax);
+        agentDesc.textContent = "주간 앱 에이전트 비중 추이 (" + fmtMacroDate(agentRows[0].date) + "~" + fmtMacroDate(agentRows[agentRows.length - 1].date) + " 관측 · 위 주간 토큰·지출과 같은 기간)";
         chartEl.style.display = "";
         renderMultiLineChart("orChart", [
-          { label: "상위20 모델 일간 토큰 (T)", rows: hist.filter(function (h) { return h.top20_total_t != null; }).map(function (h) { return { t: dateToTime(h.date), date: h.date, v: h.top20_total_t }; }), color: cssVar("--s1"), axis: "L" },
-          { label: "주간 앱 에이전트 비중 (%)", rows: hist.filter(function (h) { return h.apps_week_agent_pct != null; }).map(function (h) { return { t: dateToTime(h.date), date: h.date, v: h.apps_week_agent_pct }; }), color: cssVar("--s3"), axis: "R" }
-        ], { lFmt: function (v) { return v.toFixed(0) + "T"; }, rFmt: function (v) { return v.toFixed(0) + "%"; }, dots: true, aria: "OpenRouter 토큰 및 에이전트 비중 추이" });
+          { label: "주간 앱 에이전트 비중 (%)", rows: agentRows, color: cssVar("--s3"), axis: "L" }
+        ], { xMin: xMin, xMax: xMax, lFmt: function (v) { return v.toFixed(1) + "%"; }, dots: true, aria: "OpenRouter 주간 앱 에이전트 비중 추이" });
+      } else {
+        chartEl.style.display = "none";
+        agentDesc.textContent = "주간 앱 에이전트 비중 데이터가 아직 2일 이상 쌓이지 않았습니다.";
       }
       function fmtUsd(v) { return v == null ? "-" : "$" + (v >= 1 ? v.toFixed(2) : v.toFixed(3)); }
       simpleTable("orPriceTable", ["구분", "웨이트", "모델 ID", "입력 ($/1M)", "출력 ($/1M)", "캐시 읽기 ($/1M)"], (d.prices || []).map(function (p) {
@@ -4263,8 +4310,8 @@
   // ============================================================
   // 모니터링: AI 인프라 · 인터커넥트 · 병목 진영별 상대 주가 지수
   // ============================================================
-  var themeRelData = null, themeRelDays = 365;
-  var themeSelected = { optical: true, aec: true, eth_switch: true, pcie_switch: true, mlcc: true, fiber: true, memory: true, hyperscaler: true };
+  var themeRelData = null, themeRelDays = 30;
+  var themeSelected = { optical: true, aec: true, eth_switch: true, pcie_switch: true, mlcc: true, fiber: true, cpu: true, hyperscaler: true, memory: true, hdd: true, power_semi: true, cooling: true };
   var THEME_COLORS = ["#5b8def", "#e06c75", "#2bb673", "#e5c07b", "#c678dd", "#56b6c2", "#d19a66", "#98c379", "#ff7eb6", "#61afef", "#f0883e", "#a5d6ff"];
   function renderThemeRelative() {
     if (!themeRelData) return;
@@ -4338,10 +4385,19 @@
   function loadThemeRelative() {
     fetch("macro/theme_relative.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       themeRelData = d;
+      // 새로 추가된 그룹이 있어도 기본은 모두 선택 상태로 시작
+      (d.groups || []).forEach(function (g) { if (typeof themeSelected[g.key] === "undefined") themeSelected[g.key] = true; });
       renderThemeRelative();
       var desc = document.getElementById("themeRelDesc");
       desc.textContent = desc.textContent.trim() + " (" + d.dates[d.dates.length - 1] + " 종가 · " + d.updated_at + " 갱신)";
     }).catch(function () {});
+  }
+
+  function loadAiMonitoring() {
+    loadAiCapex();
+    loadAiArr();
+    loadRpo();
+    loadOpenRouter();
   }
 
   function loadFlow() {
@@ -4360,21 +4416,19 @@
       renderMarketChart({ frameId: "flowKospiChartFrame", rsi: kospi, credit: kospiCredit, marketLabel: "코스피" });
       renderMarketChart({ frameId: "flowKosdaqChartFrame", rsi: kosdaq, credit: kosdaqCredit, marketLabel: "코스닥" });
     }).catch(function () { /* 아직 생성되지 않은 파일이면 무시한다 */ });
-    loadNasdaqBaa10yChart();
-    loadNasdaqAdChart();
-    loadRatesCopperChart();
-    loadBtcGold();
-    loadDrawdown();
-    loadCbRates();
-    loadFactset();
-    loadAiCapex();
-    loadRpo();
-    loadOpenRouter();
-    loadTwMonthlyRev();
-    loadThemeRelative();
     loadUsIndicators();
     loadFedWatch();
     loadNews();
+    // 아래쪽 카드는 스크롤해서 보일 때 불러온다(첫 화면 요청 수 감소)
+    lazyLoad("flowChartFrameNasdaqBaa10y", loadNasdaqBaa10yChart);
+    lazyLoad("flowChartFrameNasdaqAd", loadNasdaqAdChart);
+    lazyLoad("flowChartFrameRatesCopper", loadRatesCopperChart);
+    lazyLoad("btcGoldChart", loadBtcGold);
+    lazyLoad("ddChart", loadDrawdown);
+    lazyLoad("cbRateChart", loadCbRates);
+    lazyLoad("fsEpsChart", loadFactset);
+    lazyLoad("twRevChart", loadTwMonthlyRev);
+    lazyLoad("themeRelChart", loadThemeRelative);
   }
 
   // ============================================================
@@ -4390,23 +4444,31 @@
     cell.dataset.built = "1";
     var nav = document.createElement("div"); nav.className = "etf-tabs past-earn-nav";
     var body = document.createElement("div"); body.className = "past-earn-body";
-    var cache = {};
+    var cache = {}, entries = {};
     function show(d, b) {
       nav.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
       b.classList.add("active");
       if (cache[d]) { body.textContent = cache[d]; return; }
       body.textContent = "불러오는 중...";
-      fetch("earnings/summary/" + encodeURIComponent(ticker) + "_" + d + ".txt", { cache: "no-cache" })
+      var e = entries[d] || {};
+      var url = e.path ? e.path : "earnings/summary/" + encodeURIComponent(ticker) + "_" + d + ".txt";
+      fetch(url, { cache: "no-cache" })
         .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
-        .then(function (t) { cache[d] = t.trim().replace(/^\[[^\]\n]+\]\s*\n/, ""); if (b.classList.contains("active")) body.textContent = cache[d]; })
+        .then(function (t) {
+          var clean = t.trim().replace(/^\[[^\]\n]+\]\s*\n/, "");
+          cache[d] = (e.title ? "[" + e.title + "]\n" + clean : clean);
+          if (b.classList.contains("active")) body.textContent = cache[d];
+        })
         .catch(function () { body.textContent = "요약 파일을 불러오지 못했습니다."; });
     }
     dates.forEach(function (e, i) {
-      // index.json 항목: {file, date, kind} (예전 형식이면 날짜 문자열)
+      // index.json 항목: {file, date, kind} (예전 형식이면 날짜 문자열), 영상 요약은 {path, title} 포함
       var d = typeof e === "string" ? e : e.file;
       var label = typeof e === "string" ? e : e.date + " · " + e.kind;
+      entries[d] = typeof e === "object" ? e : {};
       var b = document.createElement("button"); b.type = "button"; b.className = "etf-tab";
       b.textContent = label + (i === 0 ? " (최근)" : "");
+      if (typeof e === "object" && e.title) b.title = e.title;
       b.addEventListener("click", function () { show(d, b); });
       nav.appendChild(b);
       if (i === 0) show(d, b);
@@ -4617,20 +4679,161 @@
   // ============================================================
   // valuechain: 분야별 기업 목록 + 시가총액 (valuechain/valuechain.json, 억원 기준)
   // ============================================================
-  var vcData = null, vcSeg = "", vcChain = "", vcPendingOnly = false, vcFair = {}, vcQuery = "";
-  // 스크립트(요약) 상태: ok = 최신 발표까지 요약 있음 / need = 새 실적이 나왔는데 요약 없음 / none = 요약 추적 안 함
+  var vcData = null, vcSeg = "", vcChain = "", vcPendingOnly = false, vcFair = {}, vcQuery = "", vcCalMonth = "", transcriptStatus = {};
+  // 실적 콜 전문 게시 상태(earnings/transcript_status.json): 전문이 실제 게시된 최신 실적만 반환
+  function vcTranscriptFor(c) {
+    var st = (transcriptStatus && transcriptStatus.items && transcriptStatus.items[c.ticker]) || null;
+    if (!st || !st.available) return null;
+    var target = st.target_date || st.date || "";
+    return target === (c.last_earnings || "") ? st : null;
+  }
+  // 스크립트(요약) 상태: ok = 최신 발표까지 전사 기반 요약 있음 / need = 전사 전문 게시됨 + 요약 필요 / none = 요약 추적 안 함
   // 한국은 실적 콜보다 미팅 기록 위주라 'need'를 띄우지 않는다.
   function vcScriptState(c) {
     var dates = (earningsSummaryIndex && earningsSummaryIndex[c.ticker]) || [];
     var state = dates.length ? "ok" : "none";
-    if (c.summary === "Y" && c.country !== "한국") {
-      var latest = dates.reduce(function (m, e) { var d = typeof e === "string" ? e : e.date; return d > m ? d : m; }, "");
-      var due = c.last_earnings ? new Date(new Date(c.last_earnings).getTime() - 3 * 86400000).toISOString().slice(0, 10) : "";
-      if (!latest || (due && latest < due)) state = "need";
+    var ts = vcTranscriptFor(c);
+    if (c.summary === "Y" && c.country !== "한국" && c.last_earnings) {
+      var latest = dates.reduce(function (m, e) {
+        if (typeof e === "object" && e && e.kind === "영상") return m;
+        var d = typeof e === "string" ? e : e.date;
+        return d > m ? d : m;
+      }, "");
+      var due = new Date(new Date(c.last_earnings).getTime() - 3 * 86400000).toISOString().slice(0, 10);
+      if (latest && latest >= due) state = "ok";
+      else if (ts) state = "need";
+      else state = dates.length ? "ok" : "none";
     }
-    return { state: state, dates: dates };
+    return { state: state, dates: dates, transcript: ts };
+  }
+  function vcCalKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function vcCalShift(delta) {
+    var now = new Date();
+    if (!/^\d{4}-\d{2}$/.test(vcCalMonth)) vcCalMonth = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    var d = new Date(+vcCalMonth.slice(0, 4), +vcCalMonth.slice(5, 7) - 1 + delta, 1);
+    vcCalMonth = vcCalKey(d).slice(0, 7);
+    renderVcCalendar();
+  }
+  function renderVcCalendar() {
+    var grid = document.getElementById("vcCalGrid");
+    if (!grid || !vcData) return;
+    var now = new Date();
+    if (!/^\d{4}-\d{2}$/.test(vcCalMonth)) vcCalMonth = vcCalKey(now).slice(0, 7);
+    var y = +vcCalMonth.slice(0, 4), m = +vcCalMonth.slice(5, 7);
+    document.getElementById("vcCalTitle").textContent = y + "년 " + m + "월";
+    var events = {}, seenEvents = {};
+    function add(date, kind, c, est) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return;
+      var key = (c.ticker || c.name) + "|" + date;
+      if (seenEvents[key]) return;  // 여러 밸류체인/분야에 중복 등록된 종목은 하루에 한 번만 표시
+      seenEvents[key] = 1;
+      (events[date] = events[date] || []).push({ ticker: c.ticker, name: c.name, kind: kind, est: est });
+    }
+    vcData.companies.forEach(function (c) {
+      if (c.last_earnings) add(c.last_earnings, "last", c, false);
+      if (c.next_earnings && c.next_earnings !== c.last_earnings) add(c.next_earnings, "next", c, !!c.next_earnings_estimate);
+    });
+    var first = new Date(y, m - 1, 1);
+    var start = new Date(y, m - 1, 1 - first.getDay());
+    var todayKey = vcCalKey(now);
+    var monthCount = 0;
+    grid.innerHTML = "";
+    for (var i = 0; i < 42; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      var key = vcCalKey(d);
+      var cell = document.createElement("div");
+      cell.className = "vc-cal-day" + (d.getMonth() !== m - 1 ? " other" : "") + (key === todayKey ? " today" : "");
+      var num = document.createElement("div"); num.className = "vc-cal-num"; num.textContent = d.getDate(); cell.appendChild(num);
+      var evs = (events[key] || []).slice();
+      if (d.getMonth() === m - 1) monthCount += evs.length;
+      evs.sort(function (a, b) {
+        if (a.kind !== b.kind) return a.kind === "next" ? -1 : 1;
+        return (a.ticker || "").localeCompare(b.ticker || "");
+      });
+      evs.forEach(function (e) {
+        var chip = document.createElement("div");
+        chip.className = "vc-cal-ev " + (e.kind === "next" ? "next" : "last") + (e.est ? " est" : "");
+        chip.textContent = e.name || e.ticker;
+        chip.title = (e.name || e.ticker) + " (" + e.ticker + ") · " + (e.kind === "next" ? (e.est ? "실적 예정(예상)" : "실적 예정") : "실적 발표");
+        cell.appendChild(chip);
+      });
+      grid.appendChild(cell);
+    }
+    document.getElementById("vcCalHint").textContent = y + "년 " + m + "월 실적 발표·예정 " + monthCount + "건 · 최근 발표일과 다음 예정일 기준 (예정일은 공시된 기업만)";
   }
 
+  function renderVcPendingPanel(pending, query) {
+    var panel = document.getElementById("vcPendingPanel");
+    if (!panel) return;
+    panel.innerHTML = "";
+    if (!vcPendingOnly || query) { panel.style.display = "none"; return; }
+    panel.style.display = "";
+    var card = document.createElement("section");
+    card.className = "card vc-pending-panel";
+    card.innerHTML = '<div class="card-head"><div><p class="card-title">요약 대기 기업 <span></span></p>' +
+      '<p class="hint vc-pending-note">실적 콜 전문이 게시됐지만 전사 기반 요약이 아직 없는 기업입니다. ' +
+      '전사 전문으로 요약하면 이 목록에서 빠집니다. (<code>python earnings/check_transcripts.py</code>)</p></div></div>' +
+      '<div class="scroll-x"><table class="holdings vc-table"><thead><tr>' +
+      '<th>#</th><th>기업명</th><th>티커</th><th>국가</th><th class="num">최근 실적 발표일</th>' +
+      '<th>전사 상태</th><th>전문</th><th>요약</th><th>비고</th>' +
+      '</tr></thead><tbody></tbody></table></div>';
+    card.querySelector(".card-title span").textContent = pending.length + "곳";
+    var ptb = card.querySelector("tbody");
+    if (!pending.length) {
+      var empty = document.createElement("tr");
+      var etd = document.createElement("td"); etd.colSpan = 9; etd.textContent = "요약 대기 기업이 없습니다.";
+      empty.appendChild(etd); ptb.appendChild(empty);
+    }
+    pending.forEach(function (c, i) {
+      var tr = document.createElement("tr");
+      function ptd(text, cls) { var e = document.createElement("td"); if (cls) e.className = cls; e.textContent = text; tr.appendChild(e); return e; }
+      ptd(String(i + 1), "num");
+      ptd(c.name, "vc-pending-company");
+      ptd(c.ticker);
+      ptd(c.country, "flag");
+      ptd(c.last_earnings || "-", "num");
+      var ss = vcScriptState(c), dates = ss.dates, ts = ss.transcript;
+      var stTd = document.createElement("td");
+      var badge = document.createElement("span");
+      badge.className = "vc-pstatus wait";
+      badge.textContent = "전문 게시됨";
+      stTd.appendChild(badge);
+      var stNote = document.createElement("div"); stNote.className = "hint";
+      stNote.textContent = ts ? ((ts.source || "전사") + " · " + (ts.date || "")) : "전사 확인됨";
+      stTd.appendChild(stNote);
+      tr.appendChild(stTd);
+      var urlTd = document.createElement("td");
+      if (ts && ts.url) {
+        var link = document.createElement("a");
+        link.href = ts.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.className = "yes"; link.textContent = ts.source || "전문 보기";
+        urlTd.appendChild(link);
+      } else urlTd.textContent = "–";
+      tr.appendChild(urlTd);
+      var sumTd = document.createElement("td");
+      var expandRow = null, expandCell = null;
+      if (dates.length) {
+        expandRow = document.createElement("tr"); expandRow.hidden = true;
+        expandCell = document.createElement("td"); expandCell.colSpan = 9;
+        expandCell.style.background = "var(--surface-raise)";
+        expandCell.style.whiteSpace = "normal";
+        expandRow.appendChild(expandCell);
+        var btn = document.createElement("a");
+        btn.className = "yes"; btn.textContent = "요약 보기 (" + dates.length + "건)";
+        btn.title = "실적 요약 보기";
+        btn.addEventListener("click", function () { togglePastEarnings(btn, expandRow, expandCell, c.ticker, dates, "요약 보기 (" + dates.length + "건)"); });
+        sumTd.appendChild(btn);
+      } else sumTd.textContent = "요약 없음";
+      tr.appendChild(sumTd);
+      var memo = document.createElement("td");
+      memo.className = "hint";
+      memo.textContent = "전사 기반 요약 없음";
+      tr.appendChild(memo);
+      ptb.appendChild(tr);
+      if (expandRow) ptb.appendChild(expandRow);
+    });
+    panel.appendChild(card);
+  }
   function vcCap(eok) {
     if (eok == null) return "-";
     return eok >= 10000 ? (eok / 10000).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "조" : Math.round(eok).toLocaleString() + "억";
@@ -4651,6 +4854,7 @@
     nav.innerHTML = ""; box.innerHTML = ""; cnav.innerHTML = "";
     if (!vcData) { box.textContent = "밸류체인 데이터가 아직 없습니다."; return; }
     var query = vcQuery.trim().toLowerCase();
+    renderVcCalendar();
     // 1단계: 밸류체인(후공정 밸류체인 / 테크 플랫폼 ...) 선택
     var chains = [];
     vcData.companies.forEach(function (c) { var ch = c.chain || "밸류체인"; if (chains.indexOf(ch) < 0) chains.push(ch); });
@@ -4663,7 +4867,14 @@
     });
     cnav.style.display = query ? "none" : "";
     // 요약 대기: 모든 밸류체인에서 새 실적 요약이 필요한 기업만
-    var pending = vcData.companies.filter(function (c) { return vcScriptState(c).state === "need"; });
+    // (여러 세그먼트에 중복 등록된 티커는 대표 행 하나만 센다)
+    var pendingSeen = {};
+    var pending = vcData.companies.filter(function (c) {
+      if (vcScriptState(c).state !== "need") return false;
+      if (pendingSeen[c.ticker]) return false;
+      pendingSeen[c.ticker] = true;
+      return true;
+    });
     var pb = document.createElement("button"); pb.type = "button"; pb.className = "etf-tab vc-pending-btn" + (vcPendingOnly ? " active" : "");
     pb.textContent = "요약 대기 " + pending.length + "곳";
     pb.title = "최근 실적 발표 뒤 요약이 아직 없는 기업 (companies.csv의 summary=Y인 해외 기업)";
@@ -4690,8 +4901,9 @@
     });
     document.getElementById("vcSubtitle").textContent = query
       ? "기업 검색 \"" + vcQuery.trim() + "\" · " + list.length + "개 · 시세 " + vcData.updated_at + " 기준"
-      : (vcPendingOnly ? "요약 대기 " + pending.length + "곳" : vcChain) + " · 분야별 국내ㆍ해외 기업과 시가총액 · 시세 " + vcData.updated_at + " 기준";
+      : vcChain + " · 분야별 국내ㆍ해외 기업과 시가총액 · 시세 " + vcData.updated_at + " 기준";
     document.getElementById("vcSearchCount").textContent = query ? list.length + " / " + vcData.companies.length + "개 기업" : "";
+    renderVcPendingPanel(pending, query);
     if (query && !segs.length) { box.textContent = "검색 결과가 없습니다."; return; }
     segs.filter(function (sg) { return query || !vcSeg || sg === vcSeg; }).forEach(function (sg) {
       var rows = list.filter(function (c) { return segOf(c) === sg; })
@@ -4700,13 +4912,12 @@
       var kr = rows.filter(function (c) { return c.country === "한국"; }).length;
       var sec = document.createElement("section"); sec.className = "card vc-seg";
       sec.innerHTML = '<div class="card-head"><div><p class="card-title"></p></div></div><div class="scroll-x"><table class="holdings vc-table"><thead><tr>' +
-        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">적정 시가총액</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="num">PER</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
+        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">적정 시가총액</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
         '</tr></thead><tbody></tbody></table></div>';
       var t = sec.querySelector(".card-title");
       t.textContent = sg;
       var sp = document.createElement("span"); sp.textContent = rows.length + "개 기업 (국내 " + kr + " · 해외 " + (rows.length - kr) + ") · 시총 합계 " + vcCap(total);
       t.appendChild(sp);
-      if (!query) vcAddNotes(sec, sg);
       var tb = sec.querySelector("tbody");
       rows.forEach(function (c, i) {
         var tr = document.createElement("tr");
@@ -4732,27 +4943,31 @@
           fa2.title = "산정 근거 보기" + (fv.date ? " · " + fv.date + " 작성" : "");
           fairTd.textContent = ""; fairTd.appendChild(fa2);
           fairRow = document.createElement("tr"); fairRow.hidden = true;
-          var fc = document.createElement("td"); fc.colSpan = 13;
+          var fc = document.createElement("td"); fc.colSpan = 12;
           fc.style.background = "var(--surface-raise)"; fc.style.whiteSpace = "pre-line";
           fc.textContent = (fv.note || "") + (fv.date ? "\n(" + fv.date + " 기준 · 현재 시총 " + vcCap(c.cap_krw_eok) + ")" : "");
           fairRow.appendChild(fc);
           fa2.addEventListener("click", function () { fairRow.hidden = !fairRow.hidden; });
         }
-        td(c.high52 && c.price ? ((c.price / c.high52 - 1) * 100).toFixed(1) + "%" : "-", "num");
-        // 52주 신저가: 전일 종가가 52주 최저가 이하(같음 포함)
+        td(c.high52_drop_pct != null ? c.high52_drop_pct.toFixed(1) + "%" : "-", "num");
         var lowTd = td("–", "mark");
-        if (c.low52 && c.price) {
-          lowTd.title = "52주 최저 " + vcPrice({ price: c.low52, currency: c.currency }) + " · 최저 대비 +" + ((c.price / c.low52 - 1) * 100).toFixed(1) + "%";
-          if (c.price <= c.low52 * 1.0005) { lowTd.textContent = "신저가"; lowTd.classList.add("down"); }
+        var lowGap = c.low52_gap_pct;
+        var nearLow52 = c.at_low52 || (lowGap != null && lowGap < 20);
+        if (nearLow52) { lowTd.textContent = "신저가"; lowTd.classList.add("down"); }
+        else if (lowGap != null && lowGap < 50) {
+          lowTd.textContent = "+" + lowGap.toFixed(1) + "%";
+          lowTd.classList.add("low52-gap");
         }
-        td(c.per ? c.per.toFixed(1) + "배" : "-", "num");
+        if (c.low52 && lowGap != null && (nearLow52 || lowGap < 50)) {
+          lowTd.title = "52주 최저 " + vcPrice({ price: c.low52, currency: c.currency }) + " · 최저 대비 +" + lowGap.toFixed(1) + "% (20% 미만이면 신저가권)";
+        }
         // 실적 탭 / 해외기업 스크립트 탭 등록 여부
         var finTd = td("", "mark");
         var finRow = null;
         if (f) {
           var fa = document.createElement("a"); fa.className = "yes"; fa.textContent = "✓"; fa.title = "실적 표 펼치기 (기업명을 눌러도 됩니다)";
           finRow = document.createElement("tr"); finRow.hidden = true;
-          var finCell = document.createElement("td"); finCell.colSpan = 13;
+          var finCell = document.createElement("td"); finCell.colSpan = 12;
           finCell.style.background = "var(--surface-raise)"; finCell.style.whiteSpace = "normal";
           finRow.appendChild(finCell);
           fa.addEventListener("click", function () { toggleVcFinancials(fa, finRow, finCell, f); });
@@ -4768,9 +4983,10 @@
           var closed = ss.state === "need" ? "요약 필요" : "✓";
           sa.className = ss.state === "need" ? "need" : "yes"; sa.textContent = closed;
           if (dates.length) {
-            sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 요약 없음 · " : "") + "요약 " + dates.length + "건 보기 (실적 콜ㆍ미팅)";
+            sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 전사 전문 게시됨 · 요약 필요 · " : "")
+              + "요약 " + dates.length + "건 보기 (실적 콜ㆍ미팅)";
             pastRow = document.createElement("tr"); pastRow.hidden = true;
-            var pastCell = document.createElement("td"); pastCell.colSpan = 13;
+            var pastCell = document.createElement("td"); pastCell.colSpan = 12;
             pastCell.style.background = "var(--surface-raise)"; pastCell.style.whiteSpace = "normal";
             pastRow.appendChild(pastCell);
             sa.addEventListener("click", function () { togglePastEarnings(sa, pastRow, pastCell, c.ticker, dates, closed); });
@@ -4792,9 +5008,10 @@
     vcQuery = this.value;
     renderValuechain();
   });
+  document.getElementById("vcCalPrev").addEventListener("click", function () { vcCalShift(-1); });
+  document.getElementById("vcCalNext").addEventListener("click", function () { vcCalShift(1); });
 
-  // 분야별 학습 노트 (valuechain/notes.json + notes/*.md): 분야 카드 위에 버튼, 누르면 본문이 펼쳐진다
-  var vcNotes = [], vcNoteText = {};
+  // 학습 노트 공통 마크다운 렌더러
   function vcInline(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   }
@@ -4819,52 +5036,141 @@
         }
         out.push(h2 + "</ul>"); continue;
       }
-      if (/^## /.test(ln)) out.push("<h3>" + vcInline(ln.slice(3)) + "</h3>");
+      if (/^#{1,2} /.test(ln)) out.push("<h3>" + vcInline(ln.replace(/^#{1,2} /, "")) + "</h3>");
       else if (ln.trim()) out.push("<p>" + vcInline(ln) + "</p>");
       i++;
     }
     return out.join("");
   }
-  function vcAddNotes(sec, sg) {
-    var mine = vcNotes.filter(function (n) { return vcPendingOnly ? n.chain + " › " + n.segment === sg : n.segment === sg && n.chain === vcChain; })
-      .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    if (!mine.length) return;
-    var bar = document.createElement("div"); bar.className = "vc-notes";
-    var body = document.createElement("div"); body.className = "vc-note-body"; body.hidden = true;
-    var open = null;
-    mine.forEach(function (n) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "etf-tab";
-      b.textContent = "학습 노트 · " + n.title + " · " + n.date;
-      b.addEventListener("click", function () {
-        if (open === b) { body.hidden = true; b.classList.remove("active"); open = null; return; }
-        if (open) open.classList.remove("active");
-        open = b; b.classList.add("active"); body.hidden = false;
-        var show = function (t) { if (open === b) body.innerHTML = vcMd(t); };
-        if (vcNoteText[n.file]) show(vcNoteText[n.file]);
-        else {
-          body.textContent = "불러오는 중…";
-          fetch(n.file, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
-            .then(function (t) { vcNoteText[n.file] = t; show(t); })
-            .catch(function () { if (open === b) body.textContent = "노트를 불러오지 못했습니다."; });
-        }
-      });
-      bar.appendChild(b);
-    });
-    var head = sec.querySelector(".card-head");
-    head.insertAdjacentElement("afterend", body);
-    head.insertAdjacentElement("afterend", bar);
+  var notesIndex = [], notesCache = {};
+  function selectNote(n, btn) {
+    document.querySelectorAll("#notesList button").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    document.getElementById("notesTitle").textContent = n.date + " · " + n.title;
+    var body = document.getElementById("notesBody");
+    var show = function (t) { body.innerHTML = vcMd(t); };
+    if (notesCache[n.file]) { show(notesCache[n.file]); return; }
+    body.textContent = "불러오는 중…";
+    fetch(n.file, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("missing"); return r.text(); })
+      .then(function (t) { notesCache[n.file] = t; show(t); })
+      .catch(function () { body.textContent = "노트를 불러오지 못했습니다."; });
+  }
+  function loadNotes() {
+    var list = document.getElementById("notesList");
+    fetch("notes/index.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); })
+      .then(function (items) {
+        notesIndex = Array.isArray(items) ? items : [];
+        list.innerHTML = "";
+        if (!notesIndex.length) { list.textContent = "학습 노트가 없습니다."; return; }
+        notesIndex.forEach(function (n, i) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "etf-tab";
+          b.style.cssText = "display:block; width:100%; text-align:left; white-space:normal; margin:0 0 6px;";
+          var d = document.createElement("div"); d.className = "hint"; d.textContent = n.date || "";
+          var t = document.createElement("div"); t.textContent = n.title || n.file;
+          b.appendChild(d); b.appendChild(t);
+          b.addEventListener("click", function () { selectNote(n, b); });
+          list.appendChild(b);
+          if (i === 0) selectNote(n, b);
+        });
+      })
+      .catch(function () { list.textContent = "학습 노트 목록을 불러오지 못했습니다."; });
   }
 
+  var recordsIndex = [], recordsCache = {};
+  function selectRecord(n, btn) {
+    document.querySelectorAll("#recordsList button").forEach(function (b) { b.classList.toggle("active", b === btn); });
+    document.getElementById("recordsTitle").textContent = n.date + " · " + n.title;
+    var body = document.getElementById("recordsBody");
+    var show = function (t) { body.innerHTML = vcMd(t); };
+    if (recordsCache[n.file]) { show(recordsCache[n.file]); return; }
+    body.textContent = "불러오는 중…";
+    fetch(n.file, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("missing"); return r.text(); })
+      .then(function (t) { recordsCache[n.file] = t; show(t); })
+      .catch(function () { body.textContent = "기록을 불러오지 못했습니다."; });
+  }
+  function loadRecords() {
+    var list = document.getElementById("recordsList");
+    fetch("records/index.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); })
+      .then(function (items) {
+        recordsIndex = Array.isArray(items) ? items : [];
+        list.innerHTML = "";
+        if (!recordsIndex.length) { list.textContent = "기록이 없습니다."; return; }
+        recordsIndex.forEach(function (n, i) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "etf-tab";
+          b.style.cssText = "display:block; width:100%; text-align:left; white-space:normal; margin:0 0 6px;";
+          var d = document.createElement("div"); d.className = "hint"; d.textContent = n.date || "";
+          var t = document.createElement("div"); t.textContent = n.title || n.file;
+          b.appendChild(d); b.appendChild(t);
+          b.addEventListener("click", function () { selectRecord(n, b); });
+          list.appendChild(b);
+          if (i === 0) selectRecord(n, b);
+        });
+      })
+      .catch(function () { list.textContent = "기록 목록을 불러오지 못했습니다."; });
+  }
+
+  function vcNormName(s) { return String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, ""); }
+  function vcVideoCompanyTicker(company) {
+    var aliases = { amkortechnology: "AMKR", credo: "CRDO" };
+    var norm = vcNormName(company);
+    if (aliases[norm]) return aliases[norm];
+    var hit = ((vcData && vcData.companies) || []).find(function (c) {
+      return vcNormName(c.name) === norm || vcNormName(c.ticker) === norm;
+    });
+    return hit ? hit.ticker : "";
+  }
+  function loadCompanyVideoSummaries() {
+    if (typeof parseCSV !== "function") return Promise.resolve();
+    return fetch("youtube/companies/manifest.csv", { cache: "no-cache" })
+      .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
+      .then(function (text) {
+        var companies = parseCSV(text).map(function (r) { return (r.company || "").trim(); }).filter(Boolean);
+        return Promise.all(companies.map(function (company) {
+          var ticker = vcVideoCompanyTicker(company);
+          if (!ticker) return Promise.resolve();
+          var base = "youtube/companies/" + encodeURIComponent(company) + "/";
+          return fetch(base + "index.csv", { cache: "no-cache" })
+            .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
+            .then(function (csvText) {
+              var arr = earningsSummaryIndex[ticker] = earningsSummaryIndex[ticker] || [];
+              parseCSV(csvText).filter(function (r) { return r.summary_path; }).forEach(function (r) {
+                var raw = String(r.upload_date || "").trim();
+                var date = /^\d{8}$/.test(raw) ? raw.slice(0, 4) + "-" + raw.slice(4, 6) + "-" + raw.slice(6, 8) : raw;
+                var summaryPath = String(r.summary_path).replace(/\\/g, "/");
+                var path = base + summaryPath.split("/").map(encodeURIComponent).join("/");
+                var file = "video_" + (r.video_id || summaryPath);
+                if (!arr.some(function (x) { return x && x.file === file; })) {
+                  arr.push({ file: file, date: date, kind: "영상", title: r.title || "", path: path });
+                }
+              });
+              arr.sort(function (a, b) {
+                return String((b && b.date) || "").localeCompare(String((a && a.date) || "")) ||
+                  String((b && b.file) || "").localeCompare(String((a && a.file) || ""));
+              });
+            })
+            .catch(function () {});
+        }));
+      })
+      .catch(function () {});
+  }
   function loadValuechain() {
     try { vcSeg = localStorage.getItem("vc.seg") || ""; vcChain = localStorage.getItem("vc.chain") || ""; } catch (e) {}
-    fetch("valuechain/notes.json", { cache: "no-cache" })
-      .then(function (res) { return res.ok ? res.json() : []; })
-      .catch(function () { return []; })
-      .then(function (n) { vcNotes = Array.isArray(n) ? n : []; return fetch("earnings/summary/index.json", { cache: "no-cache" }); })
+    fetch("earnings/summary/index.json", { cache: "no-cache" })
       .then(function (res) { return res.ok ? res.json() : {}; })
       .catch(function () { return {}; })
       .then(function (idx) {
         earningsSummaryIndex = idx || {};
+        return fetch("earnings/transcript_status.json", { cache: "no-cache" })
+          .then(function (res) { return res.ok ? res.json() : {}; })
+          .catch(function () { return {}; });
+      })
+      .then(function (ts) {
+        transcriptStatus = ts || {};
         return fetch("valuechain/fair_value.json", { cache: "no-cache" })
           .then(function (res) { return res.ok ? res.json() : {}; })
           .catch(function () { return {}; });
@@ -4874,7 +5180,8 @@
         return fetch("valuechain/valuechain.json", { cache: "no-cache" });
       })
       .then(function (res) { if (!res.ok) throw new Error("missing"); return res.json(); })
-      .then(function (j) { vcData = j; renderValuechain(); })
+      .then(function (j) { vcData = j; return loadCompanyVideoSummaries(); })
+      .then(function () { renderValuechain(); })
       .catch(function () { renderValuechain(); });
   }
 
