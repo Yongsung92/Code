@@ -5,18 +5,16 @@
 
 ## 1. 배치 결과 텔레그램 알림 붙이기
 
-`/home/ubuntu/dashboard-batch/run_daily.sh`에서 각 단계 종료 코드를 받아 두고, 맨 끝에 한 줄을 추가합니다.
+2026-12-28 적용됨. `/home/ubuntu/dashboard-batch/run_daily.sh`가 맨 끝 `exit` 앞에서 단계별 종료 코드를 넘겨 알림을 보냅니다.
+(전체 내용은 백업본 `ops/server/run_daily.sh` 참고)
 
 ```bash
-venv/bin/python run.py --no-upload
-venv/bin/python news/summarize_daily.py; NEWS_RC=$?
-# (월요일 주간 요약이 있으면) WEEKLY_RC=$?
-venv/bin/python publish_dashboard.py; PUBLISH_RC=$?
-venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.env \
-    --step 뉴스요약=$NEWS_RC --step 배포=$PUBLISH_RC
+venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.env --always \
+    --step 배치=$batch_status --step 뉴스요약=$summary_status \
+    --step 주간요약=$weekly_status --step 배포=$publish_status
 ```
 
-- 문제가 있을 때만 알림이 옵니다. 매일 받고 싶으면 `--always`를 붙입니다.
+- `--always`라서 정상일 때도 매일 한 번 옵니다. 문제가 있을 때만 받으려면 `--always`를 뺍니다.
 - 먼저 `venv/bin/python ops/notify_batch.py --dry-run --always`로 메시지만 확인합니다.
 - `telegram.env`의 토큰 이름이 `TELEGRAM_BOT_TOKEN`/`BOT_TOKEN`/`TOKEN`, 채팅 ID 이름이 `TELEGRAM_CHAT_ID`/`CHAT_ID`가 아니면 스크립트의 `TOKEN_KEYS`, `CHAT_KEYS`에 이름을 추가합니다.
 
@@ -24,6 +22,8 @@ venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.e
 
 `run_daily.sh`, `publish_dashboard.py`, `/home/ubuntu/telegram-watch`의 `*.py`와 systemd 서비스 파일을
 저장소 `ops/server/` 아래로 복사해 커밋합니다. `telegram.env`, `credentials.json`, 상태 JSON(`*_seen.json`, `*_state.json`), `logs/`는 제외합니다.
+
+`run_daily.sh`와 `publish_dashboard.py`는 `ops/server/`에 백업되어 있습니다(2026-12-28). 백업용이라 `deploy_code.sh`가 서버의 실행 파일을 덮어쓰지 않습니다. 서버에서 고치면 여기에도 다시 복사해 커밋합니다.
 
 현재 텔레그램 쪽은 `ops/server/telegram-watch/`(스크립트·채널 설정·`telegram.env.example`)와 `ops/server/systemd/`(유닛 4개)에 백업되어 있습니다.
 
