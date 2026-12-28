@@ -1,10 +1,10 @@
 """
 모니터링 탭의 "미국 매크로 지표" 월별 표에 쓸 데이터를 받아온다.
 
-14개 지표 중 10개는 공개 API로 자동 갱신하고, 나머지 4개는
-무료로 안정적으로 긁어올 API가 없어(ISM은 라이선스 데이터라 FRED에서도 빠졌고, ADP와
-미시간대 5년 기대인플레이션도 공식 무료 API가 없음) 사람이 발표 직후 손으로 넣어줘야
+15개 지표 중 13개는 공개 자료로 자동 갱신하고, ISM 2개는 무료로 안정적으로 긁어올
+자료가 없어(ISM은 라이선스 데이터라 FRED에서도 빠졌음) 사람이 발표 직후 손으로 넣어줘야
 한다(MANUAL_METRICS) - 이 스크립트는 그 값들을 건드리지 않고 그대로 보존한다.
+ADPㆍ미시간대 5년은 자동 갱신하되, 받아오지 못하면 기존 값을 그대로 둔다(FALLBACK_METRICS).
 
 자동 갱신:
   - jolts        : FRED JTSJOL (구인 건수, 천 명) -> 만 명 단위로 변환
@@ -16,11 +16,11 @@
   - nyfed_1y/3y/5y : 뉴욕 연은 소비자기대조사(SCE) 공개 엑셀의 기대인플레이션 중앙값(%)
   - mich_1y      : FRED MICH (미시간대 1년 기대인플레이션, %)
   - gdp          : FRED A191RL1Q225SBEA (실질 GDP 성장률, 전기 대비 연율 %, 분기) -> 분기 마지막 달(3ㆍ6ㆍ9ㆍ12월) 칸
+  - adp          : FRED ADPMNUSNERSA (ADP 민간 고용 레벨, 명)의 전월 대비 증감 -> 만 명
+  - mich_5y      : 미시간대 소비자조사 공개 표(tbmpx1px5.csv)의 5년 기대인플레이션 중앙값(%), 확정치만 실림
 
 수동 입력 필요(발표되면 이 스크립트가 아니라 사람이 macro/us_indicators.csv에 직접 추가):
   - ism_mfg, ism_svc : ISM 제조업/서비스업 PMI
-  - adp              : ADP 전미고용보고서(전월 대비, 만 명)
-  - mich_5y          : 미시간대 5년(장기) 기대인플레이션(%)
   (updated_at 칸은 비워두면 다음 실행 때 그날 날짜가 찍혀 대시보드에서 3일간 강조된다)
 
 사용법: python fetch_indicators.py
@@ -38,7 +38,11 @@ FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
 SCE_URL = "https://www.newyorkfed.org/medialibrary/interactives/sce/sce/downloads/data/FRBNY-SCE-Data.xlsx"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
-MANUAL_METRICS = {"ism_mfg", "ism_svc", "adp", "mich_5y"}
+MANUAL_METRICS = {"ism_mfg", "ism_svc"}
+FALLBACK_METRICS = {"adp", "mich_5y"}  # 자동 갱신, 실패하면 기존 값 유지
+UMICH_PX_URL = "https://www.sca.isr.umich.edu/files/tbmpx1px5.csv"
+MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                       "august", "september", "october", "november", "december"], 1)}
 
 
 def fetch_fred_series(series_id: str) -> dict:
@@ -51,6 +55,34 @@ def fetch_fred_series(series_id: str) -> dict:
         if v.strip() in (".", ""):
             continue
         out[d] = float(v)
+    return out
+
+
+def fetch_umich_5y() -> dict:
+    """미시간대 소비자조사 월별 표에서 5년 기대인플레이션 중앙값 {'YYYY-MM-01': %}.
+    표 위에 제목 줄이 있을 수 있어 'YYYY'가 들어간 줄을 머리글로 보고, 'PX5'가 들어간 열을 쓴다."""
+    resp = requests.get(UMICH_PX_URL, headers=HEADERS, timeout=30)
+    resp.raise_for_status()
+    lines = list(csv.reader(resp.content.decode("utf-8-sig", errors="replace").splitlines()))
+    h = next(i for i, r in enumerate(lines) if any(c.strip().upper() == "YYYY" for c in r))
+    head = [c.strip().upper() for c in lines[h]]
+    iy = head.index("YYYY")
+    im = next(i for i, c in enumerate(head) if c in ("MONTH", "MM"))
+    iv = next(i for i, c in enumerate(head) if "PX5" in c)
+    out = {}
+    for r in lines[h + 1:]:
+        if len(r) <= max(iy, im, iv) or not r[iy].strip().isdigit() or not r[iv].strip():
+            continue
+        m = r[im].strip()
+        mm = int(m) if m.isdigit() else MONTHS.get(m.lower())
+        if not mm:
+            continue
+        try:
+            out[f"{int(r[iy]):04d}-{mm:02d}-01"] = round(float(r[iv]), 1)
+        except ValueError:
+            continue
+    if not out:
+        raise ValueError("5년 기대인플레이션 열을 읽지 못함")
     return out
 
 
@@ -119,7 +151,31 @@ def save_rows(path: str, rows: dict) -> None:
 def main():
     old = load_existing(CSV_PATH)
     # 수동 지표는 그대로 보존 - 자동 지표 키만 이번에 받아온 값으로 덮어쓴다.
-    rows = {k: v[0] for k, v in old.items() if k[0] in MANUAL_METRICS}
+    rows = {k: v[0] for k, v in old.items() if k[0] in MANUAL_METRICS | FALLBACK_METRICS}
+
+    # --- ADP 민간 고용 전월 대비 (레벨 명 -> 만 명). 실패하면 기존 값 유지 ---
+    try:
+        adp = fetch_fred_series("ADPMNUSNERSA")
+        # 단위 확인: FRED 표기는 '명'. 혹시 천 명 단위로 바뀌어 있으면(레벨이 100만 미만) 맞춰 준다.
+        scale = 10 if max(adp.values()) < 1_000_000 else 10000
+        n = 0
+        for d in sorted(adp):
+            pm = prev_month(d)
+            if pm in adp:
+                rows[("adp", month_key(d))] = round((adp[d] - adp[pm]) / scale, 1)
+                n += 1
+        print(f"adp {n}개월 갱신")
+    except Exception as e:
+        print(f"adp 갱신 실패(기존 값 유지): {e}")
+
+    # --- 미시간대 5년 기대인플레이션(%). 실패하면 기존 값 유지 ---
+    try:
+        m5 = fetch_umich_5y()
+        for d, v in m5.items():
+            rows[("mich_5y", d)] = v
+        print(f"mich_5y {len(m5)}개월 갱신 (최신 {max(m5)[:7]})")
+    except Exception as e:
+        print(f"mich_5y 갱신 실패(기존 값 유지): {e}")
 
     # --- JOLTS 구인 (천 명 -> 만 명) ---
     jolts = fetch_fred_series("JTSJOL")
