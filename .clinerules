@@ -12,7 +12,7 @@
 - `git diff`로 범위 밖 변경이 없는지 확인 후 커밋.
 - 운영 서버 반영은 기본적으로 사용자가 요청했을 때만 한다.
 - **자동 반영 예외(요청 시 바로 배포):** `밸류체인`, `기업가/투자자 영상`, `기업/산업 영상` 탭의 변경 요청은 검증 후 **별도 확인 없이 운영 서버에 자동 반영**한다.
-  - 대상 파일: `valuechain/*`(valuechain.json·fair_value.json·notes.json·notes/*.md), `youtube/*/manifest.csv`, `youtube/*/*/index.csv`, `youtube/*/*/summary/*.txt`, 필요 시 `dashboard.html`.
+  - 대상 파일: `valuechain/*`(valuechain.json·notes.json·notes/*.md), `youtube/*/manifest.csv`, `youtube/*/*/index.csv`, `youtube/*/*/summary/*.txt`, 필요 시 `dashboard.html`.
   - 순서: ① `git status`·`git diff`로 범위 확인 → ② 검증(`py_compile`·`node --check`·로컬 Selenium) → ③ `python sync.py` → ④ 공개 URL HTTP 200·핵심 내용 확인 후 결과 보고.
   - `dashboard.html`이 포함되면 다른 탭 회귀가 없는지 Selenium으로 함께 확인한다.
   - 무관한 미커밋 변경이 함께 배포될 위험이 있으면 해당 탭 파일만 선별 업로드해 범위를 지킨다.

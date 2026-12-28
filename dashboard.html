@@ -4994,7 +4994,7 @@
   // ============================================================
   // valuechain: 분야별 기업 목록 + 시가총액 (valuechain/valuechain.json, 억원 기준)
   // ============================================================
-  var vcData = null, vcSeg = "", vcChain = "", vcPendingOnly = false, vcFair = {}, vcQuery = "", vcCalMonth = "", transcriptStatus = {};
+  var vcData = null, vcSeg = "", vcChain = "", vcPendingOnly = false, vcQuery = "", vcCalMonth = "", transcriptStatus = {};
   // 실적 콜 전문 게시 상태(earnings/transcript_status.json): 전문이 실제 게시된 최신 실적만 반환
   function vcTranscriptFor(c) {
     var st = (transcriptStatus && transcriptStatus.items && transcriptStatus.items[c.ticker]) || null;
@@ -5227,7 +5227,7 @@
       var kr = rows.filter(function (c) { return c.country === "한국"; }).length;
       var sec = document.createElement("section"); sec.className = "card vc-seg";
       sec.innerHTML = '<div class="card-head"><div><p class="card-title"></p></div></div><div class="scroll-x"><table class="holdings vc-table"><thead><tr>' +
-        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">적정 시가총액</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
+        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
         '</tr></thead><tbody></tbody></table></div>';
       var t = sec.querySelector(".card-title");
       t.textContent = sg;
@@ -5249,21 +5249,6 @@
         td(c.ticker);
         td(c.product, "prod");
         td(vcCap(c.cap_krw_eok), "num");
-        // 적정 시가총액 (valuechain/fair_value.json): 누르면 산정 근거 행이 열린다
-        var fv = vcFair[c.ticker], fairTd = td("-", "num"), fairRow = null;
-        if (fv && fv.cap_eok) {
-          var up = c.cap_krw_eok ? (fv.cap_eok / c.cap_krw_eok - 1) * 100 : null;
-          var fa2 = document.createElement("a"); fa2.className = "yes";
-          fa2.textContent = vcCap(fv.cap_eok) + (up == null ? "" : " (" + (up >= 0 ? "+" : "") + up.toFixed(0) + "%)");
-          fa2.title = "산정 근거 보기" + (fv.date ? " · " + fv.date + " 작성" : "");
-          fairTd.textContent = ""; fairTd.appendChild(fa2);
-          fairRow = document.createElement("tr"); fairRow.hidden = true;
-          var fc = document.createElement("td"); fc.colSpan = 12;
-          fc.style.background = "var(--surface-raise)"; fc.style.whiteSpace = "pre-line";
-          fc.textContent = (fv.note || "") + (fv.date ? "\n(" + fv.date + " 기준 · 현재 시총 " + vcCap(c.cap_krw_eok) + ")" : "");
-          fairRow.appendChild(fc);
-          fa2.addEventListener("click", function () { fairRow.hidden = !fairRow.hidden; });
-        }
         td(c.high52_drop_pct != null ? c.high52_drop_pct.toFixed(1) + "%" : "-", "num");
         var lowTd = td("–", "mark");
         var lowGap = c.low52_gap_pct;
@@ -5282,7 +5267,7 @@
         if (f) {
           var fa = document.createElement("a"); fa.className = "yes"; fa.textContent = "✓"; fa.title = "실적 표 펼치기 (기업명을 눌러도 됩니다)";
           finRow = document.createElement("tr"); finRow.hidden = true;
-          var finCell = document.createElement("td"); finCell.colSpan = 12;
+          var finCell = document.createElement("td"); finCell.colSpan = 11;
           finCell.style.background = "var(--surface-raise)"; finCell.style.whiteSpace = "normal";
           finRow.appendChild(finCell);
           fa.addEventListener("click", function () { toggleVcFinancials(fa, finRow, finCell, f); });
@@ -5301,7 +5286,7 @@
             sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 전사 전문 게시됨 · 요약 필요 · " : "")
               + "요약 " + dates.length + "건 보기 (실적 콜ㆍ미팅)";
             pastRow = document.createElement("tr"); pastRow.hidden = true;
-            var pastCell = document.createElement("td"); pastCell.colSpan = 12;
+            var pastCell = document.createElement("td"); pastCell.colSpan = 11;
             pastCell.style.background = "var(--surface-raise)"; pastCell.style.whiteSpace = "normal";
             pastRow.appendChild(pastCell);
             sa.addEventListener("click", function () { togglePastEarnings(sa, pastRow, pastCell, c.ticker, dates, closed); });
@@ -5311,7 +5296,6 @@
         var src = c.earnings_src ? "출처: " + c.earnings_src : "";
         var lt = td(c.last_earnings || "-", "num"); lt.title = src;
         tb.appendChild(tr);
-        if (fairRow) tb.appendChild(fairRow);
         if (finRow) tb.appendChild(finRow);
         if (pastRow) tb.appendChild(pastRow);
       });
@@ -5486,12 +5470,6 @@
       })
       .then(function (ts) {
         transcriptStatus = ts || {};
-        return fetch("valuechain/fair_value.json", { cache: "no-cache" })
-          .then(function (res) { return res.ok ? res.json() : {}; })
-          .catch(function () { return {}; });
-      })
-      .then(function (fv) {
-        vcFair = fv || {};
         return fetch("valuechain/valuechain.json", { cache: "no-cache" });
       })
       .then(function (res) { if (!res.ok) throw new Error("missing"); return res.json(); })

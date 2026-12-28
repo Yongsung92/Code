@@ -1398,43 +1398,10 @@ def refresh_market_cap(data: dict, c: dict) -> bool:
     return False
 
 
-MANUAL_SEGMENTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manual_segments.json")
-
-
-def apply_manual_segments(data: dict) -> None:
-    """manual_segments.json의 행(공시에 없는 세부 매출, 예: 아모텍 EMC 부문 아래 MLCC)을 손익 표 부문 행 아래에 붙인다."""
-    if not os.path.exists(MANUAL_SEGMENTS):
-        return
-    with open(MANUAL_SEGMENTS, encoding="utf-8") as f:
-        items = json.load(f).get(data.get("code"), [])
-    table = next((t for t in data.get("tables", []) if t["title"] == "손익"), None)
-    if not items or not table:
-        return
-    labels = [c["label"] for c in data["columns"]]
-    rows = table["rows"]
-    if any(m.get("replace") for m in items):  # 자동으로 읽은 부문 행을 버리고 수동 행으로 바꾼다 (공시 표가 연결 매출과 안 맞는 회사)
-        j = next(k for k, r in enumerate(rows) if r.get("kind") == "total") + 1
-        while j < len(rows) and rows[j].get("kind") in ("sub", "sub2"):
-            rows.pop(j)
-    for m in items:
-        if m.get("replace"):
-            continue
-        if not m.get("parent"):  # 부문 행 자체를 손으로 넣는 경우(공시 표를 못 읽는 회사): 매출액 아래 부문 행들 끝에
-            j = next(k for k, r in enumerate(rows) if r.get("kind") == "total") + 1
-            while j < len(rows) and rows[j].get("kind") in ("sub", "sub2"):
-                j += 1
-            vals = [round(m["values"][l] * 100_000_000) if l in m["values"] else None for l in labels]
-            rows.insert(j, {"label": m["label"], "values": vals, "kind": "sub", "note": "수동 입력: " + m.get("note", ""), "tag": ""})
-            continue
-        i = next((k for k, r in enumerate(rows) if r["label"] == m["parent"] and r.get("kind") == "sub"), None)
-        if i is None:
-            print(f"  수동 부문 '{m['label']}': 부모 행 '{m['parent']}' 없음 -> 생략")
-            continue
-        j = i + 1
-        while j < len(rows) and rows[j].get("kind") == "sub2":
-            j += 1  # 부모의 기존 품목 행 뒤에
-        vals = [round(m["values"][l] * 100_000_000) if l in m["values"] else None for l in labels]
-        rows.insert(j, {"label": m["label"], "values": vals, "kind": "sub2", "note": "수동 입력: " + m.get("note", ""), "tag": ""})
+def has_legacy_manual_rows(data: dict) -> bool:
+    """예전 manual_segments.json(제거됨)으로 붙인 '수동 입력' 행이 남아 있나. 있으면 공시 그대로 다시 만든다."""
+    return any(str(r.get("note", "")).startswith("수동 입력")
+               for t in data.get("tables", []) for r in t.get("rows", []))
 
 
 def main() -> int:
@@ -1468,6 +1435,8 @@ def main() -> int:
                 old_data = json.load(f)
             age = (time.time() - os.path.getmtime(path)) / 86400
             stored = old_data.get("source_key")
+            if has_legacy_manual_rows(old_data):
+                return c, fkey, False, "  예전 수동 부문 행 정리 -> 다시 만듦"
             if fkey is None:
                 # 날짜 기준으로 매일 한 번 다시 만든다(파일 시각 기준 age<1일 때 다음 배치에서 건너뛰는 문제 방지)
                 unchanged = old_data.get("updated_at") == datetime.date.today().isoformat()
@@ -1526,7 +1495,6 @@ def main() -> int:
         if fkey is None and c["market"] in ("KR", "US"):
             fkey = filing_key(c, key_getter)
         data["source_key"] = fkey
-        apply_manual_segments(data)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
         rebuilt += 1
