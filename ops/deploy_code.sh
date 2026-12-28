@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 저장소(main)의 "코드 파일"만 서버 배치 폴더로 옮긴다. 데이터 파일(CSV/JSON 산출물, 요약, 기록)은 건드리지 않는다.
+# 저장소(main)의 "코드 파일"과 영상 요약(youtube 목록ㆍ요약)을 서버 배치 폴더로 옮긴다.
+# 그 밖의 데이터 파일(CSV/JSON 산출물, 뉴스ㆍ실적 요약, 기록)은 건드리지 않는다.
 #
 # 흐름: 저장소 사본(REPO_DIR)을 main 최신으로 맞춤 -> 파이썬 문법 검사 -> 바뀐 파일만 백업 후 복사
 #       -> 저장소에서 지워진 코드 파일은 배치 폴더에서도 지움(이 스크립트가 예전에 배포한 파일만) -> deploy.log
@@ -10,6 +11,10 @@
 #
 # 옮기는 파일(CODE_PATTERNS): *.py, *.sh, dashboard.html, requirements.txt, */prompts/*.txt,
 #   설정 CSV(valuechain/financials/earnings 의 companies.csv)
+# 영상 요약(CONTENT): youtube/*/manifest.csv, youtube/*/*/index.csv, youtube/*/*/summary/*.txt
+#   - 추가ㆍ갱신만 한다. 저장소에서 빠져도 서버에서 지우지 않는다(.deployed_files 에 넣지 않음).
+#   - 목록 CSV는 서버 파일에만 있는 행(첫 칸 기준)이 있으면 덮지 않고 건너뛴다(서버 쪽 내용 보호).
+#   - 스크립트 전문(youtube/*/*/en|ko/)은 저장소에 없으므로 옮기지 않는다.
 # 서버에만 있는 run_daily.sh, publish_dashboard.py, credentials.json 등은 저장소에 없으므로 그대로 남는다.
 
 main() {
@@ -36,6 +41,9 @@ main() {
   git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
     '(\.py$|\.sh$|^dashboard\.html$|^requirements\.txt$|/prompts/[^/]+\.txt$|^(valuechain|financials|earnings)/companies\.csv$)' \
     | grep -vE '^\.claude/' > "$list"
+  local content_list; content_list=$(mktemp)
+  git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
+    '^youtube/[^/]+/(manifest\.csv|[^/]+/index\.csv|[^/]+/summary/[^/]+\.txt)$' > "$content_list"
 
   # 3. 파이썬 문법 검사 (하나라도 틀리면 배포 안 함)
   local bad=0
@@ -45,13 +53,24 @@ main() {
         || { log "문법 오류: $f"; bad=1; } ;;
     esac
   done < "$list"
-  if [ "$bad" -ne 0 ]; then rm -f "$list"; log "배포 중단(문법 오류) - $commit"; return 1; fi
+  if [ "$bad" -ne 0 ]; then rm -f "$list" "$content_list"; log "배포 중단(문법 오류) - $commit"; return 1; fi
 
   # 4. 바뀐 파일만 백업 후 복사
   local stamp changed=0 changed_list; stamp=$(date +%Y%m%d_%H%M%S); changed_list=$(mktemp)
   while IFS= read -r f; do
     if ! cmp -s "$REPO_DIR/$f" "$BATCH_DIR/$f"; then echo "$f" >> "$changed_list"; fi
   done < "$list"
+  # 영상 요약: 바뀐 파일만. 목록 CSV는 서버에만 있는 행이 있으면 건너뜀
+  local skipped=0
+  keys() { sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' "$1" | cut -d, -f1 | sort -u; }
+  while IFS= read -r f; do
+    cmp -s "$REPO_DIR/$f" "$BATCH_DIR/$f" && continue
+    if [ -f "$BATCH_DIR/$f" ] && [ "${f##*.}" = "csv" ] \
+       && [ -n "$(comm -13 <(keys "$REPO_DIR/$f") <(keys "$BATCH_DIR/$f"))" ]; then
+      log "건너뜀(서버에만 있는 행): $f"; skipped=$((skipped + 1)); continue
+    fi
+    echo "$f" >> "$changed_list"
+  done < "$content_list"
   if [ -s "$changed_list" ]; then
     mkdir -p "$BACKUP_DIR"
     (cd "$BATCH_DIR" && while IFS= read -r f; do [ -f "$f" ] && echo "$f"; done < "$changed_list" \
@@ -72,8 +91,8 @@ main() {
     done < "$MANIFEST"
   fi
   cp "$list" "$MANIFEST"
-  rm -f "$list" "$changed_list"
-  log "배포 완료 - $commit (갱신 $changed, 삭제 $removed)"
+  rm -f "$list" "$content_list" "$changed_list"
+  log "배포 완료 - $commit (갱신 $changed, 삭제 $removed, 건너뜀 $skipped)"
   return 0
 }
 

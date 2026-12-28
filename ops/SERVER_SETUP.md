@@ -31,6 +31,7 @@ venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.e
 
 서버의 배포 전용 사본(`/home/ubuntu/dashboard-repo`)을 main 최신으로 맞춘 뒤, **코드 파일만** 배치 폴더로 옮깁니다.
 옮기는 것: `*.py`, `*.sh`, `dashboard.html`, `requirements.txt`, `*/prompts/*.txt`, `valuechain`ㆍ`financials`ㆍ`earnings`의 `companies.csv`.
+영상 요약도 옮깁니다: `youtube/*/manifest.csv`, `youtube/*/*/index.csv`, `youtube/*/*/summary/*.txt`. 추가ㆍ갱신만 하고 서버에서 지우지 않으며, 목록 CSV에 서버에만 있는 행이 있으면 덮지 않고 `deploy.log`에 "건너뜀"으로 남깁니다. 스크립트 전문(`en/`, `ko/`)은 저장소에 없으므로 옮기지 않습니다.
 데이터 파일(수집 결과 CSV/JSON, 뉴스ㆍ실적 요약, 기록ㆍ노트)과 서버에만 있는 `run_daily.sh`, `publish_dashboard.py`, `credentials.json`은 건드리지 않습니다.
 
 - 파이썬 문법 오류가 있거나 저장소를 받지 못하면 아무것도 바꾸지 않습니다(배치는 이전 코드로 계속).
