@@ -63,6 +63,8 @@ PATTERNS = [
     "macro/ai_arr.json",
     "macro/tw_monthly_rev.json",
     "macro/theme_relative.json",
+    "market/naver_themes.json",
+    "market/us_themes.json",
     "news/news_index.json",
     "news/summary/*.txt",
     "financials/manifest.json",

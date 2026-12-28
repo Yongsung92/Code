@@ -373,7 +373,7 @@
 
   /* ---------- holdings table ---------- */
   .table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); flex-wrap: wrap; }
-  #holdingsSearch {
+  #holdingsSearch, #themesSearch {
     font-family: var(--font-sans);
     font-size: 12.5px;
     padding: 6px 10px;
@@ -396,6 +396,7 @@
   table.holdings tbody tr:hover { background: var(--surface-raise); }
   table.holdings td.mono { font-family: var(--font-mono); font-size: 12px; color: var(--text-secondary); }
   table.holdings td.num { font-variant-numeric: tabular-nums; }
+  .theme-kind { display:inline-block; font-size:10.5px; font-weight:600; color:var(--text-secondary); background:var(--other-wash); border-radius:4px; padding:1px 6px; vertical-align:1px; }
   .meter-cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
   .meter-track { width: 64px; height: 5px; border-radius: 3px; background: var(--accent-wash); overflow: hidden; flex: none; }
   .meter-fill { height: 100%; background: var(--accent); border-radius: 3px; }
@@ -537,6 +538,7 @@
   <nav class="etf-tabs" id="pageTabs" role="tablist" aria-label="대시보드 선택" style="margin-bottom: var(--sp-5);">
     <button class="etf-tab active" data-page="flow" type="button">모니터링</button>
     <button class="etf-tab" data-page="ai" type="button">AI 모니터링</button>
+    <button class="etf-tab" data-page="themes" type="button">테마</button>
     <button class="etf-tab" data-page="etf" type="button">ETF 구성종목 비중</button>
     <button class="etf-tab" data-page="dart" type="button">임원 장내매수</button>
     <button class="etf-tab" data-page="ir" type="button">기업설명회 개최</button>
@@ -1007,6 +1009,55 @@
       <p class="card-desc" style="margin-top:16px;">OpenRouter 주간 상위 앱 · 일간 상위 모델 (토큰순 · 추정 지출순)</p>
       <div class="news-sum" id="orTopBox"></div>
     </section>
+  </div>
+
+  <div id="page-themes" style="display:none;">
+
+    <header class="top">
+      <div>
+        <p class="eyebrow" id="themesEyebrow">네이버 증권</p>
+        <h1>테마별 등락</h1>
+        <p class="subtitle" id="themesSubtitle">데이터를 불러오면 기간이 여기에 표시됩니다.</p>
+      </div>
+    </header>
+
+    <nav class="etf-tabs vc-chain-nav" id="themesMarketNav" aria-label="테마 시장 선택" style="margin-bottom: var(--sp-4);">
+      <button class="etf-tab active" type="button" data-market="kr">국내 테마</button>
+      <button class="etf-tab" type="button" data-market="us">미국 테마</button>
+    </nav>
+
+    <section class="stat-row" id="themeStatRow"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <p class="card-title" id="themesCardTitle">네이버 증권 테마 순위</p>
+          <p class="card-desc" id="themesCardDesc">
+            국내 증시 테마별 등락률과 상승ㆍ하락ㆍ보합 종목 수, 상승률 상위 대표 종목입니다.
+            시가총액ㆍ거래대금은 원화 기준이며, 테마명을 누르면 정렬됩니다.
+          </p>
+        </div>
+        <div class="ir-week-nav" id="themesPeriodNav">
+          <button class="etf-tab active" type="button" data-period="daily">일간</button>
+          <button class="etf-tab" type="button" data-period="weekly">주간</button>
+          <button class="etf-tab" type="button" data-period="monthly">월간</button>
+        </div>
+      </div>
+      <div class="table-toolbar">
+        <input id="themesSearch" placeholder="테마명/종목명 검색" autocomplete="off" />
+        <span class="hint" id="themesCount"></span>
+      </div>
+      <div class="scroll-x">
+        <table class="holdings" id="themesTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="note" id="themesSource">
+      데이터 출처: 네이버 증권 테마 순위(stock.naver.com) · 테마 구성과 등락률은 네이버 증권 기준입니다.
+    </footer>
   </div>
 
   <div id="page-notes" style="display:none;">
@@ -2656,6 +2707,7 @@
   var pageLoaded = {};
   var PAGE_LOADERS = {
     ai: [["ai", function () { loadAiMonitoring(); }]],
+    themes: [["themes", function () { loadNaverThemes(); loadUsThemes(); }]],
     etf: [["etf", function () { autoLoadFromServer(); }]],
     dart: [["insider", function () { loadInsiderBuys(); }]],
     guru: [["guru", function () { loadGuru(); }]],
@@ -2683,6 +2735,7 @@
       document.getElementById("page-notes").style.display = page === "notes" ? "" : "none";
       document.getElementById("page-records").style.display = page === "records" ? "" : "none";
       document.getElementById("page-ai").style.display = page === "ai" ? "" : "none";
+      document.getElementById("page-themes").style.display = page === "themes" ? "" : "none";
       document.getElementById("page-valuechain").style.display = page === "valuechain" ? "" : "none";
     });
   });
@@ -3341,24 +3394,34 @@
       sourceHost.innerHTML = "";
       var sourceHead = document.createElement("p");
       sourceHead.style.margin = "0 0 2px";
-      sourceHead.textContent = "출처 (포인트별 기준·링크)";
+      sourceHead.textContent = "출처 (이력 전체 기준)";
       sourceHost.appendChild(sourceHead);
+      var sourceGroups = {};
       pts.forEach(function (p) {
-        if (!p.sources || !p.sources.length) return;
+        (p.sources || []).forEach(function (src) {
+          var key = src.url || src.label;
+          if (!sourceGroups[key]) {
+            sourceGroups[key] = { label: src.label || src.url, url: src.url, count: 0, first: p.date, last: p.date };
+          }
+          var g = sourceGroups[key];
+          g.count++;
+          if (p.date < g.first) g.first = p.date;
+          if (p.date > g.last) g.last = p.date;
+        });
+      });
+      Object.keys(sourceGroups).forEach(function (key) {
+        var g = sourceGroups[key];
         var line = document.createElement("div");
         line.style.margin = "0";
         var prefix = document.createElement("span");
-        prefix.textContent = p.date + " [" + (p.basis || "reported") + "] ";
+        prefix.textContent = g.first + (g.first === g.last ? "" : " ~ " + g.last) + " (" + g.count + "개 포인트) ";
         line.appendChild(prefix);
-        p.sources.forEach(function (src, i) {
-          if (i) line.appendChild(document.createTextNode(" · "));
-          var a = document.createElement("a");
-          a.href = src.url;
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.textContent = src.label;
-          line.appendChild(a);
-        });
+        var a = document.createElement("a");
+        a.href = g.url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = g.label;
+        line.appendChild(a);
         sourceHost.appendChild(line);
       });
     }).catch(function () {
@@ -4392,6 +4455,258 @@
       desc.textContent = desc.textContent.trim() + " (" + d.dates[d.dates.length - 1] + " 종가 · " + d.updated_at + " 갱신)";
     }).catch(function () {});
   }
+
+  // ============================================================
+  // 테마: 국내(네이버 증권) / 미국(주달) 테마별 등락
+  //   국내: market/naver_themes.json (daily/weekly/monthly)
+  //   미국: market/us_themes.json
+  // ============================================================
+  var naverThemes = null, usThemesData = null;
+  var themesMarket = "kr", themesPeriod = "daily", themesFilter = "", themesSort = { key: "changeRate", dir: -1 };
+  var THEME_PERIOD_LABEL = { daily: "일간", weekly: "주간", monthly: "월간" };
+  function fmtThemeAmount(v) {
+    if (v == null) return "-";
+    if (v >= 1e12) return (v / 1e12).toFixed(1) + "조";
+    if (v >= 1e8) return Math.round(v / 1e8).toLocaleString("ko-KR") + "억";
+    return Math.round(v).toLocaleString("ko-KR");
+  }
+  function fmtUsdAmount(v, text) {
+    if (text) return text;
+    if (v == null) return "-";
+    var jo = Math.floor(v / 1e12), eok = Math.round((v % 1e12) / 1e8);
+    var parts = [];
+    if (jo) parts.push(jo + "조");
+    if (eok) parts.push(eok.toLocaleString("ko-KR") + "억");
+    return parts.length ? parts.join(" ") + " 달러" : "-";
+  }
+  function themeRateText(v) {
+    if (v == null) return "-";
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+  function themeRateColor(v) {
+    if (v == null || v === 0) return "";
+    return v > 0 ? "var(--s8)" : "var(--s1)";
+  }
+  function themePctCell(text, v) {
+    var span = document.createElement("span");
+    span.textContent = text;
+    if (themeRateColor(v)) { span.style.color = themeRateColor(v); span.style.fontWeight = "600"; }
+    return span;
+  }
+  function currentThemeRows() {
+    if (themesMarket === "us") return (usThemesData && usThemesData.themes) || [];
+    return ((naverThemes && naverThemes.periods) || {})[themesPeriod] || [];
+  }
+  function themeHeadDefs() {
+    if (themesMarket === "us") {
+      return [
+        { label: "테마명", key: "name" },
+        { label: "구분" },
+        { label: "종목수", key: "stockCount", num: true },
+        { label: "등락률", key: "changeRate", num: true },
+        { label: "상승률 상위 종목" },
+        { label: "3일 합산", key: "threeDay", num: true },
+        { label: "52주 상승률", key: "high52", num: true },
+        { label: "52주 하락률", key: "low52", num: true },
+        { label: "테마지수", key: "indexValue", num: true },
+        { label: "시가총액", key: "marketCapUsd", num: true },
+        { label: "링크" },
+      ];
+    }
+    return [
+      { label: "순위", key: "rank", num: true },
+      { label: "테마명", key: "name" },
+      { label: "등락률", key: "changeRate", num: true },
+      { label: "상승/하락/보합", num: true },
+      { label: "상승률 상위 종목" },
+      { label: "시가총액", key: "marketCap", num: true },
+      { label: "거래대금", key: "tradingValue", num: true },
+      { label: "링크" },
+    ];
+  }
+  function buildThemeHead() {
+    var head = document.querySelector("#themesTable thead");
+    head.innerHTML = "";
+    var tr = document.createElement("tr");
+    themeHeadDefs().forEach(function (col) {
+      var th = document.createElement("th");
+      if (col.num) th.className = "num";
+      if (col.key) {
+        th.dataset.key = col.key;
+        th.style.cursor = "pointer";
+        th.appendChild(document.createTextNode(col.label + " "));
+        var arrow = document.createElement("span");
+        arrow.className = "arrow";
+        arrow.textContent = themesSort.key === col.key ? (themesSort.dir === 1 ? "▴" : "▾") : "▾";
+        th.appendChild(arrow);
+        th.classList.toggle("sorted", themesSort.key === col.key);
+        th.addEventListener("click", function () {
+          if (themesSort.key === col.key) themesSort.dir *= -1;
+          else { themesSort.key = col.key; themesSort.dir = col.key === "name" ? 1 : -1; }
+          renderThemes();
+        });
+      } else th.textContent = col.label;
+      tr.appendChild(th);
+    });
+    head.appendChild(tr);
+  }
+  function renderThemes() {
+    var src = themesMarket === "us" ? usThemesData : naverThemes;
+    var rows = currentThemeRows();
+    document.querySelectorAll("#themesMarketNav button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.market === themesMarket);
+    });
+    document.querySelectorAll("#themesPeriodNav button").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.period === themesPeriod);
+    });
+    document.getElementById("themesPeriodNav").style.display = themesMarket === "us" ? "none" : "";
+    var title = document.getElementById("themesCardTitle");
+    var desc = document.getElementById("themesCardDesc");
+    var subtitle = document.getElementById("themesSubtitle");
+    var source = document.getElementById("themesSource");
+    var searchBox = document.getElementById("themesSearch");
+    document.getElementById("themesEyebrow").textContent = themesMarket === "us" ? "주달" : "네이버 증권";
+    if (themesMarket === "us") {
+      title.textContent = "주달 미국 테마";
+      desc.textContent = "미국 섹터·산업·테마별 등락률과 3일 합산, 52주 상승ㆍ하락률, 테마지수, 시가총액(달러)입니다. 헤더를 누르면 정렬됩니다.";
+      searchBox.placeholder = "테마명/설명 검색";
+      source.textContent = "데이터 출처: 주달 미국 테마(judal.co.kr/usTheme) · 등락률ㆍ3일 합산ㆍ52주 상승/하락률ㆍ테마지수는 주달 기준입니다.";
+      subtitle.textContent = src ? ("미국 테마 · " + (src.updated_at || "-") + " 기준") : "미국 테마 데이터를 불러오는 중입니다.";
+    } else {
+      title.textContent = "네이버 증권 테마 순위";
+      desc.textContent = "국내 증시 테마별 등락률과 상승ㆍ하락ㆍ보합 종목 수, 상승률 상위 대표 종목입니다. 시가총액ㆍ거래대금은 원화 기준이며, 테마명을 누르면 정렬됩니다.";
+      searchBox.placeholder = "테마명/종목명 검색";
+      source.textContent = "데이터 출처: 네이버 증권 테마 순위(stock.naver.com) · 테마 구성과 등락률은 네이버 증권 기준입니다.";
+      subtitle.textContent = src ? ((THEME_PERIOD_LABEL[themesPeriod] || themesPeriod) + " 국내 테마 · " + (src.updated_at || "-") + " 기준") : "국내 테마 데이터를 불러오는 중입니다.";
+    }
+    buildThemeHead();
+    var up = rows.filter(function (r) { return (r.changeRate || 0) > 0; }).length;
+    var down = rows.filter(function (r) { return (r.changeRate || 0) < 0; }).length;
+    var stat = document.getElementById("themeStatRow");
+    stat.innerHTML = "";
+    [
+      { label: "테마 수", value: rows.length + "개" },
+      { label: "상승 테마", value: up + "개" },
+      { label: "하락 테마", value: down + "개" },
+      { label: "최신 갱신", value: (src && src.updated_at) || "-" },
+    ].forEach(function (t) {
+      var tile = document.createElement("div"); tile.className = "stat-tile";
+      var l = document.createElement("p"); l.className = "stat-label"; l.textContent = t.label;
+      var v = document.createElement("p"); v.className = "stat-value"; v.textContent = t.value;
+      tile.appendChild(l); tile.appendChild(v); stat.appendChild(tile);
+    });
+    var list = rows;
+    if (themesFilter) {
+      var f = themesFilter.toLowerCase();
+      list = rows.filter(function (r) {
+        if ((r.name || "").toLowerCase().indexOf(f) !== -1) return true;
+        if (themesMarket === "us") {
+          return (r.description || "").toLowerCase().indexOf(f) !== -1 ||
+            (r.leaders || []).some(function (m) {
+              return (m.name || "").toLowerCase().indexOf(f) !== -1 || (m.ticker || "").toLowerCase().indexOf(f) !== -1;
+            });
+        }
+        return (r.leaders || []).some(function (m) { return (m.name || "").toLowerCase().indexOf(f) !== -1; });
+      });
+    }
+    list = list.slice().sort(function (a, b) {
+      var k = themesSort.key;
+      if (k === "name") return themesSort.dir * String(a.name || "").localeCompare(String(b.name || ""), "ko");
+      if (k === "rank") return themesSort.dir * ((a.rank == null ? 99999 : a.rank) - (b.rank == null ? 99999 : b.rank));
+      var av = a[k] == null ? -1e18 : a[k], bv = b[k] == null ? -1e18 : b[k];
+      return themesSort.dir * (av - bv);
+    });
+    var tbody = document.querySelector("#themesTable tbody");
+    tbody.innerHTML = "";
+    list.forEach(function (r) {
+      var tr = document.createElement("tr");
+      function cell(text, num, title) {
+        var td = document.createElement("td");
+        if (num) td.className = "num";
+        td.textContent = text == null ? "-" : text;
+        if (title) td.title = title;
+        tr.appendChild(td);
+        return td;
+      }
+      function pctTd(v, title) {
+        var td = document.createElement("td"); td.className = "num";
+        td.appendChild(themePctCell(themeRateText(v), v));
+        if (title) td.title = title;
+        tr.appendChild(td);
+        return td;
+      }
+      if (themesMarket === "us") {
+        var nameTd = cell(r.name || "", false, r.description || "");
+        nameTd.style.fontWeight = "600";
+        var kindTd = document.createElement("td");
+        var badge = document.createElement("span");
+        badge.className = "theme-kind"; badge.textContent = r.kind || "-";
+        kindTd.appendChild(badge); tr.appendChild(kindTd);
+        cell(r.stockCount == null ? "-" : String(r.stockCount), true);
+        pctTd(r.changeRate);
+        var leaderTitle = (r.leaders || []).map(function (m) {
+          return m.name + (m.ticker ? "(" + m.ticker + ")" : "") + " " + themeRateText(m.changeRate);
+        }).join(" · ");
+        cell((r.leaders || []).map(function (m) {
+          return m.name + (m.changeRate == null ? "" : " " + themeRateText(m.changeRate));
+        }).join(" · ") || "-", false, leaderTitle);
+        pctTd(r.threeDay, "금일 : " + themeRateText(r.daily) + " / 전일 : " + themeRateText(r.prev1) + " / 전전일 : " + themeRateText(r.prev2));
+        pctTd(r.high52);
+        pctTd(r.low52);
+        cell(r.indexValue == null ? "-" : String(r.indexValue), true);
+        cell(fmtUsdAmount(r.marketCapUsd, r.marketCapText), true);
+      } else {
+        cell(r.rank == null ? "-" : String(r.rank), true);
+        var nm = cell(r.name || "");
+        nm.style.fontWeight = "600";
+        pctTd(r.changeRate);
+        cell("▲" + (r.rising || 0) + " ▼" + (r.falling || 0) + " –" + (r.unchanged || 0), true);
+        cell((r.leaders || []).map(function (m) {
+          return m.name + (m.changeRate == null ? "" : " " + themeRateText(m.changeRate));
+        }).join(" · ") || "-");
+        cell(fmtThemeAmount(r.marketCap), true);
+        cell(fmtThemeAmount(r.tradingValue), true);
+      }
+      var linkTd = document.createElement("td");
+      if (r.url) {
+        var a = document.createElement("a");
+        a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = themesMarket === "us" ? "주달" : "네이버";
+        linkTd.appendChild(a);
+      } else linkTd.textContent = "-";
+      tr.appendChild(linkTd);
+      tbody.appendChild(tr);
+    });
+    document.getElementById("themesCount").textContent = list.length + " / " + rows.length + "개 테마";
+  }
+  function loadNaverThemes() {
+    fetch("market/naver_themes.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      naverThemes = d;
+      if (themesMarket === "kr") renderThemes();
+    }).catch(function () { naverThemes = null; if (themesMarket === "kr") renderThemes(); });
+  }
+  function loadUsThemes() {
+    fetch("market/us_themes.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      usThemesData = d;
+      if (themesMarket === "us") renderThemes();
+    }).catch(function () { usThemesData = null; if (themesMarket === "us") renderThemes(); });
+  }
+  document.querySelectorAll("#themesMarketNav button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      themesMarket = btn.dataset.market;
+      themesFilter = "";
+      document.getElementById("themesSearch").value = "";
+      themesSort = themesMarket === "us" ? { key: "marketCapUsd", dir: -1 } : { key: "changeRate", dir: -1 };
+      renderThemes();
+    });
+  });
+  document.querySelectorAll("#themesPeriodNav button").forEach(function (btn) {
+    btn.addEventListener("click", function () { themesPeriod = btn.dataset.period; renderThemes(); });
+  });
+  document.getElementById("themesSearch").addEventListener("input", function (e) {
+    themesFilter = e.target.value.trim();
+    renderThemes();
+  });
 
   function loadAiMonitoring() {
     loadAiCapex();

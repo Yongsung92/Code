@@ -40,11 +40,12 @@ JOBS = {
     "financials": ["financials/fetch_financials.py"],
     "news": ["news/fetch_news.py"],
     "valuechain": ["valuechain/fetch_valuechain.py", "earnings/fetch_transcript_status.py"],
+    "themes": ["market/fetch_themes.py", "market/fetch_us_themes.py"],
     "transcripts": ["earnings/check_transcripts.py"],
 }
 
 # 매일 자동으로 도는 배치. financials는 증분 갱신 방식으로 함께 돈다.
-AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials"]
+AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials", "themes"]
 
 
 PARTIAL = {}  # 스크립트는 성공(exit 0)했지만 일부 항목이 실패한 줄 {스크립트: [줄]}

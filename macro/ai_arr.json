@@ -1,170 +1,2982 @@
 {
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-22",
  "unit": "$B",
- "note": "Anthropic·OpenAI ARR(연환산 run-rate) 2사 합산 추이. SpaceX는 합산에서 제외하고 별도 연환산 매출로 표시. 회사별 회계 기준과 발표 시점이 달라 방향성 지표로만 볼 것.",
+ "note": "Anthropic·OpenAI ARR(연환산 run-rate) 2사 합산 추이. 2026-10-18 이후는 06.ai 일별 추정 로그, 그 이전은 06.ai 주간 추정 이력이며 매 실행일의 06.ai 최신 추정치를 추가로 누적한다. SpaceX는 합산에서 제외하고 별도 연환산 매출로 표시. 회사별 회계 기준과 발표 시점이 달라 방향성 지표로만 볼 것.",
  "sources": [
   "06.ai ARR tracker",
-  "Dealroom ARR chart",
+  "06.ai weekly ARR history CSV",
+  "06.ai daily estimate log CSV",
   "SpaceX Q3 2026 X post",
   "SEC SpaceX Q3 release"
  ],
  "source_urls": [
   "https://06.ai/trackers/openai-anthropic-revenue",
-  "https://dealroom.co/charts/anthropic-vs-openai-arr",
+  "https://06.ai/data/openai-anthropic-run-rate.csv",
+  "https://06.ai/data/openai-anthropic-forecast-log.csv",
   "https://x.com/SpaceX/status/2112638276389790102",
   "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
  ],
  "points": [
   {
-   "date": "2026-01-01",
-   "anthropic": 9.0,
+   "date": "2024-01-01",
+   "anthropic": 0.1,
+   "openai": 2.0,
+   "spacex": 18.8,
+   "total": 2.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-01-08",
+   "anthropic": 0.1,
+   "openai": 2.1,
+   "spacex": 18.8,
+   "total": 2.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-01-15",
+   "anthropic": 0.1,
+   "openai": 2.1,
+   "spacex": 18.8,
+   "total": 2.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-01-22",
+   "anthropic": 0.1,
+   "openai": 2.2,
+   "spacex": 18.8,
+   "total": 2.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-01-29",
+   "anthropic": 0.1,
+   "openai": 2.3,
+   "spacex": 18.8,
+   "total": 2.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-02-05",
+   "anthropic": 0.1,
+   "openai": 2.3,
+   "spacex": 18.8,
+   "total": 2.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-02-12",
+   "anthropic": 0.1,
+   "openai": 2.4,
+   "spacex": 18.8,
+   "total": 2.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-02-19",
+   "anthropic": 0.1,
+   "openai": 2.5,
+   "spacex": 18.8,
+   "total": 2.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-02-26",
+   "anthropic": 0.1,
+   "openai": 2.5,
+   "spacex": 18.8,
+   "total": 2.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-03-04",
+   "anthropic": 0.1,
+   "openai": 2.6,
+   "spacex": 18.8,
+   "total": 2.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-03-11",
+   "anthropic": 0.1,
+   "openai": 2.6,
+   "spacex": 18.8,
+   "total": 2.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-03-18",
+   "anthropic": 0.1,
+   "openai": 2.7,
+   "spacex": 18.8,
+   "total": 2.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-03-25",
+   "anthropic": 0.1,
+   "openai": 2.8,
+   "spacex": 18.8,
+   "total": 2.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-04-01",
+   "anthropic": 0.1,
+   "openai": 2.8,
+   "spacex": 18.8,
+   "total": 2.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-04-08",
+   "anthropic": 0.1,
+   "openai": 2.9,
+   "spacex": 18.8,
+   "total": 3.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-04-15",
+   "anthropic": 0.2,
+   "openai": 3.0,
+   "spacex": 18.8,
+   "total": 3.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-04-22",
+   "anthropic": 0.2,
+   "openai": 3.0,
+   "spacex": 18.8,
+   "total": 3.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-04-29",
+   "anthropic": 0.2,
+   "openai": 3.1,
+   "spacex": 18.8,
+   "total": 3.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-05-06",
+   "anthropic": 0.2,
+   "openai": 3.1,
+   "spacex": 18.8,
+   "total": 3.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-05-13",
+   "anthropic": 0.2,
+   "openai": 3.2,
+   "spacex": 18.8,
+   "total": 3.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-05-20",
+   "anthropic": 0.2,
+   "openai": 3.2,
+   "spacex": 18.8,
+   "total": 3.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-05-27",
+   "anthropic": 0.2,
+   "openai": 3.3,
+   "spacex": 18.8,
+   "total": 3.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-06-03",
+   "anthropic": 0.2,
+   "openai": 3.3,
+   "spacex": 18.8,
+   "total": 3.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-06-10",
+   "anthropic": 0.3,
+   "openai": 3.4,
+   "spacex": 18.8,
+   "total": 3.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-06-17",
+   "anthropic": 0.3,
+   "openai": 3.4,
+   "spacex": 18.8,
+   "total": 3.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-06-24",
+   "anthropic": 0.3,
+   "openai": 3.4,
+   "spacex": 18.8,
+   "total": 3.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-07-01",
+   "anthropic": 0.3,
+   "openai": 3.5,
+   "spacex": 18.8,
+   "total": 3.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-07-08",
+   "anthropic": 0.3,
+   "openai": 3.5,
+   "spacex": 18.8,
+   "total": 3.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-07-15",
+   "anthropic": 0.3,
+   "openai": 3.5,
+   "spacex": 18.8,
+   "total": 3.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-07-22",
+   "anthropic": 0.4,
+   "openai": 3.6,
+   "spacex": 18.8,
+   "total": 4.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-07-29",
+   "anthropic": 0.4,
+   "openai": 3.6,
+   "spacex": 18.8,
+   "total": 4.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-08-05",
+   "anthropic": 0.4,
+   "openai": 3.6,
+   "spacex": 18.8,
+   "total": 4.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-08-12",
+   "anthropic": 0.4,
+   "openai": 3.7,
+   "spacex": 18.8,
+   "total": 4.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-08-19",
+   "anthropic": 0.5,
+   "openai": 3.7,
+   "spacex": 18.8,
+   "total": 4.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-08-26",
+   "anthropic": 0.5,
+   "openai": 3.8,
+   "spacex": 18.8,
+   "total": 4.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-09-02",
+   "anthropic": 0.5,
+   "openai": 3.8,
+   "spacex": 18.8,
+   "total": 4.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-09-09",
+   "anthropic": 0.5,
+   "openai": 3.9,
+   "spacex": 18.8,
+   "total": 4.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-09-16",
+   "anthropic": 0.5,
+   "openai": 4.0,
+   "spacex": 18.8,
+   "total": 4.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-09-23",
+   "anthropic": 0.6,
+   "openai": 4.0,
+   "spacex": 18.8,
+   "total": 4.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-09-30",
+   "anthropic": 0.6,
+   "openai": 4.1,
+   "spacex": 18.8,
+   "total": 4.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-10-07",
+   "anthropic": 0.6,
+   "openai": 4.2,
+   "spacex": 18.8,
+   "total": 4.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-10-14",
+   "anthropic": 0.6,
+   "openai": 4.3,
+   "spacex": 18.8,
+   "total": 4.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-10-21",
+   "anthropic": 0.7,
+   "openai": 4.3,
+   "spacex": 18.8,
+   "total": 5.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-10-28",
+   "anthropic": 0.7,
+   "openai": 4.4,
+   "spacex": 18.8,
+   "total": 5.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-11-04",
+   "anthropic": 0.7,
+   "openai": 4.5,
+   "spacex": 18.8,
+   "total": 5.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-11-11",
+   "anthropic": 0.7,
+   "openai": 4.6,
+   "spacex": 18.8,
+   "total": 5.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-11-18",
+   "anthropic": 0.8,
+   "openai": 4.8,
+   "spacex": 18.8,
+   "total": 5.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-11-25",
+   "anthropic": 0.8,
+   "openai": 4.9,
+   "spacex": 18.8,
+   "total": 5.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-02",
+   "anthropic": 0.8,
+   "openai": 5.0,
+   "spacex": 18.8,
+   "total": 5.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-09",
+   "anthropic": 0.8,
+   "openai": 5.1,
+   "spacex": 18.8,
+   "total": 5.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-16",
+   "anthropic": 0.9,
+   "openai": 5.2,
+   "spacex": 18.8,
+   "total": 6.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-23",
+   "anthropic": 0.9,
+   "openai": 5.3,
+   "spacex": 18.8,
+   "total": 6.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2024-12-30",
+   "anthropic": 0.9,
+   "openai": 5.5,
+   "spacex": 18.8,
+   "total": 6.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-01-06",
+   "anthropic": 1.0,
+   "openai": 5.6,
+   "spacex": 18.8,
+   "total": 6.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-01-13",
+   "anthropic": 1.0,
+   "openai": 5.8,
+   "spacex": 18.8,
+   "total": 6.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-01-20",
+   "anthropic": 1.1,
+   "openai": 5.9,
+   "spacex": 18.8,
+   "total": 7.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-01-27",
+   "anthropic": 1.1,
+   "openai": 6.1,
+   "spacex": 18.8,
+   "total": 7.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-02-03",
+   "anthropic": 1.2,
+   "openai": 6.2,
+   "spacex": 18.8,
+   "total": 7.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-02-10",
+   "anthropic": 1.2,
+   "openai": 6.4,
+   "spacex": 18.8,
+   "total": 7.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-02-17",
+   "anthropic": 1.3,
+   "openai": 6.6,
+   "spacex": 18.8,
+   "total": 7.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-02-24",
+   "anthropic": 1.4,
+   "openai": 6.8,
+   "spacex": 18.8,
+   "total": 8.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-03-03",
+   "anthropic": 1.5,
+   "openai": 6.9,
+   "spacex": 18.8,
+   "total": 8.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-03-10",
+   "anthropic": 1.6,
+   "openai": 7.1,
+   "spacex": 18.8,
+   "total": 8.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-03-17",
+   "anthropic": 1.7,
+   "openai": 7.3,
+   "spacex": 18.8,
+   "total": 9.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-03-24",
+   "anthropic": 1.8,
+   "openai": 7.5,
+   "spacex": 18.8,
+   "total": 9.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-03-31",
+   "anthropic": 2.0,
+   "openai": 7.7,
+   "spacex": 18.8,
+   "total": 9.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-04-07",
+   "anthropic": 2.1,
+   "openai": 7.9,
+   "spacex": 18.8,
+   "total": 10.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-04-14",
+   "anthropic": 2.3,
+   "openai": 8.2,
+   "spacex": 18.8,
+   "total": 10.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-04-21",
+   "anthropic": 2.4,
+   "openai": 8.4,
+   "spacex": 18.8,
+   "total": 10.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-04-28",
+   "anthropic": 2.6,
+   "openai": 8.6,
+   "spacex": 18.8,
+   "total": 11.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-05-05",
+   "anthropic": 2.8,
+   "openai": 8.8,
+   "spacex": 18.8,
+   "total": 11.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-05-12",
+   "anthropic": 2.9,
+   "openai": 9.1,
+   "spacex": 18.8,
+   "total": 12.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-05-19",
+   "anthropic": 3.1,
+   "openai": 9.3,
+   "spacex": 18.8,
+   "total": 12.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-05-26",
+   "anthropic": 3.3,
+   "openai": 9.6,
+   "spacex": 18.8,
+   "total": 12.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-06-02",
+   "anthropic": 3.4,
+   "openai": 9.8,
+   "spacex": 18.8,
+   "total": 13.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-06-09",
+   "anthropic": 3.6,
+   "openai": 10.1,
+   "spacex": 18.8,
+   "total": 13.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-06-16",
+   "anthropic": 3.8,
+   "openai": 10.3,
+   "spacex": 18.8,
+   "total": 14.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-06-23",
+   "anthropic": 4.0,
+   "openai": 10.6,
+   "spacex": 18.8,
+   "total": 14.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-06-30",
+   "anthropic": 4.2,
+   "openai": 10.9,
+   "spacex": 18.8,
+   "total": 15.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-07-07",
+   "anthropic": 4.4,
+   "openai": 11.1,
+   "spacex": 18.8,
+   "total": 15.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-07-14",
+   "anthropic": 4.6,
+   "openai": 11.3,
+   "spacex": 18.8,
+   "total": 15.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-07-21",
+   "anthropic": 4.8,
+   "openai": 11.6,
+   "spacex": 18.8,
+   "total": 16.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-07-28",
+   "anthropic": 5.0,
+   "openai": 11.8,
+   "spacex": 18.8,
+   "total": 16.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-08-04",
+   "anthropic": 5.1,
+   "openai": 11.9,
+   "spacex": 18.8,
+   "total": 17.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-08-11",
+   "anthropic": 5.3,
+   "openai": 12.1,
+   "spacex": 18.8,
+   "total": 17.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-08-18",
+   "anthropic": 5.5,
+   "openai": 12.3,
+   "spacex": 18.8,
+   "total": 17.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-08-25",
+   "anthropic": 5.7,
+   "openai": 12.4,
+   "spacex": 18.8,
+   "total": 18.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-09-01",
+   "anthropic": 5.9,
+   "openai": 12.6,
+   "spacex": 18.8,
+   "total": 18.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-09-08",
+   "anthropic": 6.1,
+   "openai": 12.8,
+   "spacex": 18.8,
+   "total": 18.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-09-15",
+   "anthropic": 6.3,
+   "openai": 13.0,
+   "spacex": 18.8,
+   "total": 19.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-09-22",
+   "anthropic": 6.5,
+   "openai": 13.2,
+   "spacex": 18.8,
+   "total": 19.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-09-29",
+   "anthropic": 6.6,
+   "openai": 13.4,
+   "spacex": 18.8,
+   "total": 20.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-10-06",
+   "anthropic": 6.8,
+   "openai": 13.7,
+   "spacex": 18.8,
+   "total": 20.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-10-13",
+   "anthropic": 7.0,
+   "openai": 14.1,
+   "spacex": 18.8,
+   "total": 21.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-10-20",
+   "anthropic": 7.2,
+   "openai": 14.5,
+   "spacex": 18.8,
+   "total": 21.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-10-27",
+   "anthropic": 7.3,
+   "openai": 14.9,
+   "spacex": 18.8,
+   "total": 22.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-11-03",
+   "anthropic": 7.5,
+   "openai": 15.4,
+   "spacex": 18.8,
+   "total": 22.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-11-10",
+   "anthropic": 7.7,
+   "openai": 15.9,
+   "spacex": 18.8,
+   "total": 23.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-11-17",
+   "anthropic": 8.0,
+   "openai": 16.5,
+   "spacex": 18.8,
+   "total": 24.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-11-24",
+   "anthropic": 8.2,
+   "openai": 17.1,
+   "spacex": 18.8,
+   "total": 25.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-12-01",
+   "anthropic": 8.5,
+   "openai": 17.8,
+   "spacex": 18.8,
+   "total": 26.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-12-08",
+   "anthropic": 8.8,
+   "openai": 18.4,
+   "spacex": 18.8,
+   "total": 27.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-12-15",
+   "anthropic": 9.1,
+   "openai": 19.1,
+   "spacex": 18.8,
+   "total": 28.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-12-22",
+   "anthropic": 9.6,
+   "openai": 19.7,
+   "spacex": 18.8,
+   "total": 29.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2025-12-29",
+   "anthropic": 10.0,
+   "openai": 20.3,
+   "spacex": 18.8,
+   "total": 30.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-01-05",
+   "anthropic": 10.6,
+   "openai": 20.9,
+   "spacex": 18.8,
+   "total": 31.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-01-12",
+   "anthropic": 11.2,
    "openai": 21.4,
    "spacex": 18.8,
-   "total": 30.4,
-   "basis": "reported",
-   "sources": [
-    {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
-    {
-     "label": "Dealroom ARR chart",
-     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
-    }
-   ]
-  },
-  {
-   "date": "2026-02-28",
-   "anthropic": 19.0,
-   "openai": 25.0,
-   "spacex": 18.8,
-   "total": 44.0,
-   "basis": "reported",
-   "sources": [
-    {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
-    {
-     "label": "Dealroom ARR chart",
-     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
-    }
-   ]
-  },
-  {
-   "date": "2026-04-30",
-   "anthropic": 30.0,
-   "openai": 25.0,
-   "spacex": 18.8,
-   "total": 55.0,
+   "total": 32.6,
    "basis": "estimated",
    "sources": [
     {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
-    {
-     "label": "Dealroom ARR chart",
-     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
     }
    ]
   },
   {
-   "date": "2026-05-31",
-   "anthropic": 47.0,
-   "openai": 25.0,
+   "date": "2026-01-19",
+   "anthropic": 12.0,
+   "openai": 21.9,
    "spacex": 18.8,
-   "total": 72.0,
+   "total": 33.9,
    "basis": "estimated",
    "sources": [
     {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
-    {
-     "label": "Dealroom ARR chart",
-     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
     }
    ]
   },
   {
-   "date": "2026-07-22",
-   "anthropic": 74.3,
-   "openai": 41.3,
+   "date": "2026-01-26",
+   "anthropic": 12.9,
+   "openai": 22.4,
+   "spacex": 18.8,
+   "total": 35.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-02-02",
+   "anthropic": 13.9,
+   "openai": 22.8,
+   "spacex": 18.8,
+   "total": 36.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-02-09",
+   "anthropic": 15.1,
+   "openai": 23.1,
+   "spacex": 18.8,
+   "total": 38.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-02-16",
+   "anthropic": 16.5,
+   "openai": 23.4,
+   "spacex": 18.8,
+   "total": 39.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-02-23",
+   "anthropic": 18.1,
+   "openai": 23.7,
+   "spacex": 18.8,
+   "total": 41.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-03-02",
+   "anthropic": 19.9,
+   "openai": 23.9,
+   "spacex": 18.8,
+   "total": 43.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-03-09",
+   "anthropic": 22.0,
+   "openai": 24.1,
+   "spacex": 18.8,
+   "total": 46.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-03-16",
+   "anthropic": 24.2,
+   "openai": 24.2,
+   "spacex": 18.8,
+   "total": 48.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-03-23",
+   "anthropic": 26.5,
+   "openai": 24.4,
+   "spacex": 18.8,
+   "total": 50.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-03-30",
+   "anthropic": 29.0,
+   "openai": 24.6,
+   "spacex": 18.8,
+   "total": 53.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-04-06",
+   "anthropic": 31.6,
+   "openai": 24.8,
+   "spacex": 18.8,
+   "total": 56.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-04-13",
+   "anthropic": 34.3,
+   "openai": 25.0,
+   "spacex": 18.8,
+   "total": 59.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-04-20",
+   "anthropic": 37.2,
+   "openai": 25.2,
+   "spacex": 18.8,
+   "total": 62.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-04-27",
+   "anthropic": 40.2,
+   "openai": 25.5,
+   "spacex": 18.8,
+   "total": 65.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-05-04",
+   "anthropic": 43.1,
+   "openai": 25.8,
+   "spacex": 18.8,
+   "total": 68.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-05-11",
+   "anthropic": 46.0,
+   "openai": 26.2,
+   "spacex": 18.8,
+   "total": 72.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-05-18",
+   "anthropic": 48.7,
+   "openai": 26.7,
+   "spacex": 18.8,
+   "total": 75.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-05-25",
+   "anthropic": 51.1,
+   "openai": 27.2,
+   "spacex": 18.8,
+   "total": 78.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-06-01",
+   "anthropic": 53.4,
+   "openai": 27.8,
+   "spacex": 18.8,
+   "total": 81.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-06-08",
+   "anthropic": 55.5,
+   "openai": 28.4,
+   "spacex": 18.8,
+   "total": 83.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-06-15",
+   "anthropic": 57.4,
+   "openai": 29.2,
+   "spacex": 18.8,
+   "total": 86.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-06-22",
+   "anthropic": 59.1,
+   "openai": 30.1,
+   "spacex": 18.8,
+   "total": 89.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-06-29",
+   "anthropic": 60.7,
+   "openai": 31.0,
+   "spacex": 18.8,
+   "total": 91.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-07-06",
+   "anthropic": 62.0,
+   "openai": 32.1,
+   "spacex": 18.8,
+   "total": 94.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-07-13",
+   "anthropic": 63.2,
+   "openai": 33.3,
+   "spacex": 18.8,
+   "total": 96.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-07-20",
+   "anthropic": 64.2,
+   "openai": 34.5,
+   "spacex": 18.8,
+   "total": 98.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-07-27",
+   "anthropic": 65.0,
+   "openai": 35.9,
    "spacex": 31.3,
-   "total": 115.6,
-   "basis": "reported",
+   "total": 100.9,
+   "basis": "estimated",
    "sources": [
     {
-     "label": "Dealroom ARR chart",
-     "url": "https://dealroom.co/charts/anthropic-vs-openai-arr"
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-08-03",
+   "anthropic": 65.7,
+   "openai": 37.3,
+   "spacex": 31.3,
+   "total": 103.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-08-10",
+   "anthropic": 66.4,
+   "openai": 38.7,
+   "spacex": 31.3,
+   "total": 105.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-08-17",
+   "anthropic": 66.9,
+   "openai": 40.1,
+   "spacex": 31.3,
+   "total": 107.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-08-24",
+   "anthropic": 67.5,
+   "openai": 41.5,
+   "spacex": 31.3,
+   "total": 109.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-08-31",
+   "anthropic": 68.1,
+   "openai": 42.8,
+   "spacex": 31.3,
+   "total": 110.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-07",
+   "anthropic": 68.8,
+   "openai": 44.1,
+   "spacex": 31.3,
+   "total": 112.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-14",
+   "anthropic": 69.5,
+   "openai": 45.4,
+   "spacex": 31.3,
+   "total": 114.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-21",
+   "anthropic": 70.5,
+   "openai": 46.5,
+   "spacex": 31.3,
+   "total": 117.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-09-28",
+   "anthropic": 71.7,
+   "openai": 47.5,
+   "spacex": 31.3,
+   "total": 119.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-05",
+   "anthropic": 73.2,
+   "openai": 48.4,
+   "spacex": 31.3,
+   "total": 121.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-12",
+   "anthropic": 74.9,
+   "openai": 49.1,
+   "spacex": 31.3,
+   "total": 124.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai weekly ARR history",
+     "url": "https://06.ai/data/openai-anthropic-run-rate.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-18",
+   "anthropic": 80.1,
+   "openai": 53.9,
+   "spacex": 31.3,
+   "total": 134.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-19",
+   "anthropic": 80.9,
+   "openai": 54.1,
+   "spacex": 31.3,
+   "total": 135.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-20",
+   "anthropic": 82.0,
+   "openai": 54.4,
+   "spacex": 31.3,
+   "total": 136.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-21",
+   "anthropic": 87.0,
+   "openai": 54.6,
+   "spacex": 31.3,
+   "total": 141.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-22",
+   "anthropic": 88.6,
+   "openai": 54.8,
+   "spacex": 31.3,
+   "total": 143.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-23",
+   "anthropic": 90.6,
+   "openai": 55.1,
+   "spacex": 31.3,
+   "total": 145.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-24",
+   "anthropic": 91.0,
+   "openai": 55.3,
+   "spacex": 31.3,
+   "total": 146.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-25",
+   "anthropic": 91.0,
+   "openai": 55.5,
+   "spacex": 31.3,
+   "total": 146.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-26",
+   "anthropic": 91.5,
+   "openai": 55.8,
+   "spacex": 31.3,
+   "total": 147.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-27",
+   "anthropic": 92.2,
+   "openai": 56.0,
+   "spacex": 31.3,
+   "total": 148.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-28",
+   "anthropic": 93.0,
+   "openai": 56.2,
+   "spacex": 31.3,
+   "total": 149.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-29",
+   "anthropic": 94.9,
+   "openai": 56.5,
+   "spacex": 31.3,
+   "total": 151.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-30",
+   "anthropic": 96.4,
+   "openai": 56.7,
+   "spacex": 31.3,
+   "total": 153.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
     }
    ]
   },
   {
    "date": "2026-10-31",
-   "anthropic": 81.0,
-   "openai": 50.0,
+   "anthropic": 97.2,
+   "openai": 57.0,
    "spacex": 58.4,
-   "total": 131.0,
-   "basis": "reported",
+   "total": 154.2,
+   "basis": "estimated",
    "sources": [
     {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-01",
+   "anthropic": 98.1,
+   "openai": 57.2,
+   "spacex": 58.4,
+   "total": 155.3,
+   "basis": "estimated",
+   "sources": [
     {
-     "label": "SEC SpaceX Q3 release",
-     "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
-    },
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-02",
+   "anthropic": 99.3,
+   "openai": 57.5,
+   "spacex": 58.4,
+   "total": 156.8,
+   "basis": "estimated",
+   "sources": [
     {
-     "label": "SpaceX Q3 2026 X post",
-     "url": "https://x.com/SpaceX/status/2112638276389790102"
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-03",
+   "anthropic": 100.5,
+   "openai": 57.7,
+   "spacex": 58.4,
+   "total": 158.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-04",
+   "anthropic": 101.3,
+   "openai": 57.9,
+   "spacex": 58.4,
+   "total": 159.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-05",
+   "anthropic": 96.9,
+   "openai": 58.2,
+   "spacex": 58.4,
+   "total": 155.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-06",
+   "anthropic": 97.4,
+   "openai": 58.4,
+   "spacex": 58.4,
+   "total": 155.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-07",
+   "anthropic": 97.6,
+   "openai": 58.6,
+   "spacex": 58.4,
+   "total": 156.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-08",
+   "anthropic": 97.3,
+   "openai": 58.9,
+   "spacex": 58.4,
+   "total": 156.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-09",
+   "anthropic": 82.8,
+   "openai": 59.1,
+   "spacex": 58.4,
+   "total": 141.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-10",
+   "anthropic": 83.2,
+   "openai": 59.4,
+   "spacex": 58.4,
+   "total": 142.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-11",
+   "anthropic": 83.5,
+   "openai": 59.6,
+   "spacex": 58.4,
+   "total": 143.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-12",
+   "anthropic": 83.9,
+   "openai": 59.9,
+   "spacex": 58.4,
+   "total": 143.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-13",
+   "anthropic": 84.3,
+   "openai": 60.1,
+   "spacex": 58.4,
+   "total": 144.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-14",
+   "anthropic": 84.6,
+   "openai": 60.4,
+   "spacex": 58.4,
+   "total": 145.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "anthropic": 84.9,
+   "openai": 60.6,
+   "spacex": 58.4,
+   "total": 145.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-16",
+   "anthropic": 85.3,
+   "openai": 60.8,
+   "spacex": 58.4,
+   "total": 146.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-17",
+   "anthropic": 85.7,
+   "openai": 61.1,
+   "spacex": 58.4,
+   "total": 146.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-18",
+   "anthropic": 86.0,
+   "openai": 61.3,
+   "spacex": 58.4,
+   "total": 147.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-19",
+   "anthropic": 86.3,
+   "openai": 61.6,
+   "spacex": 58.4,
+   "total": 147.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-20",
+   "anthropic": 86.6,
+   "openai": 61.8,
+   "spacex": 58.4,
+   "total": 148.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-21",
+   "anthropic": 86.9,
+   "openai": 62.1,
+   "spacex": 58.4,
+   "total": 149.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-22",
+   "anthropic": 87.2,
+   "openai": 62.3,
+   "spacex": 58.4,
+   "total": 149.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-23",
+   "anthropic": 87.6,
+   "openai": 62.6,
+   "spacex": 58.4,
+   "total": 150.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-24",
+   "anthropic": 88.0,
+   "openai": 62.8,
+   "spacex": 58.4,
+   "total": 150.8,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-25",
+   "anthropic": 88.5,
+   "openai": 63.1,
+   "spacex": 58.4,
+   "total": 151.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-26",
+   "anthropic": 88.8,
+   "openai": 63.3,
+   "spacex": 58.4,
+   "total": 152.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-27",
+   "anthropic": 89.3,
+   "openai": 63.6,
+   "spacex": 58.4,
+   "total": 152.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "anthropic": 89.7,
+   "openai": 63.8,
+   "spacex": 58.4,
+   "total": 153.5,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "anthropic": 90.2,
+   "openai": 64.1,
+   "spacex": 58.4,
+   "total": 154.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-30",
+   "anthropic": 90.9,
+   "openai": 64.3,
+   "spacex": 58.4,
+   "total": 155.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "anthropic": 91.6,
+   "openai": 64.6,
+   "spacex": 58.4,
+   "total": 156.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "anthropic": 92.2,
+   "openai": 64.8,
+   "spacex": 58.4,
+   "total": 157.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
     }
    ]
   },
   {
    "date": "2026-12-03",
-   "anthropic": 93.0,
-   "openai": 50.0,
+   "anthropic": 92.9,
+   "openai": 51.4,
    "spacex": 58.4,
-   "total": 143.0,
-   "basis": "reported",
+   "total": 144.3,
+   "basis": "estimated",
    "sources": [
     {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
-    },
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "anthropic": 93.5,
+   "openai": 51.4,
+   "spacex": 58.4,
+   "total": 144.9,
+   "basis": "estimated",
+   "sources": [
     {
-     "label": "SEC SpaceX Q3 release",
-     "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026066482/spaceexplorationtechnologi.htm"
-    },
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "anthropic": 94.2,
+   "openai": 51.4,
+   "spacex": 58.4,
+   "total": 145.6,
+   "basis": "estimated",
+   "sources": [
     {
-     "label": "SpaceX Q3 2026 X post",
-     "url": "https://x.com/SpaceX/status/2112638276389790102"
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "anthropic": 94.9,
+   "openai": 51.4,
+   "spacex": 58.4,
+   "total": 146.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-07",
+   "anthropic": 95.8,
+   "openai": 51.5,
+   "spacex": 58.4,
+   "total": 147.3,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "anthropic": 96.6,
+   "openai": 51.5,
+   "spacex": 58.4,
+   "total": 148.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "anthropic": 97.6,
+   "openai": 51.5,
+   "spacex": 58.4,
+   "total": 149.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "anthropic": 98.6,
+   "openai": 51.5,
+   "spacex": 58.4,
+   "total": 150.1,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "anthropic": 99.4,
+   "openai": 51.6,
+   "spacex": 58.4,
+   "total": 151.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "anthropic": 100.3,
+   "openai": 51.6,
+   "spacex": 58.4,
+   "total": 151.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "anthropic": 101.0,
+   "openai": 51.6,
+   "spacex": 58.4,
+   "total": 152.6,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
     }
    ]
   },
   {
    "date": "2026-12-14",
-   "anthropic": 101.0,
-   "openai": 52.0,
+   "anthropic": 101.9,
+   "openai": 51.6,
    "spacex": 58.4,
-   "total": 153.0,
+   "total": 153.5,
    "basis": "estimated",
    "sources": [
     {
-     "label": "06.ai ARR tracker",
-     "url": "https://06.ai/trackers/openai-anthropic-revenue"
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
     }
    ]
   },
   {
    "date": "2026-12-15",
-   "anthropic": 101.0,
+   "anthropic": 102.6,
+   "openai": 51.6,
+   "spacex": 58.4,
+   "total": 154.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "anthropic": 103.5,
+   "openai": 51.7,
+   "spacex": 58.4,
+   "total": 155.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "anthropic": 104.5,
+   "openai": 51.7,
+   "spacex": 58.4,
+   "total": 156.2,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "anthropic": 105.3,
+   "openai": 51.7,
+   "spacex": 58.4,
+   "total": 157.0,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "anthropic": 106.2,
+   "openai": 51.7,
+   "spacex": 58.4,
+   "total": 157.9,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "anthropic": 106.9,
+   "openai": 51.8,
+   "spacex": 58.4,
+   "total": 158.7,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "anthropic": 107.6,
+   "openai": 51.8,
+   "spacex": 58.4,
+   "total": 159.4,
+   "basis": "estimated",
+   "sources": [
+    {
+     "label": "06.ai daily estimate log",
+     "url": "https://06.ai/data/openai-anthropic-forecast-log.csv"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "anthropic": 108.0,
    "openai": 52.0,
    "spacex": 58.4,
-   "total": 153.0,
+   "total": 160.0,
    "basis": "estimated",
    "sources": [
     {
@@ -174,5 +2986,19 @@
    ]
   }
  ],
- "total_basis": "Anthropic + OpenAI (SpaceX 제외)"
+ "total_basis": "Anthropic + OpenAI (SpaceX 제외)",
+ "spacex_reports": [
+  {
+   "date": "2026-01-01",
+   "value": 18.8
+  },
+  {
+   "date": "2026-07-22",
+   "value": 31.3
+  },
+  {
+   "date": "2026-10-31",
+   "value": 58.4
+  }
+ ]
 }

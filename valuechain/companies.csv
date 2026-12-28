@@ -242,6 +242,7 @@
 반도체 소부장,노광,에프에스티,한국,036810,036810,펠리클(마스크 보호막)ㆍ칠러,
 반도체 소부장,노광,동진쎄미켐,한국,005290,005290,포토레지스트ㆍ반도체 공정 케미컬,
 반도체 후공정,반도체 테스트 부품,한솔테크닉스,한국,004710,004710,비메모리용 프로브카드(자회사 윌테크놀러지 83%)ㆍ전자부품ㆍ태양광 모듈,
+반도체 후공정,반도체 테스트 부품,다원넥스뷰,한국,323350,323350,레이저 기반 반도체 테스트ㆍ검사 장비,
 바이오,바이오·헬스케어,DaVita,미국,DVA,DVA,미국 1위 신장 투석·만성질환 케어,
 바이오,바이오·헬스케어,나테라,미국,NTRA,NTRA.O,유전체 진단(산전·종양 액체생검),
 바이오,바이오·헬스케어,프로티나,한국,468530,468530,AI 항체 신약개발,
@@ -249,3 +250,26 @@
 바이오,바이오·헬스케어,쓰리빌리언,한국,394800,394800,희귀질환 유전체 진단,
 바이오,바이오·헬스케어,큐리오시스,한국,494120,494120,세포 분석·자동화 장비(바이오 연구장비),
 바이오,바이오·헬스케어,레비티,미국,RVTY,RVTY,생명과학 분석·진단 장비(신약개발·유전체),
+연결,고속 인터커넥트,Broadcom,미국,AVGO,AVGO.O,맞춤형 AI 칩(ASIC)ㆍ이더넷 스위치ㆍVMware,Y
+연결,고속 인터커넥트,Marvell,미국,MRVL,MRVL.O,맞춤형 AI 칩ㆍ광 DSPㆍ데이터센터 네트워킹,Y
+연결,고속 인터커넥트,Credo Technology,미국,CRDO,CRDO.O,AEC(액티브 전기 케이블)ㆍSerDesㆍ광 DSP,Y
+연결,고속 인터커넥트,Astera Labs,미국,ALAB,ALAB.O,PCIeㆍCXL 리타이머ㆍAI 서버 연결 칩,Y
+연결,레이저 광원,Lumentum Holdings,미국,LITE,LITE.O,광 트랜시버ㆍEML 레이저 칩ㆍ광 회로 스위치(OCS),Y
+연결,레이저 광원,Coherent,미국,COHR,COHR.K,광 트랜시버ㆍ레이저ㆍ인화인듐(InP)ㆍSiC 소재,Y
+연결,광집적회로(PIC),Broadcom,미국,AVGO,AVGO.O,맞춤형 AI 칩(ASIC)ㆍ이더넷 스위치ㆍVMware,Y
+연결,광집적회로(PIC),Marvell,미국,MRVL,MRVL.O,맞춤형 AI 칩ㆍ광 DSPㆍ데이터센터 네트워킹,Y
+연결,광집적회로(PIC),Cisco,미국,CSCO,CSCO.O,네트워킹 장비ㆍSilicon Oneㆍ광 모듈(Acacia),
+연결,광집적회로(PIC),Credo Technology,미국,CRDO,CRDO.O,AEC(액티브 전기 케이블)ㆍSerDesㆍ광 DSP,Y
+연결,광집적회로(PIC),POET Technologies,캐나다,POET,POET.O,광 인터포저(Optical Interposer)ㆍPICㆍ광 엔진,
+연결,광집적회로(PIC),Tower Semiconductor,이스라엘,TSEM,TSEM.O,아날로그 파운드리ㆍ실리콘 포토닉스(PIC) 파운드리,
+연결,전자집적회로(EIC),Broadcom,미국,AVGO,AVGO.O,맞춤형 AI 칩(ASIC)ㆍ이더넷 스위치ㆍVMware,Y
+연결,전자집적회로(EIC),Marvell,미국,MRVL,MRVL.O,맞춤형 AI 칩ㆍ광 DSPㆍ데이터센터 네트워킹,Y
+연결,전자집적회로(EIC),MACOM,미국,MTSI,MTSI.O,RFㆍ마이크로웨이브ㆍ광 통신용 아날로그 반도체,Y
+연결,전자집적회로(EIC),Semtech,미국,SMTC,SMTC.O,광 트랜시버 칩ㆍAEC(액티브 구리 케이블)ㆍLoRa,Y
+연결,EMS/위탁 제조,Fabrinet,태국,FN,FN,광 트랜시버ㆍ광 모듈 위탁생산(EMS),
+연결,EMS/위탁 제조,Celestica,캐나다,CLS,CLS,AI 서버ㆍ네트워크 스위치 EMS/ODM,Y
+연결,EMS/위탁 제조,폭스콘,대만,2317,2317.TW,아이폰ㆍAI 서버 위탁생산(EMS) 세계 1위(혼하이),
+연결,모듈 + PIC 중국 회사,InnoLight,중국,300308,300308.SZ,400Gㆍ800Gㆍ1.6T 광 트랜시버 세계 1위(중지쉬촹),
+연결,모듈 + PIC 중국 회사,Eoptolink,중국,300502,300502.SZ,800Gㆍ1.6T 광 트랜시버(신이성),
+연결,모듈 + PIC 중국 회사,Accelink,중국,002281,002281.SZ,광 트랜시버ㆍ광 부품(광쉰커지),
+연결,모듈 + PIC 중국 회사,TFC,중국,300394,300394.SZ,광 모듈용 광학 부품ㆍ어셈블리(톈푸퉁신),

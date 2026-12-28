@@ -1028,5 +1028,10 @@
   "name": "Munters",
   "code": "MTRS",
   "market": "EU"
+ },
+ {
+  "name": "Fabrinet",
+  "code": "FN",
+  "market": "US"
  }
 ]
