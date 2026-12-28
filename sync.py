@@ -32,7 +32,6 @@ PATTERNS = [
     "dart/ir_events.csv",
     "dart/ir_mcap.json",
     "valuechain/valuechain.json",
-    "valuechain/fair_value.json",
     "notes/index.json",
     "notes/*.md",
     "records/index.json",
