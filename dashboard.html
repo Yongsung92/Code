@@ -1142,9 +1142,8 @@
         <div>
           <p class="card-title">미국 매크로 지표 (월별)</p>
           <p class="card-desc" id="usIndicatorsDesc">
-            고용·물가·기대인플레이션 지표를 월별로 정리합니다. 음영 처리된 항목(ISM PMI,
-            ADP고용, 미시간대 5년 기대인플레이션)은 공식 무료 API가 없어 발표 후 수동으로
-            반영합니다 - 최신 월이 비어 있으면 아직 반영 전입니다.
+            고용·물가·기대인플레이션 지표를 월별로 정리합니다. 음영 처리된 항목(ISM 제조업ㆍ서비스업 PMI)은
+            공식 무료 API가 없어 발표 후 수동으로 반영합니다 - 최신 월이 비어 있으면 아직 반영 전입니다.
             <span class="ind-new-legend">강조</span> 표시된 칸은 최근 3일 안에 새로 들어오거나 바뀐 값입니다.
           </p>
         </div>
@@ -1343,9 +1342,9 @@
       데이터 출처: 코스피ㆍ코스닥 지수 종가 - Yahoo Finance(^KS11, ^KQ11), RSI는 Wilder 방식으로
       직접 계산 · 신용거래융자잔고 - 금융투자협회(KOFIA) FreeSIS "신용공여 잔고 추이" · 나스닥종합 -
       Yahoo Finance, Baa10Y 신용스프레드 - FRED(세인트루이스 연준) BAA10Y 시리즈 · 미국 매크로
-      지표 - FRED(JOLTS·비농업고용·실업률·CPI·PPI·소매판매·미시간대 1년 기대인플레이션),
-      뉴욕 연은 소비자기대조사(SCE, 기대인플레이션 1·3·5년), ISM·ADP·미시간대 5년은 발표
-      보도자료를 참고해 수동 반영.
+      지표 - FRED(JOLTS·비농업고용·실업률·CPI·PPI·소매판매·ADP고용·미시간대 1년 기대인플레이션),
+      뉴욕 연은 소비자기대조사(SCE, 기대인플레이션 1·3·5년), 미시간대 소비자조사(5년 기대인플레이션),
+      ISM은 발표 보도자료를 참고해 수동 반영.
     </footer>
 
   </div>
@@ -3749,7 +3748,7 @@
     { key: "jolts", label: "미국 JOLTS 구인", unit: "만 건", manual: false },
     { key: "ism_mfg", label: "ISM 제조업 PMI", unit: "", manual: true },
     { key: "ism_svc", label: "ISM 서비스업 PMI", unit: "", manual: true },
-    { key: "adp", label: "ADP고용 (전월 대비)", unit: "만 명", manual: true },
+    { key: "adp", label: "ADP고용 (전월 대비)", unit: "만 명", manual: false },
     { key: "nfp", label: "비농업고용 (전월 대비)", unit: "만 명", manual: false },
     { key: "unemployment", label: "실업률", unit: "%", manual: false },
     { key: "cpi_yoy", label: "CPI (전년 대비)", unit: "%", manual: false },
@@ -3759,7 +3758,7 @@
     { key: "nyfed_3y", label: "뉴욕 연은 기대인플레이션 3년", unit: "%", manual: false },
     { key: "nyfed_5y", label: "뉴욕 연은 기대인플레이션 5년", unit: "%", manual: false },
     { key: "mich_1y", label: "미시간대 기대인플레이션 1년", unit: "%", manual: false },
-    { key: "mich_5y", label: "미시간대 기대인플레이션 5년", unit: "%", manual: true },
+    { key: "mich_5y", label: "미시간대 기대인플레이션 5년", unit: "%", manual: false },
   ];
 
   // ============================================================
