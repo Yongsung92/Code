@@ -1,0 +1,39 @@
+# 서버에서 한 번 해야 하는 설정
+
+저장소만으로는 할 수 없고 Lightsail 서버(`/home/ubuntu`)에서 직접 해야 하는 작업입니다.
+비밀 파일(`credentials.json`, `telegram.env`, `*.pem`)은 저장소에 올리지 않습니다.
+
+## 1. 배치 결과 텔레그램 알림 붙이기
+
+`/home/ubuntu/dashboard-batch/run_daily.sh`에서 각 단계 종료 코드를 받아 두고, 맨 끝에 한 줄을 추가합니다.
+
+```bash
+venv/bin/python run.py --no-upload
+venv/bin/python news/summarize_daily.py; NEWS_RC=$?
+# (월요일 주간 요약이 있으면) WEEKLY_RC=$?
+venv/bin/python publish_dashboard.py; PUBLISH_RC=$?
+venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.env \
+    --step 뉴스요약=$NEWS_RC --step 배포=$PUBLISH_RC
+```
+
+- 문제가 있을 때만 알림이 옵니다. 매일 받고 싶으면 `--always`를 붙입니다.
+- 먼저 `venv/bin/python ops/notify_batch.py --dry-run --always`로 메시지만 확인합니다.
+- `telegram.env`의 토큰 이름이 `TELEGRAM_BOT_TOKEN`/`BOT_TOKEN`/`TOKEN`, 채팅 ID 이름이 `TELEGRAM_CHAT_ID`/`CHAT_ID`가 아니면 스크립트의 `TOKEN_KEYS`, `CHAT_KEYS`에 이름을 추가합니다.
+
+## 2. 서버에만 있는 코드 저장소에 올리기
+
+`run_daily.sh`, `publish_dashboard.py`, `/home/ubuntu/telegram-watch`의 `*.py`와 systemd 서비스 파일을
+저장소 `ops/server/` 아래로 복사해 커밋합니다. `telegram.env`, `credentials.json`, 상태 JSON(`*_seen.json`, `*_state.json`), `logs/`는 제외합니다.
+
+## 3. 서버 배치 폴더가 저장소에서 코드ㆍ설정을 받아 오게 하기
+
+지금은 `valuechain/companies.csv`, `financials/companies.csv` 같은 설정을 바꿀 때마다 서버에 따로 복사해야 합니다.
+서버 배치 폴더를 저장소 체크아웃으로 바꾸고, `run_daily.sh` 첫 줄에서 받아 오게 하면 PR을 병합하는 것만으로 다음 06:00 배치에 반영됩니다.
+
+```bash
+cd /home/ubuntu/dashboard-batch
+git pull --ff-only origin main || echo "git pull 실패: 이전 코드로 계속"
+```
+
+- 데이터 파일(CSV/JSON)은 서버 배치가 매일 다시 쓰므로, 저장소의 데이터가 서버 데이터를 덮어쓰지 않도록 전환 전에 계획을 세웁니다(예: 데이터 파일을 저장소 추적에서 빼거나, 서버에서 `git pull` 전에 데이터만 보관).
+- 전환 뒤에는 로컬에서 `python sync.py`로 전체 업로드하지 않습니다. 서버의 최신 데이터를 로컬의 오래된 데이터로 덮어쓰기 때문입니다.
