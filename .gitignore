@@ -19,3 +19,5 @@ dashboard-test.html
 
 # 로컬 전용 테마 대시보드: 펀드 내부 데이터 포함(커밋·서버 업로드 금지)
 local_dash/
+# 배치 결과 요약(run.py가 매번 다시 씀)
+batch_status.json

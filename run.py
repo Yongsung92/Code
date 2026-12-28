@@ -51,6 +51,35 @@ AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials",
 PARTIAL = {}  # 스크립트는 성공(exit 0)했지만 일부 항목이 실패한 줄 {스크립트: [줄]}
 
 
+STATUS_PATH = os.path.join(CODE_DIR, "batch_status.json")  # 배치 결과 요약(ops/notify_batch.py가 읽음, 커밋ㆍ공개 안 함)
+
+
+def write_status(jobs: list, failed: list, pend: list) -> None:
+    """이번 실행 결과를 batch_status.json으로 남긴다: 실패 배치, 부분 실패, 요약 대기, 오래된 데이터 파일."""
+    now = datetime.datetime.now()
+    stale = []
+    for rel in sync.collect_files():
+        if rel == "dashboard.html" or "/summary/" in rel or rel.startswith(("youtube/", "notes/", "records/", "financials/data/")):
+            continue  # 손으로 쓰거나 바뀔 때만 다시 만드는 파일은 날짜로 판단하지 않는다
+        age = (now.timestamp() - os.path.getmtime(os.path.join(CODE_DIR, rel))) / 86400
+        if age >= 3:
+            stale.append({"file": rel, "days": round(age, 1)})
+    stale.sort(key=lambda x: -x["days"])
+    status = {
+        "finished_at": now.strftime("%Y-%m-%d %H:%M"),
+        "jobs": jobs,
+        "failed": failed,
+        "partial": {k: {"count": len(v), "lines": v[:5]} for k, v in PARTIAL.items()},
+        "pending_summaries": pend,
+        "stale_files": stale,
+    }
+    try:
+        with open(STATUS_PATH, "w", encoding="utf-8") as f:
+            json.dump(status, f, ensure_ascii=False, indent=1)
+    except OSError as e:
+        print(f"batch_status.json 저장 실패: {e}")
+
+
 LOG_MAX_BYTES = 512 * 1024   # run.log가 이보다 커지면
 LOG_KEEP_BYTES = 256 * 1024  # 마지막 이만큼만 남기고 자른다(로그가 끝없이 쌓이지 않게)
 
@@ -162,6 +191,7 @@ def main() -> int:
 
     if not args.no_upload and not sync.main():
         failed.append("upload")
+    write_status(jobs, failed, pend)
     return 1 if failed else 0
 
 
