@@ -1,12 +1,12 @@
 ﻿"""
-대시보드 데이터 배치 실행기. 자동 스케줄 없이, 필요할 때 직접 실행한다.
+대시보드 데이터 배치 실행기. 서버에서는 매일 06:00 cron(run_daily.sh)이 돌리고, 로컬에서는 필요할 때 직접 실행한다.
 
   python run.py                  # 자동 배치 실행 후 Lightsail 업로드
   python run.py etf flow         # 골라서 실행 후 업로드
   python run.py dart --no-upload # 실행만 하고 업로드는 안 함
   python run.py upload           # 배치 없이 지금 로컬 상태를 업로드만
 
-자동 배치(매일 06:00 서버 cron): etf, dart, flow, macro, news, valuechain, financials
+자동 배치(매일 06:00 서버 cron): etf, dart, flow, macro, news, valuechain, financials, themes
 financials는 증분 갱신: 새 정기공시(10-K/10-Qㆍ사업/분기보고서 등)가 확인된 기업만 다시 만들고,
 나머지는 시가총액만 갱신한다.
 
