@@ -2,6 +2,15 @@
 
 전체 문서는 루트 `CLAUDE.md` 참고. 아래는 반드시 지킬 핵심 규칙.
 
+## 원본 / 배포 (최우선 · 2026-12-28~)
+- **GitHub `Yongsung92/Code` `main`이 유일한 원본이다.** Claude도 이 저장소에서 작업한다.
+- **작업 시작 전 항상 `git pull`**로 최신 코드를 받는다.
+- **작업이 끝나면 `commit`하고 `git push`까지 한다.**
+- **서버(Lightsail `/home/ubuntu/dashboard-batch`) 코드를 SSH로 직접 고치지 않는다.** 서버는 매일 06:00 배치 직전에 `ops/deploy_code.sh`로 GitHub 코드만 자동 반영한다(`ops/SERVER_SETUP.md`).
+- **`sync.py`로 전체 업로드하지 않는다.** 서버의 최신 데이터를 로컬의 오래된 데이터로 덮어쓴다.
+- **서버 데이터 파일은 서버가 관리한다.** GitHub에는 코드 변경만 반영한다.
+- 작업 전에 이 규칙을 매번 확인한다.
+
 ## 범위
 - **요청받은 것만 수정한다.** 새 탭/새 페이지/새 파일/리팩터가 필요해 보이면 **먼저 제안**하고 허락을 받은 뒤 진행.
 - 큰 작업·삭제·덮어쓰기·대량 변경은 **계획(Plan)을 먼저** 제시하고 승인 후 실행.
@@ -10,12 +19,8 @@
 ## 안전
 - 자격증명(`*.pem`, `credentials.json`, keyring 값)은 **읽기·출력·커밋 금지**.
 - `git diff`로 범위 밖 변경이 없는지 확인 후 커밋.
-- 운영 서버 반영은 기본적으로 사용자가 요청했을 때만 한다.
-- **자동 반영 예외(요청 시 바로 배포):** `밸류체인`, `기업가/투자자 영상`, `기업/산업 영상` 탭의 변경 요청은 검증 후 **별도 확인 없이 운영 서버에 자동 반영**한다.
-  - 대상 파일: `valuechain/*`(valuechain.json·notes.json·notes/*.md), `youtube/*/manifest.csv`, `youtube/*/*/index.csv`, `youtube/*/*/summary/*.txt`, 필요 시 `dashboard.html`.
-  - 순서: ① `git status`·`git diff`로 범위 확인 → ② 검증(`py_compile`·`node --check`·로컬 Selenium) → ③ `python sync.py` → ④ 공개 URL HTTP 200·핵심 내용 확인 후 결과 보고.
-  - `dashboard.html`이 포함되면 다른 탭 회귀가 없는지 Selenium으로 함께 확인한다.
-  - 무관한 미커밋 변경이 함께 배포될 위험이 있으면 해당 탭 파일만 선별 업로드해 범위를 지킨다.
+- 운영 서버 반영은 GitHub `main`에 `push`하는 것으로 한다. 서버 코드/데이터를 SSH로 직접 수정하거나 `python sync.py`로 전체 업로드하지 않는다.
+- 서버 자동 반영 현황은 `ops/SERVER_SETUP.md`·`ops/deploy_code.sh`를 참고한다. 데이터 파일은 서버 배치가 관리한다.
 
 ## 코딩
 - 기존 스크립트 패턴을 따른다: docstring, `main() -> int`, `raise SystemExit(main())`, 한국어 주석/로그.
@@ -30,4 +35,5 @@
 - 새 수집기는 1회 실제 실행해 결과 값 확인
 
 ## 명령
-- `python run.py` (자동 배치+업로드) · `python run.py macro --no-upload` · `python sync.py` · `python serve_dashboard.py`(로컬 8791)
+- `git pull` (작업 전) · `python run.py --no-upload` · `python run.py macro --no-upload` · `python serve_dashboard.py`(로컬 8791)
+- `python sync.py`는 사용하지 않는다(서버 최신 데이터를 로컬 데이터로 덮어씀).

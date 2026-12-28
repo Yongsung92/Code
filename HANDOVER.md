@@ -44,7 +44,7 @@ python earnings/check_transcripts.py --ticker MU      # 전사 확인·재요약
 python earnings/check_transcripts.py --dry-run       # 전사 유무만 확인
 python earnings/summarize_earnings.py --ticker MU --date 2026-12-17 --publish --force
 python serve_dashboard.py          # 로컬 대시보드
-python sync.py                     # 로컬 상태 공개 반영
+# 작업 전 git pull / 작업 후 commit·push (python sync.py 전체 업로드는 사용 금지)
 ```
 
 검증(수정 후 필수):
@@ -129,14 +129,15 @@ python sync.py                     # 로컬 상태 공개 반영
 
 ## 7. 서버/배포 주의사항
 
+- **원본/배포 원칙(2026-12-28~):** GitHub `Yongsung92/Code` `main`이 유일한 원본이다. 작업 시작 전 `git pull`, 작업이 끝나면 `commit`+`push`까지 한다. 서버 코드는 SSH로 직접 고치지 않으며 `ops/deploy_code.sh`가 매일 06:00 배치 직전에 GitHub 코드만 서버로 반영한다(`ops/SERVER_SETUP.md`). `sync.py`로 전체 업로드하지 않는다(서버 최신 데이터를 로컬 데이터로 덮어씀). 서버 데이터 파일은 서버가 관리한다.
 - 서버 배치 코드: `/home/ubuntu/dashboard-batch`
 - 공개 웹 루트: `/var/www/etf-dashboard`
 - 텔레그램 알림 코드: `/home/ubuntu/telegram-watch` (systemd 4개: `telegram-premium-watch`, `telegram-morning-digest`, `telegram-low52-watch`, `telegram-blog-watch`; `telegram.env` 600, 로그 `logs/*.log`). 로컬 백업은 저장소 밖 `C:\Users\kos47\Desktop\galaxybook5\code_grok`에 있다.
 - SSH 키: `.\\LightsailDefaultKey-ap-northeast-2.pem` (**커밋 금지**). `telegram.env`, `credentials.json`, keyring 값도 채팅·저장소에 남기지 않는다.
 - 서버 `publish_dashboard.py`는 `sync.collect_files()` 패턴 기준으로 공개 미러링.
 - `dashboard.html` 변경 시 로컬-공개 서버 SHA-256 일치 확인.
-- `sync.py` 전체 업로드 전 `git status`/`git diff`로 범위 확인(무관한 변경 섞임 방지). 서버에서 06:00 배치가 돌아 최신 데이터가 있으므로, 데이터 파일 변경은 로컬 전체 `sync.py`보다 **서버 배치 폴더에 해당 파일만 복사 + `publish_dashboard.py`**가 안전하다.
-- 밸류체인/재무에 기업·체인을 추가하면 서버 `/home/ubuntu/dashboard-batch`의 `valuechain/companies.csv`, `financials/companies.csv`도 함께 복사해야 다음 06:00 배치가 유지된다.
+- `sync.py` 전체 업로드 금지: 서버 최신 데이터를 로컬 데이터로 덮어쓴다. 코드 변경은 GitHub `main` push로 전달하고 서버 자동 배포(`ops/deploy_code.sh`)가 처리한다.
+- 밸류체인/재무에 기업·체인을 추가하면 `companies.csv`를 GitHub에 커밋·푸시하면 `ops/deploy_code.sh`가 서버로 복사한다. 데이터 산출물은 서버가 관리한다.
 - BigGo Finance는 로컬에서는 접근되지만 서버 IP에서는 403 → 서버 배치의 전사 감지는 사실상 Motley Fool 중심, 로컬 `check_transcripts.py`에서 BigGo 보완.
 
 ## 8. 다음 작업 후보
