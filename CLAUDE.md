@@ -7,7 +7,7 @@
 
 | 경로 | 역할 |
 |---|---|
-| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news·valuechain / 수동: financials |
+| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news·valuechain·financials·themes / 수동: transcripts |
 | `sync.py` | 로컬 → Lightsail 업로드(패턴에 맞는 파일만 tar.gz로 완전 미러) |
 | `dashboard.html` | 단일 파일 프론트(HTML + CSS + 인라인 JS). 페이지/탭 전환·차트·표 |
 | `serve_dashboard.py` | 로컬 정적 서버 `http://127.0.0.1:8791/dashboard.html` |
@@ -61,7 +61,7 @@ python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish   
 - AI ARR: `macro/fetch_ai_arr.py`가 06.ai의 Anthropic·OpenAI 최신 추정치를 2사 합산(total)으로 갱신하고, SpaceX는 합산에서 제외한 별도 연환산 매출로 유지한다. 보도·추정 기준이며 회사별 회계 기준이 달라 방향성 지표로만 쓴다.
 - RPO 고객 구성: `macro/fetch_rpo_customers.py`가 새 SEC 공시·뉴스에 고객명·금액이 명시된 경우만 LLM으로 검토해 `macro/rpo_customers.json`을 갱신한다. 근거가 없거나 불확실하면 기존 값을 유지한다.
 - AI CAPEX: `macro/fetch_ai_capex.py`가 새 SEC 공시·뉴스에 회사 CAPEX 가이던스가 명시된 경우만 `macro/ai_capex.json`의 CAPEX 가이던스 표를 자동 갱신한다. 데이터센터 GW·Goldman Sachs 등 리서치 전망 표는 제거했다.
-- 작업 구분: **매일 배치**(cron 06:00 → `run_daily.sh` → `run.py` 자동 배치 + `news/summarize_daily.py` + 월요일 `news/summarize_weekly.py` + `publish_dashboard.py`)와 **수동 작업**(`run.py financials`, `earnings/summarize_earnings.py`, `youtube/person_transcripts.py`, 손 편집 JSON) 두 가지뿐이다. 별도 에이전트 실행기는 없으며, LLM을 쓰는 요약도 배치 스크립트가 `llm/`을 직접 import해 실행한다.
+- 작업 구분: **매일 배치**(cron 06:00 → `run_daily.sh` → `run.py` 자동 배치 + `news/summarize_daily.py` + 월요일 `news/summarize_weekly.py` + `publish_dashboard.py`)와 **수동 작업**(`run.py transcripts`ㆍ`earnings/summarize_earnings.py`, `youtube/person_transcripts.py`, ISM PMI 2개 입력(`macro/us_indicators.csv`), 손 편집 JSON) 두 가지뿐이다. 별도 에이전트 실행기는 없으며, LLM을 쓰는 요약도 배치 스크립트가 `llm/`을 직접 import해 실행한다.
 - 실적 요약은 로컬 전용이다. `earnings/summarize_earnings.py`가 `earnings/transcripts/`와 `financials`/`valuechain`을 읽어 `earnings/drafts/`에 draft를 만들고, 검토 후 `--publish`로 `earnings/summary/`+index에 반영한다. 전사 원문과 draft는 서버에 올리지 않고, 공개 반영은 검토 후 `python sync.py`로 한다.
 - OpenRouter 키 변경: 서버에서 `venv/bin/python llm/set_openrouter_key.py` 실행(SSH `-t`로 TTY 필요). 형식이 틀리면 저장하지 않고 최대 3회 다시 입력받는다.
 - 서버 반영까지 하려면 로컬 수정 후 서버에 복사하고 `publish_dashboard.py` 실행
