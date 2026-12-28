@@ -1,0 +1,9 @@
+{
+  "interval_seconds": 180,
+  "channels": [
+    {
+      "name": "86번가",
+      "path": "86thstreet/86th"
+    }
+  ]
+}

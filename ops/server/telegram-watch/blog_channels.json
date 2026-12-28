@@ -1,0 +1,17 @@
+{
+  "interval_seconds": 180,
+  "blogs": [
+    {
+      "id": "dipi3",
+      "name": "디피's 보고 읽은 것들"
+    },
+    {
+      "id": "tosoha1",
+      "name": "이것 또한 지나가리라"
+    },
+    {
+      "id": "07leader",
+      "name": "대 한 사 모"
+    }
+  ]
+}

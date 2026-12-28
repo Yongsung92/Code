@@ -21,3 +21,9 @@ dashboard-test.html
 local_dash/
 # 배치 결과 요약(run.py가 매번 다시 씀)
 batch_status.json
+
+# 텔레그램 비밀·상태 파일(서버/로컬 전용)
+telegram.env
+ops/server/telegram-watch/*_seen.json
+ops/server/telegram-watch/*_state.json
+ops/server/telegram-watch/logs/

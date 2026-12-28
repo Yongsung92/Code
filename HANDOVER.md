@@ -132,7 +132,7 @@ python serve_dashboard.py          # 로컬 대시보드
 - **원본/배포 원칙(2026-12-28~):** GitHub `Yongsung92/Code` `main`이 유일한 원본이다. 작업 시작 전 `git pull`, 작업이 끝나면 `commit`+`push`까지 한다. 서버 코드는 SSH로 직접 고치지 않으며 `ops/deploy_code.sh`가 매일 06:00 배치 직전에 GitHub 코드만 서버로 반영한다(`ops/SERVER_SETUP.md`). `sync.py`로 전체 업로드하지 않는다(서버 최신 데이터를 로컬 데이터로 덮어씀). 서버 데이터 파일은 서버가 관리한다.
 - 서버 배치 코드: `/home/ubuntu/dashboard-batch`
 - 공개 웹 루트: `/var/www/etf-dashboard`
-- 텔레그램 알림 코드: `/home/ubuntu/telegram-watch` (systemd 4개: `telegram-premium-watch`, `telegram-morning-digest`, `telegram-low52-watch`, `telegram-blog-watch`; `telegram.env` 600, 로그 `logs/*.log`). 로컬 백업은 저장소 밖 `C:\Users\kos47\Desktop\galaxybook5\code_grok`에 있다.
+- 텔레그램 알림 코드: `/home/ubuntu/telegram-watch` (systemd 4개: `telegram-premium-watch`, `telegram-morning-digest`, `telegram-low52-watch`, `telegram-blog-watch`; `telegram.env` 600, 로그 `logs/*.log`). 코드·채널 설정·systemd 유닛 백업은 저장소 `ops/server/telegram-watch/`·`ops/server/systemd/`에 있다(비밀·상태 파일 제외).
 - SSH 키: `.\\LightsailDefaultKey-ap-northeast-2.pem` (**커밋 금지**). `telegram.env`, `credentials.json`, keyring 값도 채팅·저장소에 남기지 않는다.
 - 서버 `publish_dashboard.py`는 `sync.collect_files()` 패턴 기준으로 공개 미러링.
 - `dashboard.html` 변경 시 로컬-공개 서버 SHA-256 일치 확인.

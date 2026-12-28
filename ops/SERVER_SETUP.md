@@ -25,6 +25,8 @@ venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.e
 `run_daily.sh`, `publish_dashboard.py`, `/home/ubuntu/telegram-watch`의 `*.py`와 systemd 서비스 파일을
 저장소 `ops/server/` 아래로 복사해 커밋합니다. `telegram.env`, `credentials.json`, 상태 JSON(`*_seen.json`, `*_state.json`), `logs/`는 제외합니다.
 
+현재 텔레그램 쪽은 `ops/server/telegram-watch/`(스크립트·채널 설정·`telegram.env.example`)와 `ops/server/systemd/`(유닛 4개)에 백업되어 있습니다.
+
 ## 3. 매일 06:00 배치 전에 저장소 코드 받아 오기 (`ops/deploy_code.sh`)
 
 서버의 배포 전용 사본(`/home/ubuntu/dashboard-repo`)을 main 최신으로 맞춘 뒤, **코드 파일만** 배치 폴더로 옮깁니다.
