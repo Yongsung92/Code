@@ -25,15 +25,20 @@ venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.e
 `run_daily.sh`, `publish_dashboard.py`, `/home/ubuntu/telegram-watch`의 `*.py`와 systemd 서비스 파일을
 저장소 `ops/server/` 아래로 복사해 커밋합니다. `telegram.env`, `credentials.json`, 상태 JSON(`*_seen.json`, `*_state.json`), `logs/`는 제외합니다.
 
-## 3. 서버 배치 폴더가 저장소에서 코드ㆍ설정을 받아 오게 하기
+## 3. 매일 06:00 배치 전에 저장소 코드 받아 오기 (`ops/deploy_code.sh`)
 
-지금은 `valuechain/companies.csv`, `financials/companies.csv` 같은 설정을 바꿀 때마다 서버에 따로 복사해야 합니다.
-서버 배치 폴더를 저장소 체크아웃으로 바꾸고, `run_daily.sh` 첫 줄에서 받아 오게 하면 PR을 병합하는 것만으로 다음 06:00 배치에 반영됩니다.
+서버의 배포 전용 사본(`/home/ubuntu/dashboard-repo`)을 main 최신으로 맞춘 뒤, **코드 파일만** 배치 폴더로 옮깁니다.
+옮기는 것: `*.py`, `*.sh`, `dashboard.html`, `requirements.txt`, `*/prompts/*.txt`, `valuechain`ㆍ`financials`ㆍ`earnings`의 `companies.csv`.
+데이터 파일(수집 결과 CSV/JSON, 뉴스ㆍ실적 요약, 기록ㆍ노트)과 서버에만 있는 `run_daily.sh`, `publish_dashboard.py`, `credentials.json`은 건드리지 않습니다.
+
+- 파이썬 문법 오류가 있거나 저장소를 받지 못하면 아무것도 바꾸지 않습니다(배치는 이전 코드로 계속).
+- 바뀐 파일은 덮기 전에 `deploy_backups/code_날짜.tar.gz`로 백업합니다(최근 14개 보관).
+- 결과는 `deploy.log`에 남습니다.
+
+`run_daily.sh`의 run.py 앞에 한 줄을 넣습니다.
 
 ```bash
-cd /home/ubuntu/dashboard-batch
-git pull --ff-only origin main || echo "git pull 실패: 이전 코드로 계속"
+bash /home/ubuntu/dashboard-repo/ops/deploy_code.sh >> /home/ubuntu/dashboard-batch/deploy.log 2>&1 || echo "코드 배포 실패: 이전 코드로 계속"
 ```
 
-- 데이터 파일(CSV/JSON)은 서버 배치가 매일 다시 쓰므로, 저장소의 데이터가 서버 데이터를 덮어쓰지 않도록 전환 전에 계획을 세웁니다(예: 데이터 파일을 저장소 추적에서 빼거나, 서버에서 `git pull` 전에 데이터만 보관).
-- 전환 뒤에는 로컬에서 `python sync.py`로 전체 업로드하지 않습니다. 서버의 최신 데이터를 로컬의 오래된 데이터로 덮어쓰기 때문입니다.
+이렇게 하면 PR을 병합하는 것만으로 다음 06:00 배치부터 반영됩니다. 로컬에서 `python sync.py`로 전체 업로드하면 서버의 최신 데이터를 로컬의 오래된 데이터로 덮어쓰므로, 데이터는 서버 배치에 맡깁니다.
