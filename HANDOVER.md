@@ -94,7 +94,8 @@ python serve_dashboard.py          # 로컬 대시보드
 ## 6. 데이터 소스 요약
 
 ### 밸류체인
-- 체인(순서): 테크 소프트웨어, 테크 하드웨어, 반도체 후공정, 에너지, 반도체 소부장, 우주, 바이오, **연결**(2026-12 추가) — 총 274행.
+- 체인(순서): 테크 소프트웨어, 테크 하드웨어, 반도체 후공정, 에너지, 반도체 소부장, 우주, 바이오, **연결**(2026-12 추가) — 총 272행.
+- **에너지** 체인 분야: 전력기기(HD현대일렉트릭·효성중공업·LS ELECTRIC·산일전기·Eaton·Schneider Electric), 열교환기, 발전기, 파워(Vicor·아모텍·Delta Electronics·Infineon·onsemi·Fuji Electric), 냉각(Vertiv·Munters·nVent·Daikin·AVC). 2026-12-28 테크 하드웨어의 파워·냉각을 에너지로 옮기고, 파워의 배전·변압기 종목은 전력기기로 합쳤다(중복 HD현대일렉트릭·효성중공업 행 삭제).
 - **연결** 체인 6개 하위 밸류체인(22종목): `고속 인터커넥트`(Broadcom·Marvell·Credo·Astera Labs), `레이저 광원`(Lumentum·Coherent), `광집적회로(PIC)`(Broadcom·Marvell·Cisco·Credo·POET Technologies·Tower Semiconductor), `전자집적회로(EIC)`(Broadcom·Marvell·MACOM·Semtech), `EMS/위탁 제조`(Fabrinet·Celestica·**폭스콘 2317.TW**), `모듈 + PIC 중국 회사`(InnoLight·Eoptolink·Accelink·TFC).
 - 반도체 후공정 > 반도체 테스트 부품에 **다원넥스뷰(323350)** 추가.
 - 바이오 체인 종목: DaVita, 나테라, 프로티나, 씨어스, 쓰리빌리언, 큐리오시스, 레비티.
