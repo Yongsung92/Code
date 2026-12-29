@@ -7,13 +7,14 @@
 
 | 경로 | 역할 |
 |---|---|
-| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news·valuechain·financials·themes / 수동: transcripts |
+| `run.py` | 배치 실행기. 자동: etf·dart·flow·macro·news·valuechain·financials·themes·manager / 수동: transcripts |
 | `sync.py` | 로컬 → Lightsail 업로드(패턴에 맞는 파일만 tar.gz로 완전 미러) |
 | `dashboard.html` | 단일 파일 프론트(HTML + CSS + 인라인 JS). 페이지/탭 전환·차트·표 |
 | `serve_dashboard.py` | 로컬 정적 서버 `http://127.0.0.1:8791/dashboard.html` |
 | `llm/` | 배치 공통 LLM 자원: `client.py`(OpenRouter 호출), `prompts/`(뉴스 요약 프롬프트), `set_openrouter_key.py` |
 | `macro/`, `flow/`, `etf/`, `dart/`, `news/`, `financials/`, `valuechain/` | 배치별 수집 스크립트 + 산출물 |
 | `earnings/`, `youtube/` | 실적 요약 draft·영상 색인(전사 원문은 로컬 전용) |
+| `manager/` | 가상 주식 매니저(모의투자). `config.py`에서 매니저ㆍ자금ㆍ판단 방식(`DECIDER`: 규칙/AI) 설정, `manager.json`은 서버가 관리하는 계좌 원장(커밋하지 않음) |
 | `save_credentials.py` | OS 자격증명(keyring)에 KRX/DART/EDINET/OpenRouter 키 저장 |
 
 ## 2. 실행 / 검증 명령

@@ -508,6 +508,9 @@
   .ir-week-nav button.active { color: #fff; background: var(--accent); border-color: var(--accent); }
   @media (max-width: 760px) { .ir-week { grid-template-columns: 1fr; } }
   #guruTable td, #guruTable th { white-space: nowrap; }
+  #page-manager > .card, #page-manager > nav { margin-top: var(--sp-5); }
+  .mgr-reason table.pivot th:last-child, #mgrJournal th:nth-child(2), #mgrTrades th:nth-child(2), #mgrTrades td:nth-child(2) { text-align: left; }
+  .mgr-reason table.pivot td:last-child, #mgrJournal td:nth-child(2) { white-space: normal; min-width: 300px; text-align: left; font-family: var(--font-sans); font-size: 12.5px; line-height: 1.55; }
 
   footer.note {
     font-size: 11.5px;
@@ -546,6 +549,7 @@
     <button class="etf-tab" data-page="notes" type="button">학습 노트</button>
     <button class="etf-tab" data-page="records" type="button">기록</button>
     <button class="etf-tab" data-page="guru" type="button">기업가/투자자 영상</button>
+    <button class="etf-tab" data-page="manager" type="button">가상 매니저</button>
   </nav>
 
   <div id="page-etf" style="display:none;">
@@ -1106,6 +1110,55 @@
     </div>
 
     <footer class="note">날짜별 기록: records/index.json · 본문: records/*.md</footer>
+  </div>
+
+  <div id="page-manager" style="display:none;">
+
+    <header class="top">
+      <div>
+        <p class="eyebrow">모의투자 · 가상 자금</p>
+        <h1>가상 매니저</h1>
+        <p class="subtitle" id="mgrSubtitle">데이터를 불러오면 기간이 여기에 표시됩니다.</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <p class="card-title">성적 비교</p>
+      <p class="card-desc">시작일의 자금 대비 수익률입니다. 지수는 같은 날을 0%로 맞췄습니다.</p>
+      <div id="mgrCompare"></div>
+      <div class="chart-frame" id="mgrChart" style="margin-top:16px;"></div>
+    </section>
+
+    <nav class="etf-tabs" id="mgrNav" aria-label="매니저 선택"></nav>
+
+    <section class="card">
+      <p class="card-title" id="mgrName">매니저</p>
+      <p class="card-desc" id="mgrDesc"></p>
+      <div id="mgrJournal" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="card">
+      <p class="card-title">보유 종목</p>
+      <p class="card-desc" id="mgrHoldDesc"></p>
+      <div id="mgrHoldings"></div>
+    </section>
+
+    <section class="card">
+      <p class="card-title">체결 대기 주문</p>
+      <p class="card-desc">다음 거래일 시가에 체결됩니다.</p>
+      <div class="mgr-reason" id="mgrPending"></div>
+    </section>
+
+    <section class="card">
+      <p class="card-title">매매 일지</p>
+      <p class="card-desc">최근 거래부터 표시합니다. 이유는 주문을 낼 때 매니저가 남긴 것입니다.</p>
+      <div class="mgr-reason scroll-y-capped" id="mgrTrades" style="max-height:560px;"></div>
+    </section>
+
+    <footer class="note">
+      실제 돈이 들어가지 않는 모의투자이며 투자 권유가 아닙니다. 시세: Yahoo Finance 일봉 · 주문은 판단 뒤 처음 열린 장의 시가로 체결 ·
+      수수료와 국내 증권거래세 반영, 배당은 미반영 · 미국 주식은 원화로 환산합니다.
+    </footer>
   </div>
 
 <div id="page-flow">
@@ -2713,6 +2766,7 @@
     valuechain: [["fin", function () { loadFinancials(); }], ["vc", function () { loadValuechain(); }]],
     notes: [["notes", function () { loadNotes(); }]],
     records: [["records", function () { loadRecords(); }]],
+    manager: [["manager", function () { loadManagers(); }]],
   };
   function ensurePageData(page) {
     if (location.protocol === "file:") return;
@@ -2736,6 +2790,7 @@
       document.getElementById("page-ai").style.display = page === "ai" ? "" : "none";
       document.getElementById("page-themes").style.display = page === "themes" ? "" : "none";
       document.getElementById("page-valuechain").style.display = page === "valuechain" ? "" : "none";
+      document.getElementById("page-manager").style.display = page === "manager" ? "" : "none";
     });
   });
 
@@ -5475,6 +5530,77 @@
       .then(function (j) { vcData = j; return loadCompanyVideoSummaries(); })
       .then(function () { renderValuechain(); })
       .catch(function () { renderValuechain(); });
+  }
+
+  // ============================================================
+  // 가상 매니저: manager/manager.json (manager/run_manager.py가 매일 갱신하는 모의투자 계좌)
+  // ============================================================
+  var mgrData = null, mgrSel = "";
+  function mgrPct(v) { return v == null ? "-" : { text: signed(v, 2) + "%", color: v > 0 ? "var(--s8)" : v < 0 ? "var(--s1)" : "", bold: true }; }
+  function mgrWon(v) { return v == null ? "-" : Math.round(v).toLocaleString() + "원"; }
+  function mgrPrice(v, market) { return v == null ? "-" : market === "US" ? "$" + v.toFixed(2) : Math.round(v).toLocaleString() + "원"; }
+  function mgrSide(s) { return s === "buy" ? { text: "매수", color: "var(--s8)", bold: true } : { text: "매도", color: "var(--s1)", bold: true }; }
+  function mgrTable(id, head, rows, empty) {
+    if (rows.length) simpleTable(id, head, rows);
+    else { var h = document.getElementById(id); h.innerHTML = ""; var p = document.createElement("p"); p.className = "hint"; p.textContent = empty; h.appendChild(p); }
+  }
+  // [[날짜, 값]] -> 기준값 대비 수익률(%) 시계열
+  function mgrReturns(rows, base) {
+    return (rows || []).map(function (r) { return { t: dateToTime(r[0]), date: r[0], v: (r[1] / base - 1) * 100 }; });
+  }
+  function mgrLast(rows) { return rows.length ? rows[rows.length - 1].v : null; }
+  function renderManagers() {
+    var colors = ["--s1", "--s2", "--s3", "--s7", "--s5", "--s6"];
+    var series = mgrData.managers.map(function (m, i) {
+      return { label: m.name, rows: mgrReturns(m.equity, m.start_cash), color: cssVar(colors[i % colors.length]) };
+    });
+    var bench = Object.keys(mgrData.benchmarks || {}).map(function (k, i) {
+      var b = mgrData.benchmarks[k];
+      return { label: b.label, rows: mgrReturns(b.rows, b.rows.length ? b.rows[0][1] : 1), color: cssVar(i ? "--s4" : "--text-muted") };
+    });
+    var kospi = bench.length ? mgrLast(bench[0].rows) : null;
+    simpleTable("mgrCompare", ["매니저", "수익률", bench.length ? bench[0].label + " 대비(%p)" : "지수 대비", "평가금액", "현금 비중", "보유 종목", "체결 건수"],
+      mgrData.managers.map(function (m, i) {
+        var ret = mgrLast(series[i].rows), eq = m.equity.length ? m.equity[m.equity.length - 1][1] : m.cash;
+        return [m.name, mgrPct(ret), ret == null || kospi == null ? "-" : signed(ret - kospi, 2), mgrWon(eq), (m.cash / eq * 100).toFixed(1) + "%",
+                Object.keys(m.positions).length, m.trades.filter(function (t) { return t.status === "체결"; }).length];
+      }).concat(bench.map(function (b) { return [b.label, mgrPct(mgrLast(b.rows)), "", "", "", "", ""]; })));
+    renderMultiLineChart("mgrChart", series.concat(bench), { lFmt: function (v) { return signed(v, 1) + "%"; }, dots: true, aria: "가상 매니저와 지수의 수익률" });
+    var nav = document.getElementById("mgrNav"); nav.innerHTML = "";
+    mgrData.managers.forEach(function (m) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "etf-tab" + (m.id === mgrSel ? " active" : "");
+      b.textContent = m.name; b.addEventListener("click", function () { mgrSel = m.id; renderManagers(); }); nav.appendChild(b);
+    });
+    renderManagerDetail(mgrData.managers.filter(function (m) { return m.id === mgrSel; })[0]);
+  }
+  function renderManagerDetail(m) {
+    document.getElementById("mgrName").textContent = m.name + "의 최근 생각";
+    document.getElementById("mgrDesc").textContent = m.desc;
+    mgrTable("mgrJournal", ["날짜", "생각", "낸 주문", "판단"], m.journal.slice(-7).reverse().map(function (j) {
+      return [j.date, j.comment, j.orders + "건", j.by];
+    }), "아직 판단 기록이 없습니다.");
+    var pos = Object.keys(m.positions).map(function (k) { return m.positions[k]; }).sort(function (a, b) { return b.value_krw - a.value_krw; });
+    document.getElementById("mgrHoldDesc").textContent = "현금 " + mgrWon(m.cash) + " · 주식 " + mgrWon(pos.reduce(function (a, p) { return a + p.value_krw; }, 0));
+    mgrTable("mgrHoldings", ["종목", "비중", "수익률", "평가금액", "수량", "평균 매수가", "현재가", "처음 산 날"], pos.map(function (p) {
+      return [p.name, p.weight.toFixed(1) + "%", mgrPct(p.pnl_pct), mgrWon(p.value_krw), p.qty.toLocaleString(), mgrPrice(p.avg_price, p.market), mgrPrice(p.last_price, p.market), p.opened];
+    }), "보유 종목이 없습니다.");
+    mgrTable("mgrPending", ["종목", "구분", "주문한 날", "규모", "이유"], m.pending.map(function (o) {
+      return [o.name, mgrSide(o.side), o.date, o.side === "buy" ? mgrWon(o.amount) : "보유분의 " + Math.round(o.fraction * 100) + "%", o.reason];
+    }), "대기 중인 주문이 없습니다.");
+    mgrTable("mgrTrades", ["날짜", "종목", "구분", "수량", "가격", "금액", "실현 손익", "이유"], m.trades.slice().reverse().map(function (t) {
+      if (t.status !== "체결") return [t.date, t.name, { text: "취소", color: "var(--text-muted)" }, "", "", "", "", t.note];
+      return [t.date, t.name, mgrSide(t.side), t.qty.toLocaleString(), mgrPrice(t.price, t.market), mgrWon(t.amount), t.pnl == null ? "" : mgrPct(t.pnl_pct), t.reason];
+    }), "아직 체결된 거래가 없습니다.");
+  }
+  function loadManagers() {
+    fetchJson("manager/manager.json").then(function (d) {
+      mgrData = d;
+      if (!d.managers.length) throw new Error("empty");
+      mgrSel = d.managers[0].id;
+      document.getElementById("mgrSubtitle").textContent = "시작 " + d.managers[0].started + " · 최근 갱신 " + d.updated_at + " · 1인당 가상 " +
+        (d.managers[0].start_cash / 1e8).toLocaleString() + "억 원";
+      renderManagers();
+    }).catch(function () { document.getElementById("mgrSubtitle").textContent = "아직 매매 기록이 없습니다. 다음 배치가 끝나면 표시됩니다."; });
   }
 
   // ============================================================

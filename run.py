@@ -6,7 +6,8 @@
   python run.py dart --no-upload # 실행만 하고 업로드는 안 함
   python run.py upload           # 배치 없이 지금 로컬 상태를 업로드만
 
-자동 배치(매일 06:00 서버 cron): etf, dart, flow, macro, news, valuechain, financials, themes
+자동 배치(매일 06:00 서버 cron): etf, dart, flow, macro, news, valuechain, financials, themes, manager
+manager(가상 주식 매니저)는 다른 배치가 모은 이익ㆍ뉴스를 읽으므로 맨 뒤에 돈다.
 financials는 증분 갱신: 새 정기공시(10-K/10-Qㆍ사업/분기보고서 등)가 확인된 기업만 다시 만들고,
 나머지는 시가총액만 갱신한다.
 
@@ -41,11 +42,12 @@ JOBS = {
     "news": ["news/fetch_news.py"],
     "valuechain": ["valuechain/fetch_valuechain.py", "earnings/fetch_transcript_status.py"],
     "themes": ["market/fetch_themes.py", "market/fetch_us_themes.py"],
+    "manager": ["manager/run_manager.py"],
     "transcripts": ["earnings/check_transcripts.py"],
 }
 
 # 매일 자동으로 도는 배치. financials는 증분 갱신 방식으로 함께 돈다.
-AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials", "themes"]
+AUTO_JOBS = ["etf", "dart", "flow", "macro", "news", "valuechain", "financials", "themes", "manager"]
 
 
 PARTIAL = {}  # 스크립트는 성공(exit 0)했지만 일부 항목이 실패한 줄 {스크립트: [줄]}
