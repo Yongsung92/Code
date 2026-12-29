@@ -34,7 +34,8 @@ NASDAQ_INFO_URL = "https://api.nasdaq.com/api/quote/{ticker}/info?assetclass=sto
 NASDAQ_SURPRISE_URL = "https://api.nasdaq.com/api/company/{ticker}/earnings-surprise"
 NASDAQ_DAILY_CALENDAR_URL = "https://api.nasdaq.com/api/calendar/earnings?date={date}"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0",
+    # 짧은 "Mozilla/5.0"으로는 Nasdaq이 응답하지 않아 macro/fetch_breadth.py와 같은 값을 쓴다.
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
     "Accept": "application/json",
 }
 RECENT_DAYS = 7  # 오늘 포함 최근 며칠치 일별 캘린더를 스캔해서 발표 지연을 메울지
