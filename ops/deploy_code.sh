@@ -9,7 +9,7 @@
 # 사용법(run_daily.sh 맨 앞, run.py 전에):
 #   bash /home/ubuntu/dashboard-repo/ops/deploy_code.sh || echo "코드 배포 실패: 이전 코드로 계속"
 #
-# 옮기는 파일(CODE_PATTERNS): *.py, *.sh, dashboard.html, requirements.txt, */prompts/*.txt,
+# 옮기는 파일(CODE_PATTERNS): *.py, *.sh, dashboard.html, requirements.txt, CLAUDE.md(작업 안내), */prompts/*.txt,
 #   설정 CSV(valuechain/financials/earnings 의 companies.csv)
 # 영상 요약(CONTENT): youtube/*/manifest.csv, youtube/*/*/index.csv, youtube/*/*/summary/*.txt
 #   - 추가ㆍ갱신만 한다. 저장소에서 빠져도 서버에서 지우지 않는다(.deployed_files 에 넣지 않음).
@@ -39,7 +39,7 @@ main() {
   # 2. 옮길 파일 목록
   local list; list=$(mktemp)
   git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
-    '(\.py$|\.sh$|^dashboard\.html$|^requirements\.txt$|/prompts/[^/]+\.txt$|^(valuechain|financials|earnings)/companies\.csv$)' \
+    '(\.py$|\.sh$|^dashboard\.html$|^requirements\.txt$|^CLAUDE\.md$|/prompts/[^/]+\.txt$|^(valuechain|financials|earnings)/companies\.csv$)' \
     | grep -vE '^\.claude/' > "$list"
   local content_list; content_list=$(mktemp)
   git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
