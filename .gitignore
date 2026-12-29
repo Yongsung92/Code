@@ -27,3 +27,7 @@ telegram.env
 ops/server/telegram-watch/*_seen.json
 ops/server/telegram-watch/*_state.json
 ops/server/telegram-watch/logs/
+
+# 가상 매니저 계좌 원장(서버가 매일 갱신, 로컬에서 돌린 기록과 섞이지 않게)
+manager/manager.json
+manager/manager.json.*

@@ -14,7 +14,7 @@
 
 | 경로 | 역할 |
 |---|---|
-| `run.py` | 배치 실행기. 자동 `etf·dart·flow·macro·news·valuechain·financials·themes`, 수동 `transcripts` |
+| `run.py` | 배치 실행기. 자동 `etf·dart·flow·macro·news·valuechain·financials·themes·manager`, 수동 `transcripts` |
 | `sync.py` | 로컬 → Lightsail 공개 서버 미러 업로드 (`PATTERNS`) |
 | `dashboard.html` | 대시보드 전체 (탭, 차트, 테이블, 인라인 JS) |
 | `serve_dashboard.py` | 로컬 정적 서버 (`127.0.0.1:8791`) |
