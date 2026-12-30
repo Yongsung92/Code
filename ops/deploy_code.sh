@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 저장소(main)의 "코드 파일"과 영상 요약(youtube 목록ㆍ요약), 투자 기록(records)을 서버 배치 폴더로 옮긴다.
-# 그 밖의 데이터 파일(CSV/JSON 산출물, 뉴스ㆍ실적 요약, 학습 노트)은 건드리지 않는다.
+# 저장소(main)의 "코드 파일"과 영상 요약(youtube 목록ㆍ요약), 투자 기록(records), 종목 스크립트 요약(earnings/summary)을 서버 배치 폴더로 옮긴다.
+# 그 밖의 데이터 파일(CSV/JSON 산출물, 뉴스 요약, 학습 노트)은 건드리지 않는다.
 #
 # 흐름: 저장소 사본(REPO_DIR)을 main 최신으로 맞춤 -> 파이썬 문법 검사 -> 바뀐 파일만 백업 후 복사
 #       -> 저장소에서 지워진 코드 파일은 배치 폴더에서도 지움(이 스크립트가 예전에 배포한 파일만) -> deploy.log
@@ -17,6 +17,8 @@
 #   - 스크립트 전문(youtube/*/*/en|ko/)은 저장소에 없으므로 옮기지 않는다.
 # 투자 기록(CONTENT): records/index.json, records/*.md
 #   - 영상 요약과 같은 규칙(추가ㆍ갱신만). index.json에 서버에만 있는 기록이 있으면 덮지 않고 건너뛴다.
+# 종목 스크립트 요약(CONTENT): earnings/summary/*.txt
+#   - 추가ㆍ갱신만 한다. index.json은 복사하지 않고 서버에 있는 요약 파일로 다시 만든다(서버에만 있는 요약도 목록에 남음).
 # 서버에만 있는 run_daily.sh, publish_dashboard.py, credentials.json 등은 저장소에 없으므로 그대로 남는다.
 
 main() {
@@ -45,7 +47,7 @@ main() {
     | grep -vE '^\.claude/' > "$list"
   local content_list; content_list=$(mktemp)
   git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
-    '^(youtube/[^/]+/(manifest\.csv|[^/]+/index\.csv|[^/]+/summary/[^/]+\.txt)|records/(index\.json|[^/]+\.md))$' > "$content_list"
+    '^(youtube/[^/]+/(manifest\.csv|[^/]+/index\.csv|[^/]+/summary/[^/]+\.txt)|records/(index\.json|[^/]+\.md)|earnings/summary/[^/]+\.txt)$' > "$content_list"
 
   # 3. 파이썬 문법 검사 (하나라도 틀리면 배포 안 함)
   local bad=0
@@ -86,6 +88,15 @@ main() {
       install -D -m 644 "$REPO_DIR/$f" "$BATCH_DIR/$f" && changed=$((changed + 1)) && log "갱신: $f"
     done < "$changed_list"
     ls -1t "$BACKUP_DIR"/code_*.tar.gz 2>/dev/null | tail -n +15 | xargs -r rm -f  # 백업은 최근 14개만
+  fi
+
+  # 종목 스크립트 요약이 바뀌었으면 서버 파일 기준으로 목록(index.json)을 다시 만든다
+  if grep -q '^earnings/summary/' "$changed_list"; then
+    if (cd "$BATCH_DIR" && "$PY" -c 'import sync; sync.write_summary_index()'); then
+      log "갱신: earnings/summary/index.json"
+    else
+      log "earnings/summary/index.json 갱신 실패"
+    fi
   fi
 
   # 5. 저장소에서 지워진 코드 파일 정리 (이 스크립트가 배포했던 파일만)
