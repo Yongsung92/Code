@@ -351,11 +351,6 @@
   table.fin tr.won td { color: var(--text-secondary); }
   table.fin td.neg { color: var(--s8); }
   table.fin td .note-mark { cursor: help; color: var(--text-muted); margin-left: 4px; font-size: 11px; }
-  table.fin .fin-year { font: inherit; color: var(--accent); background: var(--accent-wash); border: 0; border-radius: var(--radius-chip); padding: 1px 8px; cursor: pointer; }
-  table.fin .fin-year::after { content: " ▸"; font-size: 13px; }
-  table.fin .fin-year[aria-expanded="true"]::after { content: " ◂"; }
-  table.fin .q-past[hidden] { display: none; }
-  table.fin td.q-past, table.fin th.q-past { background: var(--surface-raise); }
   #finTables .card { margin-bottom: var(--sp-4); }
   table.fin th.q-start, table.fin td.q-start { border-left: 1px solid var(--border-strong); }
   .fin-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: var(--radius-chip); background: var(--accent-wash); color: var(--accent); font-size: 10.5px; font-weight: 600; vertical-align: 1px; }
@@ -476,6 +471,8 @@
   .vc-table th.mark, .vc-table td.mark { text-align: center; }
   .vc-table td.mark { color: var(--text-muted); }
   .vc-table td.mark.low52-gap { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .vc-table td.mark.hit { color: var(--s3); font-weight: 700; }
+  .vc-table td.mark.no-data { font-size: 11px; }
   .vc-table td.mark a.yes { color: var(--s3); font-weight: 700; cursor: pointer; text-decoration: none; }
   .vc-table td.mark a.yes:hover { color: var(--accent); }
   .ind-new { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--text-primary) !important; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--accent); border-radius: 4px; }
@@ -4835,42 +4832,28 @@
     (d.notes || []).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
   }
 
+  // 화면에 보일 열 위치: 연간 전부 + 최근 5개 분기 (데이터에는 지난 연도 분기가 그 연도 옆에 더 들어 있다)
+  function finShownColumns(cols) {
+    var annual = [], quarters = [];
+    cols.forEach(function (c, i) { (c.kind === "quarter" ? quarters : annual).push(i); });
+    return annual.concat(quarters.slice(-5));
+  }
+
   function finSubtitleText(d) {
     var unitLabel = d.unit_label || "억원", cols = d.columns;
     var annual = cols.filter(function (c) { return c.kind === "annual"; });
-    var qs = cols.filter(function (c) { return c.kind === "quarter" && !c.parent; });
-    var past = annual.filter(function (a) { return cols.some(function (c) { return c.parent === a.label; }); });
+    var qs = finShownColumns(cols).map(function (i) { return cols[i]; }).filter(function (c) { return c.kind === "quarter"; });
     return (annual.length ? annual[0].label + "–" + annual[annual.length - 1].label + " 연간" : "연간 없음(신규 상장)") +
       (qs.length ? (annual.length ? " + " : " · ") + qs.map(function (c) { return c.label; }).join("·") + (qs[0].span ? " 중간기" : " 분기") : "") +
-      (past.length ? " · " + past.map(function (c) { return c.label; }).join("·") + "년은 연도를 누르면 분기 표시" : "") +
       " · 단위: " + unitLabel + " · 출처: " + d.source + " (" + d.updated_at + " 갱신)";
   }
 
   // 실적 표 카드들을 host에 그린다 (실적 탭, 밸류체인 '실적 ✓' 펼침 행에서 같이 쓴다)
-  // 지난 연도 분기 열(parent = 연도)은 숨겨 두고, 표 머리의 연도를 누르면 모든 표에서 함께 펼친다
   function buildFinTables(d, host) {
     var unit = d.unit || 1e8, decimals = d.decimals === undefined ? 0 : d.decimals, cols = d.columns;
-    var open = {};
-    function hasQuarters(c) { return c.kind === "annual" && cols.some(function (x) { return x.parent === c.label; }); }
-    function startsQuarters(i) {
-      return cols[i].kind === "quarter" && (i === 0 || cols[i - 1].kind !== "quarter" || cols[i - 1].parent !== cols[i].parent);
-    }
-    function markCell(cell, i) {
-      if (startsQuarters(i)) cell.classList.add("q-start");
-      if (cols[i].parent) { cell.classList.add("q-past"); cell.dataset.parent = cols[i].parent; cell.hidden = true; }
-    }
-    function setWidth(table) {
-      var n = cols.filter(function (c) { return !c.parent || open[c.parent]; }).length;
-      table.style.minWidth = Math.max(1180, 330 + n * 84) + "px";
-    }
-    function toggleYear(year) {
-      open[year] = !open[year];
-      host.querySelectorAll(".q-past").forEach(function (cell) { if (cell.dataset.parent === year) cell.hidden = !open[year]; });
-      host.querySelectorAll(".fin-year").forEach(function (b) {
-        if (b.dataset.year === year) b.setAttribute("aria-expanded", open[year] ? "true" : "false");
-      });
-      host.querySelectorAll("table.fin").forEach(setWidth);
-    }
+    var shown = finShownColumns(cols);
+    var firstQuarter = shown.find(function (i) { return cols[i].kind === "quarter"; });
+    function markCell(cell, i) { if (i === firstQuarter) cell.classList.add("q-start"); }
     host.innerHTML = "";
     d.tables.forEach(function (t) {
       var card = document.createElement("section");
@@ -4880,10 +4863,9 @@
       card.querySelector(".card-title").textContent = t.title;
       var thr = document.createElement("tr");
       thr.appendChild(document.createElement("th"));
-      cols.forEach(function (c, i) {
-        var th = document.createElement("th");
+      shown.forEach(function (i) {
+        var c = cols[i], th = document.createElement("th");
         markCell(th, i);
-        var expandable = hasQuarters(c);
         var tip = c.label + (d.market === "US" ? " 공시 원문 (EDGAR)" : c.kind === "quarter" && c.label.indexOf("4Q") !== 0 ? " 분기보고서 원문" : " 사업보고서 원문");
         var a = document.createElement("a");
         a.href = c.source; a.target = "_blank"; a.rel = "noopener";
@@ -4891,26 +4873,14 @@
         var b = document.createElement("span");
         b.className = "basis";
         var basisText = c.kind === "quarter" ? c.basis + (t.point_in_time ? (c.span ? "·기말" : "·분기말") : "·" + (c.span || "3개월")) : c.basis;
-        if (expandable) {  // 연도는 분기 펼치기 버튼, 공시 원문 링크는 아랫줄로
-          var btn = document.createElement("button");
-          btn.type = "button"; btn.className = "fin-year"; btn.dataset.year = c.label;
-          btn.setAttribute("aria-expanded", "false");
-          btn.title = c.label + "년 분기 실적 펼치기/접기";
-          btn.textContent = c.label;
-          btn.addEventListener("click", function () { toggleYear(c.label); });
-          a.textContent = basisText;
-          b.appendChild(a);
-          th.appendChild(btn);
-        } else {
-          a.textContent = c.label;
-          b.textContent = basisText;
-          th.appendChild(a);
-        }
+        a.textContent = c.label;
+        b.textContent = basisText;
+        th.appendChild(a);
         th.appendChild(b);
         thr.appendChild(th);
       });
       card.querySelector("thead").appendChild(thr);
-      setWidth(card.querySelector("table"));
+      card.querySelector("table").style.minWidth = Math.max(1180, 330 + shown.length * 84) + "px";
       var tb = card.querySelector("tbody");
       t.rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -4924,8 +4894,8 @@
           td0.appendChild(tag);
         }
         tr.appendChild(td0);
-        r.values.forEach(function (v, i) {
-          var td = document.createElement("td");
+        shown.forEach(function (i) {
+          var v = r.values[i], td = document.createElement("td");
           var isQ = cols[i].kind === "quarter";
           markCell(td, i);
           if (isQ && t.annual_only) { tr.appendChild(td); return; }  // 연간 전용 표: 분기 자리만
@@ -5209,6 +5179,19 @@
     var hit = (typeof finAll !== "undefined" ? finAll : []).find(function (f) { return f.code === code || (c.fin_code && f.code === c.fin_code); });
     return hit ? hit : null;
   }
+  // 모멘텀: 최근 분기가 직전 4개 분기 최고치를 넘으면 ✓, 못 넘으면 –, 5개 분기가 다 없으면 '자료 부족' (financials/manifest.json의 momentum)
+  function vcMomentumCell(cell, f, key, label) {
+    var m = f && f.momentum, v = m && m[key];
+    if (!v) {
+      cell.textContent = "자료 부족"; cell.classList.add("no-data");
+      cell.title = "최근 5개 분기 " + label + "이 다 있지 않아 판정할 수 없음";
+      return;
+    }
+    cell.textContent = v.up ? "✓" : "–";
+    if (v.up) cell.classList.add("hit");
+    var fmt = function (x) { return finFormat(x, "item", m.unit, m.decimals) + " " + m.unit_label; };
+    cell.title = m.quarter + " " + label + " " + fmt(v.latest) + " · 직전 4개 분기 최고 " + fmt(v.prior_max) + " (" + v.prior_max_quarter + ")";
+  }
   function renderValuechain() {
     var nav = document.getElementById("vcSegNav"), box = document.getElementById("vcSections");
     var cnav = document.getElementById("vcChainNav");
@@ -5273,7 +5256,7 @@
       var kr = rows.filter(function (c) { return c.country === "한국"; }).length;
       var sec = document.createElement("section"); sec.className = "card vc-seg";
       sec.innerHTML = '<div class="card-head"><div><p class="card-title"></p></div></div><div class="scroll-x"><table class="holdings vc-table"><thead><tr>' +
-        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
+        '<th>#</th><th>기업</th><th>국가</th><th>티커</th><th>주요 제품ㆍ사업</th><th class="num">시가총액(원화)</th><th class="num">52주 고점 대비</th><th class="mark">52주 신저가</th><th class="mark" title="최근 분기 매출이 그 직전 4개 분기의 최고치를 넘으면 ✓">매출 모멘텀</th><th class="mark" title="최근 분기 영업이익이 그 직전 4개 분기의 최고치를 넘으면 ✓">영업이익 모멘텀</th><th class="mark">실적</th><th class="mark">스크립트</th><th class="num">최근 실적 발표</th>' +
         '</tr></thead><tbody></tbody></table></div>';
       var t = sec.querySelector(".card-title");
       t.textContent = sg;
@@ -5308,12 +5291,14 @@
           lowTd.title = "52주 최저 " + vcPrice({ price: c.low52, currency: c.currency }) + " · 최저 대비 +" + lowGap.toFixed(1) + "% (20% 미만이면 신저가권)";
         }
         // 실적 탭 / 해외기업 스크립트 탭 등록 여부
+        vcMomentumCell(td("", "mark"), f, "revenue", "매출");
+        vcMomentumCell(td("", "mark"), f, "op_income", "영업이익");
         var finTd = td("", "mark");
         var finRow = null;
         if (f) {
           var fa = document.createElement("a"); fa.className = "yes"; fa.textContent = "✓"; fa.title = "실적 표 펼치기 (기업명을 눌러도 됩니다)";
           finRow = document.createElement("tr"); finRow.hidden = true;
-          var finCell = document.createElement("td"); finCell.colSpan = 11;
+          var finCell = document.createElement("td"); finCell.colSpan = 13;
           finCell.style.background = "var(--surface-raise)"; finCell.style.whiteSpace = "normal";
           finRow.appendChild(finCell);
           fa.addEventListener("click", function () { toggleVcFinancials(fa, finRow, finCell, f); });
@@ -5332,7 +5317,7 @@
             sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 전사 전문 게시됨 · 요약 필요 · " : "")
               + "요약 " + dates.length + "건 보기 (실적 콜ㆍ미팅)";
             pastRow = document.createElement("tr"); pastRow.hidden = true;
-            var pastCell = document.createElement("td"); pastCell.colSpan = 11;
+            var pastCell = document.createElement("td"); pastCell.colSpan = 13;
             pastCell.style.background = "var(--surface-raise)"; pastCell.style.whiteSpace = "normal";
             pastRow.appendChild(pastCell);
             sa.addEventListener("click", function () { togglePastEarnings(sa, pastRow, pastCell, c.ticker, dates, closed); });

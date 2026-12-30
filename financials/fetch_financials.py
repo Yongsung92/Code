@@ -914,7 +914,7 @@ FLOW_KEYS = ("revenue", "cogs", "gross_profit", "op_income", "net_income", "net_
              "discontinued", "fin_income", "fin_cost", "other_income", "other_expense", "equity_method", "interest_expense")
 
 
-PAST_QUARTER_NOTE = "지난 연도(2025년~)는 연도를 누르면 분기 열이 펼쳐짐. 4Q = 연간 − 3분기 누적 (4분기만 따로 공시하지 않음), 세율은 연간 기준."
+PAST_QUARTER_NOTE = "분기 열은 최근 5개까지 표시. 4Q = 연간 − 3분기 누적 (4분기만 따로 공시하지 않음), 세율은 연간 기준."
 
 
 def fourth_quarter(annual: dict, ytd: dict, cf_cum: dict) -> dict:
@@ -1659,6 +1659,29 @@ def has_old_fcf(data: dict) -> bool:
                for t in data.get("tables", []))
 
 
+def momentum(code: str):
+    """최근 분기 매출ㆍ영업이익이 그 직전 4개 분기 최고치를 넘었나 (밸류체인 표의 모멘텀 열). 5개 분기가 이어져 있지 않으면 None."""
+    with open(os.path.join(DATA_DIR, f"{code}.json"), encoding="utf-8") as f:
+        d = json.load(f)
+    quarters = [(i, c["label"]) for i, c in enumerate(d["columns"])
+                if c["kind"] == "quarter" and not c.get("span") and re.fullmatch(r"[1-4]Q\d\d", c["label"])][-5:]
+    order = [int(label[2:]) * 4 + int(label[0]) for _, label in quarters]
+    if len(order) < 5 or order != list(range(order[0], order[0] + 5)):
+        return None
+    rows = {r["label"]: r["values"] for t in d["tables"] if t["title"] == "손익" for r in reversed(t["rows"])}
+    out = {"quarter": quarters[-1][1], "unit": d.get("unit") or 1e8, "decimals": d.get("decimals") or 0,
+           "unit_label": d.get("unit_label") or "억원"}
+    for key, label in (("revenue", "매출액"), ("op_income", "영업이익")):
+        values = [rows[label][i] if label in rows else None for i, _ in quarters]
+        if None in values:
+            out[key] = None
+            continue
+        top = max(range(4), key=lambda n: values[n])
+        out[key] = {"up": values[4] > values[top], "latest": values[4], "prior_max": values[top],
+                    "prior_max_quarter": quarters[top][1]}
+    return out
+
+
 def main() -> int:
     with open(COMPANIES_CSV, encoding="utf-8-sig") as f:
         companies = [r for r in csv.DictReader(f) if r.get("code")]
@@ -1759,7 +1782,7 @@ def main() -> int:
             json.dump(data, f, ensure_ascii=False)
         rebuilt += 1
 
-    manifest = [{"name": c["name"], "code": c["code"], "market": c["market"]} for c in companies
+    manifest = [{"name": c["name"], "code": c["code"], "market": c["market"], "momentum": momentum(c["code"])} for c in companies
                 if os.path.exists(os.path.join(DATA_DIR, f"{c['code']}.json"))]
     with open(MANIFEST, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
