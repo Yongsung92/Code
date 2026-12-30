@@ -1246,9 +1246,10 @@ def restate_quarters(year: int, figs: dict, ytd: dict, prior_quarter: dict) -> l
     if not all(k in figs and k in prior_quarter for k in ks) or fits([figs[k] for k in ks]) \
             or not fits([prior_quarter[k] for k in ks]):
         return []
-    for k in ks:
+    changed = [k for k in ks if any(figs[k].get(n) != prior_quarter[k].get(n) for n in keys)]
+    for k in changed:
         figs[k].update({n: prior_quarter[k][n] for n in FLOW_KEYS if n in prior_quarter[k]})
-    return ks
+    return changed
 
 
 def owner_equity(st: Statement):
@@ -1387,7 +1388,7 @@ def build_kr(key: str, company: dict) -> dict:
         # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
         figs[y]["dep_amort"] = max(figs[y]["dep_amort"] or 0, note_dep or 0) or None
         if reprt_code != "11011":
-            prior_quarter[f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = year_figures(PriorQuarterStatement(rows))
+            prior_quarter[f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = {**year_figures(PriorQuarterStatement(rows)), "_rcept": rcept_no}
         if reprt_code == "11014":
             ytd9[y] = year_figures(CumulativeStatement(rows))
         if reprt_code == "11011":
@@ -1497,6 +1498,7 @@ def build_kr(key: str, company: dict) -> dict:
         for q in restate_quarters(year, figs, ytd9[y], prior_quarter):
             print(f"  {q} 재작성된 전년 동기 금액으로 바꿈 (매출 {old_revenue[q] or 0:,} -> {figs[q]['revenue'] or 0:,})")
             basis[q] += "·재작성"
+            sources[q] = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={prior_quarter[q]['_rcept']}"
             if abs((figs[q]["revenue"] or 0) - (old_revenue[q] or 0)) > abs(old_revenue[q] or 0) * 0.02:
                 segments[q] = natures[q] = None  # 부문ㆍ성격별 표는 재작성 전 값뿐이라 비운다
         cf_cum = dict(figs[y]["_cf_cum"])
