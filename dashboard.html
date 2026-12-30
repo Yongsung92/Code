@@ -334,7 +334,7 @@
 
   /* ---------- financials (기업 실적) ---------- */
   table.fin { border-collapse: collapse; font-size: 12.5px; white-space: nowrap; width: 100%; min-width: 1180px; table-layout: fixed; }
-  table.fin col.label-col { width: 330px; }
+  table.fin col.label-col { width: 250px; }
   table.fin th, table.fin td { padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border); }
   table.fin th:first-child, table.fin td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface-card); white-space: normal; }
   table.fin thead th { color: var(--text-secondary); font-weight: 600; border-bottom: 1px solid var(--border-strong); }
@@ -349,6 +349,7 @@
   table.fin tr.sub2 td { color: var(--text-secondary); }
   table.fin tr.ratio td, table.fin tr.check td { color: var(--text-muted); font-size: 11.5px; }
   table.fin tr.won td { color: var(--text-secondary); }
+  table.fin tr.won td:not(:first-child) { font-size: 10.5px; padding-left: 0; }
   table.fin td.neg { color: var(--s8); }
   table.fin td .note-mark { cursor: help; color: var(--text-muted); margin-left: 4px; font-size: 11px; }
   .fin-period { display: flex; gap: 6px; margin: 0 0 var(--sp-3); }
@@ -4880,11 +4881,11 @@
     (d.notes || []).forEach(function (n) { var li = document.createElement("li"); li.textContent = n; notes.appendChild(li); });
   }
 
-  // 화면에 보일 열 위치. 연간 화면 = 연간 전부 + 가장 최근 1개 분기, 분기 화면 = 수집한 분기 전부
+  // 화면에 보일 열 위치. 연간 화면 = 연간 전부 + 마지막 연간 이후에 나온 분기, 분기 화면 = 수집한 분기 전부
   function finShownColumns(cols, quarterly) {
     var annual = [], quarters = [];
     cols.forEach(function (c, i) { (c.kind === "quarter" ? quarters : annual).push(i); });
-    return quarterly ? quarters : annual.concat(quarters.slice(-1));
+    return quarterly ? quarters : annual.concat(quarters.filter(function (i) { return !cols[i].parent; }));
   }
 
   function finSubtitleText(d) {
@@ -4913,7 +4914,7 @@
         b.className = "etf-tab" + (p[1] === quarterly ? " active" : "");
         b.textContent = p[0];
         b.setAttribute("aria-pressed", p[1] === quarterly ? "true" : "false");
-        b.title = p[1] ? "수집한 분기 " + quarterCount + "개 전부 보기" : "연간 전부와 가장 최근 분기 보기";
+        b.title = p[1] ? "수집한 분기 " + quarterCount + "개 전부 보기" : "연간 전부와 그 뒤에 나온 분기 보기";
         b.addEventListener("click", function () { if (p[1] !== quarterly) buildFinTables(d, host, p[1]); });
         bar.appendChild(b);
       });
@@ -4945,7 +4946,7 @@
         thr.appendChild(th);
       });
       card.querySelector("thead").appendChild(thr);
-      card.querySelector("table").style.minWidth = Math.max(quarterly ? 0 : 1180, 330 + shown.length * 84) + "px";
+      card.querySelector("table").style.minWidth = Math.max(quarterly ? 0 : 1180, 250 + shown.length * 84) + "px";
       var tb = card.querySelector("tbody");
       t.rows.forEach(function (r) {
         // 연간에만 있는 부문 행 등은 분기 화면에서 뺀다
