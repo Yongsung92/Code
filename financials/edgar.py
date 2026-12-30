@@ -22,6 +22,7 @@ from bs4 import BeautifulSoup
 from lxml import etree
 
 import fetch_financials as ff
+import press_6k
 
 SEC_HEADERS = {"User-Agent": "personal-dashboard research@example.com"}
 YAHOO_HEADERS = {"User-Agent": "Mozilla/5.0"}
@@ -466,6 +467,20 @@ def dep_amort(F: Facts):
     return (parts if parts > total * 1.1 else total) or None
 
 
+PRESS_OPTIONAL = ("fin_income", "fin_cost", "equity_method", "nci_income")
+
+
+def press_fourth_quarter(f: dict, annual: dict, ytd: dict) -> None:
+    """보도자료와 연차보고서의 줄 구분이 달라 생기는 4분기 차분 오류를 고친다."""
+    for key in ("fin_income", "fin_cost", "equity_method"):  # 보도자료에 없는 줄 -> 1년치가 4분기에 몰리지 않게 '기타'로
+        if not ytd.get(key):
+            f[key] = 0
+    if min(f["fin_income"], f["fin_cost"]) < 0:  # Spotify: 연차보고서는 금융수익ㆍ비용을 상계해 적음
+        f["fin_income"] = f["fin_cost"] = 0
+    if ytd.get("sga_combined") and annual.get("selling") is not None and annual.get("admin") is not None:
+        f["sga_combined"] = annual["selling"] + annual["admin"] - ytd["sga_combined"]  # Camtek
+
+
 def _cost_by_product(F: Facts):
     """매출원가 합계 없이 제품ㆍ서비스별로만 공시한 회사: 한 보고서 안의 항목 합."""
     for f in F.order:
@@ -501,7 +516,7 @@ def year_figures(filings: list, end: str, months: int = 12) -> dict:
         v["net_income"] = v["net_income_owner"] + v["nci_income"]
     if v["net_income_owner"] is None:
         v["net_income_owner"] = v["net_income"]
-    v["selling"] = F.dur("SellingExpense", "SellingAndMarketingExpense")
+    v["selling"] = F.dur("SellingExpense", "SellingAndMarketingExpense", "SalesAndMarketingExpense")
     v["admin"] = F.dur("GeneralAndAdministrativeExpense")
     v["rnd"] = F.dur("ResearchAndDevelopmentExpense")
     sga = F.dur("SellingGeneralAndAdministrativeExpense")
@@ -1398,6 +1413,12 @@ def build_us(company: dict) -> dict:
     for y in end_of:
         if int(y) >= ff.PAST_QUARTER_FROM:
             prev_end[y] = datetime.date.fromisoformat(Facts(filings, end_of[y]).prior_end())
+    if ticker in press_6k.COMPANIES and filings:  # 분기 XBRL이 없는 20-F 제출사 -> 6-K 실적 보도자료의 손익
+        subs_all = submissions(cik, f"{ff.PAST_QUARTER_FROM - 1}-01-01")
+        for start in [*prev_end.values(), fy_end]:
+            for P in press_6k.quarters(cik, subs_all, start, filings[-1].currency or "USD", figs[fy_label(end_of[max(end_of)])]["revenue"]):
+                parsed[P.period_end] = P
+                q_subs[P.period_end] = []
     past_ends = {y: quarter_ends(start, end_of[y]) for y, start in prev_end.items()}
     now_ends = quarter_ends(fy_end)
     allf = sorted(filings + [f for f in parsed.values() if f], key=lambda f: f.period_end)
@@ -1443,7 +1464,13 @@ def build_us(company: dict) -> dict:
             k = f"{months // 3}Q{int(fy) % 100:02d}"
             f3 = year_figures(allf, end, 3)
             ytd = f3 if months == 3 else year_figures(allf, end, months)
+            if isinstance(parsed.get(end), press_6k.PressFiling):
+                for key in PRESS_OPTIONAL:  # 연차보고서에 따로 없는 항목은 분기에서도 '기타'에 둔다 (행 비교가 되게)
+                    if not figs[parent or annual_columns[-1]["label"]].get(key):
+                        f3[key] = ytd[key] = 0
             f3["_ytd_cf"] = {key: ytd.get(key) for key in CF_KEYS}
+            if ytd["cfo"] is None:  # 비교 수치만 있는 분기 등 현금흐름표가 없으면 0이 아니라 빈칸
+                cf_blank.add(k)
             for key in CF_KEYS:
                 # 상장 첫 분기가 2분기 이후면(SpaceX) 직전 누적이 없어 3개월 현금흐름을 못 구한다 -> 비움
                 if prev_ytd is None:
@@ -1452,14 +1479,12 @@ def build_us(company: dict) -> dict:
                     f3[key] = ff.quarter_value(key, f3["_ytd_cf"], prev_ytd)
             if prev_ytd is None and months > 3:
                 cf_blank.add(k)  # 표를 만든 뒤 현금흐름 칸을 비운다
-            if ytd["cfo"] is None:  # 비교 수치만 있는 분기 등 현금흐름표가 없으면 0이 아니라 빈칸
-                cf_blank.add(k)
             f3["tax_rate"], f3["tax_rate_is_default"] = ytd["tax_rate"], ytd["tax_rate_is_default"]  # 연초 누적 손익 기준
             figs[k], natures[k] = f3, None
             segments[k] = segment_revenue(allf, end, f3["revenue"], 3)
             own = parsed.get(end)
             src = own or next(f for f in allf if f.period_end > end)
-            columns.append({"label": k, "basis": "연결" + ("" if own else "·비교"), "source": src.url, "kind": "quarter", "_end": end,
+            columns.append({"label": k, "basis": getattr(own, "basis", "연결") if own else "연결·비교", "source": src.url, "kind": "quarter", "_end": end,
                             **({"parent": parent} if parent else {})})
             q_months[k] = 3
             keys.append(k)
@@ -1474,6 +1499,8 @@ def build_us(company: dict) -> dict:
         if parent and prev_months == 9:  # 4분기 = 연간 - 3분기 누적
             k = f"4Q{int(fy) % 100:02d}"
             figs[k] = ff.fourth_quarter(figs[parent], last_ytd, prev_ytd)
+            if isinstance(parsed.get(quarter_list[-1][1]), press_6k.PressFiling):
+                press_fourth_quarter(figs[k], figs[parent], last_ytd)
             natures[k] = segments[k] = None  # 부문 매출은 표를 만든 뒤 연간 - 1~3분기로 채운다
             if f"3Q{k[2:]}" in cf_blank:
                 cf_blank.add(k)
@@ -1593,6 +1620,7 @@ def build_us(company: dict) -> dict:
             r["note"] = f"직전 회계연도 말 마지막 거래일 종가 ({price_unit}, Yahoo Finance)"
         if r["label"] == "직전연도 말 지배주주자본":
             r["note"] = "자본잠식(음수)이면 ROE·PBR 표시 안 함"
+    has_press = any(isinstance(f, press_6k.PressFiling) for f in allf)
     notes = [
         f"금액 단위: {unit_label} ({currency}). 각 연도는 그 해 연차보고서({filings[-1].form if filings else '10-K 없음, 10-Q만'}) XBRL의 당기 금액(as-reported). "
         "'연결·비교' 열은 가장 오래된 보고서의 비교 수치.",
@@ -1604,9 +1632,12 @@ def build_us(company: dict) -> dict:
         "운전자본의 매출채권은 기타채권(주주 대여금 등 금융성 채권)을 뺀 금액.",
         *([ff.PAST_QUARTER_NOTE] if past else []),
         *(["분기 열(1Q·2Q·3Q)은 10-Q XBRL의 3개월 값, 순현금·운전자본은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함. "
-           "분기 세율 t는 연초 누적 손익 기준."] if qkeys and not interim else []),
+           "분기 세율 t는 연초 누적 손익 기준."] if qkeys and not interim and not has_press else []),
         *ff.FCF_NOTES,
     ]
+    if has_press:
+        notes.append("'보도자료' 분기 열: 분기 XBRL이 없어 6-K 실적 보도자료(감사 전)의 3개월 손익을 읽음. 재무상태·현금흐름은 요약만 있거나 "
+                     "연차보고서와 계정 구분이 달라 비워 둠(4분기 현금흐름도 비움).")
     if interim:
         notes.append(f"{interim['label']} 열: 6-K 실적 보도자료(감사 전)의 {interim['months']}개월 누적 값과 {interim['end']} 잔액. "
                      "분기별 XBRL이 없어 보도자료 표를 읽음. 금융수익/비용은 순액(금융손익)만 공시되어 한 줄로 표시, "
