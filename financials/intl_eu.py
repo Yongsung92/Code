@@ -67,13 +67,15 @@ class Facts:
             if set(dims) - {"concept", "entity", "period", "unit"}:
                 continue
             c = dims["concept"]
-            if not c.startswith("ifrs-full:"):
+            name = c.split(":")[-1]
+            # 감가상각 조정은 회사 자체 태그로만 공시하는 곳이 있어(Schneider, ASM 2025) 접두어를 가리지 않는다
+            if not c.startswith("ifrs-full:") and not name.startswith("AdjustmentsForDepreciation"):
                 continue
             try:
                 v = float(f["value"])
             except (TypeError, ValueError):
                 continue
-            self.d.setdefault((c[10:], dims["period"]), v)
+            self.d.setdefault((name, dims["period"]), v)
 
     def dur(self, start: str, end_excl: str, *concepts):
         p = f"{start}T00:00:00/{end_excl}T00:00:00"
@@ -92,6 +94,21 @@ class Facts:
     def isum(self, day_excl, *concepts):
         vals = [self.inst(day_excl, c) for c in concepts]
         return sum(v for v in vals if v is not None)
+
+
+def _dep_amort(D):
+    """감가상각비 + 무형자산상각비: 합계 태그, 없으면 따로 공시한 값의 합. 없으면 None."""
+    total = D("AdjustmentsForDepreciationAndAmortisationExpense",
+              "AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+              "DepreciationAndAmortisationExpense",
+              "AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLossExcludingOtherInvestments")
+    if total:
+        return abs(total)
+    parts = [D("AdjustmentsForDepreciationExpense", "DepreciationExpense", "DepreciationPropertyPlantAndEquipment",
+               "AdjustmentsForDepreciationOfPropertyPlantAndEquipment"),
+             D("AdjustmentsForAmortisationExpense", "AmortisationExpense", "AmortisationIntangibleAssetsOtherThanGoodwill",
+               "AdjustmentsForDepreciationOfIntangibleAssetsOtherThanGoodwill")]
+    return sum(abs(x) for x in parts if x) or None
 
 
 def values(F: Facts, start: str, end_excl: str) -> dict:
@@ -118,6 +135,10 @@ def values(F: Facts, start: str, end_excl: str) -> dict:
                        "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"),
         "capex_intangible": D("PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities"),
         "ppe_disposal": D("ProceedsFromSalesOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"),
+        "dep_amort": _dep_amort(D), "interest_expense": D("InterestExpense", "InterestExpenseOnBorrowings")
+                            # 이자비용도 이자지급액도 공시하지 않으면(Schneider, Munters) 금융비용으로 대신
+                            or (None if D("InterestPaidClassifiedAsOperatingActivities", "InterestPaidClassifiedAsFinancingActivities")
+                                else D("FinanceCosts")),
         "interest_paid_op": D("InterestPaidClassifiedAsOperatingActivities"),
         "interest_paid_fin": D("InterestPaidClassifiedAsFinancingActivities"),
         "interest_recv_op": D("InterestReceivedClassifiedAsOperatingActivities"),
@@ -150,6 +171,8 @@ def values(F: Facts, start: str, end_excl: str) -> dict:
         "wc_other_cl": S("OtherCurrentPayables", "OtherCurrentLiabilities", "OtherCurrentNonfinancialLiabilities"),
         "shares": I("NumberOfSharesOutstanding") or D("WeightedAverageShares"),
     }
+    if v["dep_amort"] and v["dep_amort"] < (v["revenue"] or 0) * 5e-4:
+        v["dep_amort"] = None  # 단위를 천 배 작게 적은 태그 (AT&S 2020: 2.2억 유로를 22만 유로로)
     return v
 
 

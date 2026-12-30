@@ -324,6 +324,50 @@ def parse_expense_by_nature(doc: str, basis: str):
     return [(k, (-v if negative_style else v) * unit) for k, v in raw]
 
 
+def _num_cell(c: str):
+    """숫자만 있는 칸이면 값, 아니면 None ('감가상각비 (주석 12)' 같은 이름은 숫자가 아니다)."""
+    return _num(c) if re.fullmatch(r"[(\-△]?\s*\d[\d,\s]*\)?", c) else None
+
+
+def cash_note_depreciation(doc: str, basis: str):
+    """영업활동 현금흐름 조정 내역 주석의 감가상각비+무형자산상각비(원, 분기보고서는 연초 누적). 못 찾으면 None."""
+    a, b = _note_section(doc, basis)
+    if a is None:
+        return None
+    unit_pat = r"단위\s*[:：]?\s*(백만원|천원|원)"
+    text = lambda html: re.sub(r"<[^>]+>", " ", html)
+    for tm in re.finditer(r"<TABLE.*?</TABLE>", doc[a:b], re.S):
+        if "상각" not in tm.group():
+            continue
+        rows = [[_clean(c.get_text(" ", strip=True)) for c in _cells(tr)]
+                for tr in BeautifulSoup(tm.group(), "html.parser").find_all("tr")]
+        rows = [r for r in rows if r]
+        labels = [re.sub(r"\s", "", next((c for c in reversed(r) if c not in ("", "-") and _num_cell(c) is None), "")) for r in rows]
+        before = text(doc[max(a, a + tm.start() - 3000):a + tm.start()])
+        if not any(is_depreciation(x) for x in labels) \
+                or not any(re.match(r"\(?(법인세비용|이자비용|금융비용|금융원가)", x) for x in labels) \
+                or not re.search(r"현금", before[-600:] + tm.group()):
+            continue
+        # 부문정보ㆍ관계기업 요약(매출ㆍ자산 행이 있음), 이연법인세 증감, 회계추정 변경 표에도 감가상각비가 있다
+        if any(re.match(r"(총?매출(액|총이익|원가)?$|수익$|영업이익|영업수익|(총|유동|비유동)?자산(총계)?$|부문)", x) for x in labels) \
+                or any(re.search(r"기\s*초|일시적|변경\s*[전후]", c) for r in rows[:3] for c in r):
+            continue
+        hdr = next((r for r in rows[:3] if any(CURRENT.search(c) for c in r) and any(PRIOR.search(c) for c in r)), [])
+        order = [bool(CURRENT.search(c)) for c in hdr if CURRENT.search(c) or PRIOR.search(c)] or [True]
+        total = 0
+        for r, label in zip(rows, labels):
+            if not is_depreciation(label):
+                continue
+            cells = r[max((k for k, c in enumerate(r) if c not in ("", "-") and _num_cell(c) is None), default=-1) + 1:]
+            size = len(cells) // len(order) or 1  # 기간마다 '세부 | 소계' 두 칸인 표가 있다 (알멕)
+            at = order.index(True) * size
+            total += next((abs(_num_cell(c)) for c in cells[at:at + size] if _num_cell(c)), 0)
+        if total:
+            units = re.findall(unit_pat, before + text(tm.group()[:3000])) or re.findall(unit_pat, text(doc[a:a + tm.start()]))
+            return total * {"백만원": 1_000_000, "천원": 1000, "원": 1}[units[-1] if units else "원"]
+    return None
+
+
 # ---------------------------------------------------------------- 부문별 매출 (사업의 내용 > 매출 및 수주상황)
 
 SPLIT_LABEL = re.compile(r"^(수\s*출|내\s*수|소\s*계|합\s*계|계|국\s*내|해\s*외)$")
@@ -782,6 +826,11 @@ def year_figures(st: Statement) -> dict:
         elif re.match(r"이자(의)?수취", n):
             v["interest_recv_inv" if "Investing" in aid else "interest_recv_op"] += amt
 
+    # 감가상각비: 현금흐름표에 조정 항목을 펼쳐 적은 회사만 있다 (나머지는 build_kr이 주석에서 찾는다)
+    v["dep_amort"] = sum(abs(a) for _, a in st.matching(CF, lambda n, _: is_depreciation(n) and re.search(
+        r"상각비?(에대한)?(조정)?$", n))) or None
+    v["interest_expense"] = st.find(IS, ("InterestExpense",), ("이자비용",))
+
     def debt_flow(n, aid):
         return ("차입" in n or "사채" in n) and "대여" not in n and "리스" not in n
     proceeds = repay = 0
@@ -818,6 +867,38 @@ def year_figures(st: Statement) -> dict:
                    and not n.startswith(("장기", "비유동"))))
                for group, _, ids, names, prefix in WC_GROUPS}
     return v
+
+
+# ---------------------------------------------------------------- FCFF / FCFE 공통 (순이익에서 출발)
+
+INTEREST_NOTE = "손익계산서 이자비용. 이자비용만 따로 공시하지 않으면(금융비용에 환차손 등이 섞임) 현금흐름표 이자지급액으로 대신함"
+FCF_NOTES = [
+    "FCFF = 당기순이익 + 이자비용×(1−t) + 감가상각비(무형자산상각 포함) − 유·무형자산 취득 − 운전자본 증가.",
+    "FCFE = 당기순이익 + 감가상각비 − 유·무형자산 취득 − 운전자본 증가 + 차입 − 상환(리스부채 상환 포함).",
+    "주식보상비용·이연법인세·평가손익 같은 다른 비현금 항목은 FCFF·FCFE에서 조정하지 않음. 감가상각비를 공시에서 못 찾은 기간은 비움.",
+]
+
+
+def interest_cost(f: dict):
+    """이자비용: 손익계산서 값, 없으면 현금흐름표 이자지급액."""
+    v = f.get("interest_expense")
+    return abs(v) if v else (f.get("interest_paid_op") or 0) + (f.get("interest_paid_fin") or 0)
+
+
+def is_depreciation(label: str) -> bool:
+    """감가상각비ㆍ무형자산상각비 계정인가 (대손상각비, 사채할인차금상각 등은 아님)."""
+    n = re.sub(r"\s", "", label)
+    if "감가상각" in n:  # '감가상각, 대손상각 및 손상차손'처럼 한 줄로 합친 항목도 받는다
+        return not re.search(r"누계|보조금", n)
+    return "상각" in n and not re.search(
+        r"대손|차금|사채|차입|이자|보조금|환입|상각후|누계|손실충당|채권", n)
+
+
+def quarter_value(key: str, cum: dict, prev: dict):
+    """연초 누적 -> 3개월 값. 감가상각비는 한쪽이라도 없으면 비운다(0으로 치면 누적값이 한 분기에 몰린다)."""
+    if key == "dep_amort" and (cum.get(key) is None or prev.get(key) is None):
+        return None
+    return (cum.get(key) or 0) - (prev.get(key) or 0)
 
 
 # ---------------------------------------------------------------- 표 구성
@@ -943,42 +1024,46 @@ def build_tables(years: list, figs: dict, natures: dict, quarters: tuple = (), s
         row("고정비/매출", pct(fix_total, rev), "ratio"),
     ]
 
-    t = col("tax_rate")
-    int_op = col("interest_paid_op")
-    int_fin = col("interest_paid_fin")
-    int_op_after = [i * (1 - r) for i, r in zip(int_op, t)]
-    capex_ppe, capex_int, disp = col("capex_ppe"), col("capex_intangible"), col("ppe_disposal")
-    cfo = col("cfo")
-    fcff = [c + i - p - n + d if c is not None else None
-            for c, i, p, n, d in zip(cfo, int_op_after, capex_ppe, capex_int, disp)]
-    paid_tag = "이자지급: " + where("interest_paid_op", "interest_paid_fin", "재무CF")
-    recv_tag = "이자수취: " + where("interest_recv_op", "interest_recv_inv", "투자CF")
+    # 운전자본 증감: 아래 '운전자본' 표의 직전 열 대비 차이 (첫 열은 직전 기말 잔액을 따로 구한 경우만)
+    def wc_net(wc):
+        return sum(sign * wc[group] for group, sign, *_ in WC_GROUPS) if wc and any(wc.values()) else None
+
+    wc_level = [None if figs[y].get("bs_missing") else wc_net(figs[y]["wc"]) for y in years]
+    wc_prior = [wc_net(figs[years[0]].get("prior_wc"))] + wc_level[:-1]
+    wc_change = [x - p if x is not None and p is not None else None for x, p in zip(wc_level, wc_prior)]
+
+    # FCFF / FCFE: 순이익에서 출발 (2026-12-30~). 항목 하나라도 없으면 합계를 비운다
+    neg = lambda xs: [-x if x is not None else None for x in xs]
+    total = lambda *cols: [None if any(x is None for x in xs) else sum(xs) for xs in zip(*cols)]
+    t, dep = col("tax_rate"), col("dep_amort")
+    net_income = [a if a is not None else b for a, b in zip(col("net_income"), col("net_income_owner"))]
+    interest = [interest_cost(figs[y]) for y in years]
+    int_after = [i * (1 - r) for i, r in zip(interest, t)]
+    capex_ppe, capex_int = col("capex_ppe"), col("capex_intangible")
+    common = [
+        row("(+) 감가상각비 (무형자산상각 포함)", dep, note="공시에서 못 찾은 기간은 비우고 FCFF·FCFE도 계산하지 않음"),
+        row("(−) 유형자산 취득", neg(capex_ppe)),
+        row("(−) 무형자산 취득", neg(capex_int)),
+        row("(−) 운전자본 증가", neg(wc_change), note="'운전자본' 표의 직전 열 대비 증감 (줄었으면 더해짐)"),
+    ]
+    common_values = [r["values"] for r in common]
+    ni_note = "비지배지분을 포함한 당기순이익 (다른 항목이 모두 연결 전체 기준이라 맞춤)"
     fcff_rows = [
-        row("영업활동현금흐름", cfo, tag=recv_tag,
-            note="이자수취액이 영업CF에 있으면 CFO에 이미 포함되어 있음"),
-        row("(+) 이자지급액 × (1 − t)", int_op_after, tag=paid_tag,
-            note="영업CF로 분류된 이자지급액만 세후로 되돌려 더함 (재무CF 분류분은 CFO에 원래 없음)"),
-        row("이자지급액 (영업CF 분류)", int_op, "sub"),
-        # 재무CF 분류 이자는 FCFF에 반영하지 않으므로, 그런 이자가 있는 회사만 참고용으로 보여준다
-        *([row("이자지급액 (재무CF 분류, FCFF 미반영)", int_fin, "sub")] if any(int_fin) else []),
+        row("당기순이익", net_income, note=ni_note),
+        row("(+) 이자비용 × (1 − t)", int_after),
+        row("이자비용", interest, "sub", INTEREST_NOTE),
         row("유효법인세율 t", t, "ratio", "법인세비용 ÷ 세전이익 (적자 등으로 못 구하면 22%)"),
-        row("(−) 유형자산 취득", [-x for x in capex_ppe]),
-        row("(−) 무형자산 취득", [-x for x in capex_int]),
-        row("(+) 유형자산 처분", disp),
-        row("FCFF", fcff, "total"),
+        *[dict(r) for r in common],
+        row("FCFF", total(net_income, int_after, *common_values), "total"),
     ]
     b_in, b_out, lease = col("borrow_in"), col("borrow_out"), col("lease_repay")
-    fcfe = [f - io_ - fi + bi - bo - ls if f is not None else None
-            for f, io_, fi, bi, bo, ls in zip(fcff, int_op_after, int_fin, b_in, b_out, lease)]
     fcfe_rows = [
-        row("FCFF", fcff),
-        row("(−) 이자지급액 × (1 − t)", [-x for x in int_op_after], tag=paid_tag,
-            note="FCFF에서 더했던 영업CF 분류 이자를 다시 뺌"),
-        *([row("(−) 이자지급액 (재무CF 분류)", [-x for x in int_fin])] if any(int_fin) else []),
+        row("당기순이익", net_income, note=ni_note),
+        *[dict(r) for r in common],
         row("(+) 차입금 차입·사채 발행", b_in),
-        row("(−) 차입금·사채 상환", [-x for x in b_out]),
-        row("(−) 리스부채 상환", [-x for x in lease]),
-        row("FCFE", fcfe, "total"),
+        row("(−) 차입금·사채 상환", neg(b_out)),
+        row("(−) 리스부채 상환", neg(lease), note="순현금 표에서 리스부채를 차입금으로 보므로 상환에 포함"),
+        row("FCFE", total(net_income, *common_values, b_in, neg(b_out), neg(lease)), "total"),
     ]
 
     def by_name(key):
@@ -1029,8 +1114,8 @@ def build_tables(years: list, figs: dict, natures: dict, quarters: tuple = (), s
         wc_rows.append(row("영업자산 합계" if sign == 1 else "영업부채 합계", list(assets if sign == 1 else liabs), "total"))
     wc = [a - b for a, b in zip(assets, liabs)]
     wc_rows.append(row("운전자본 (영업자산 − 영업부채)", wc, "total"))
-    wc_rows.append(row("운전자본 증감 (직전 열 대비)", [None] + [b - a for a, b in zip(wc, wc[1:])], "sub",
-                       "늘면 그만큼 현금이 묶임 (영업활동현금흐름 감소 요인)"))
+    wc_rows.append(row("운전자본 증감 (직전 열 대비)", wc_change, "sub",
+                       "늘면 그만큼 현금이 묶임 (FCFF·FCFE에서 빼는 값)"))
 
     return [
         {"title": "손익", "rows": income},
@@ -1045,7 +1130,7 @@ def build_tables(years: list, figs: dict, natures: dict, quarters: tuple = (), s
 # ---------------------------------------------------------------- 실행
 
 CF_KEYS = ("cfo", "capex_ppe", "capex_intangible", "ppe_disposal", "interest_paid_op", "interest_paid_fin",
-           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay")
+           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay", "dep_amort")
 
 
 class CumulativeStatement(Statement):
@@ -1066,7 +1151,7 @@ def to_quarterly_cash_flow(figs: dict, q: str, st: Statement, prev_q):
         pass
     elif prev_q and "_cf_cum" in figs[prev_q]:
         for k in CF_KEYS:
-            figs[q][k] = (cum[k] or 0) - (figs[prev_q]["_cf_cum"][k] or 0)
+            figs[q][k] = quarter_value(k, cum, figs[prev_q]["_cf_cum"])
     else:
         figs[q]["cf_missing"] = True
     ytd = year_figures(CumulativeStatement(st.rows))
@@ -1164,6 +1249,7 @@ def build_kr(key: str, company: dict) -> dict:
     periods = [(y, y, "11011", reports[y]) for y in years] + [(q, base_year + 1, code, rc) for q, code, rc in quarters]
     figs, natures, basis, sources, segments = {}, {}, {}, {}, {}
     prev_q, seg_cum, prev_q_seg = None, {}, None
+    dep_cum = None  # 분기 감가상각비의 연초 누적
     nat_cum, exp_cum, prev_q_nat = {}, {}, None  # 분기 성격별 비용: 연초부터 누적값 / 누적 매출원가+판관비
     # 상장 전이라 재무제표가 없는 앞쪽 연도는 건너뛴다 (와이씨 2016)
     while len(years) > 1:
@@ -1189,9 +1275,16 @@ def build_kr(key: str, company: dict) -> dict:
                     rows = [r for r in rows if r.get("sj_div") != "BS"] + bs
                     print(f"  {y} 재무상태표 금액 없음 -> 다음 보고서({nxt[2]})의 전기말 금액 사용")
         figs[y] = year_figures(Statement(rows))
+        doc = _safe_document(key, rcept_no)
+        note_dep = cash_note_depreciation(doc, basis[y]) if doc else None
+        if note_dep and 0 < note_dep < (figs[y]["revenue"] or 0) * 1e-4:
+            note_dep *= 1000  # 표에 '단위: 원'이라고 적혀 있지만 실제 숫자는 천원인 경우 (덕산하이메탈 2018)
+        # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
+        figs[y]["dep_amort"] = max(figs[y]["dep_amort"] or 0, note_dep or 0) or None
         if reprt_code == "11011":
             prior = PriorStatement(rows)
             figs[y]["prior_equity"] = owner_equity(prior)
+            figs[y]["prior_wc"] = year_figures(prior)["wc"]
             figs[y]["prior_revenue"] = prior.find(IS, ("Revenue",), ("매출액", "수익", "영업수익", "매출", "매출수익"))
             figs[y]["prior_net_income_owner"] = owner_net_income(prior)
             figs[y]["_owner_equity"] = owner_equity(Statement(rows))
@@ -1267,6 +1360,14 @@ def build_kr(key: str, company: dict) -> dict:
             else:
                 nat_cum[y] = natures[y] if y.startswith("1Q") else None
             prev_q_nat = y
+        # 성격별 비용 주석의 상각비(분기는 이미 3개월 값)도 같이 본다
+        nature_dep = sum(v for k, v in natures[y] or [] if is_depreciation(k))
+        figs[y]["dep_amort"] = max(figs[y]["dep_amort"] or 0, nature_dep) or None
+        if reprt_code != "11011" and figs[y]["_cf_cum"]["dep_amort"] is None and figs[y]["dep_amort"]:
+            # 다음 분기에서 누적 차분을 할 수 있게 연초 누적을 채워 둔다
+            before = 0 if y.startswith("1Q") else dep_cum
+            figs[y]["_cf_cum"]["dep_amort"] = before + figs[y]["dep_amort"] if before is not None else None
+        dep_cum = figs[y]["_cf_cum"]["dep_amort"] if reprt_code != "11011" else None
         status = "주석 없음" if not natures[y] else "일치" if abs(n_sum - expected) <= max(expected * 0.005, 2_000_000) else "불일치"
         print(f"  {y:>4} {basis[y]}  매출 {figs[y]['revenue']:,}  성격별비용 {status} ({n_sum:,} vs {expected:,})")
 
@@ -1326,8 +1427,7 @@ def build_kr(key: str, company: dict) -> dict:
             "ROE·PBR은 직전연도 말 지배주주자본, PER은 직전연도 말 시가총액 ÷ 해당 연도 지배주주순이익. "
             "성장률은 해당 연도 보고서의 전기 비교 수치 대비.",
             "운전자본 = (매출채권 + 계약자산 + 재고자산 + 기타유동자산) − (매입채무 + 계약부채 + 기타유동부채), 기말 잔액 기준.",
-            "FCFF = 영업활동현금흐름 + 이자지급액(영업분류)×(1−t) − 유·무형자산 취득 + 유형자산 처분.",
-            "FCFE = FCFF − 이자지급액×(1−t) − 이자지급액(재무분류) + 차입 − 상환 − 리스부채 상환.",
+            *FCF_NOTES,
         ],
     }
 
@@ -1404,6 +1504,12 @@ def has_legacy_manual_rows(data: dict) -> bool:
                for t in data.get("tables", []) for r in t.get("rows", []))
 
 
+def has_old_fcf(data: dict) -> bool:
+    """FCFF 표가 예전 식(영업활동현금흐름에서 출발)인가. 공시가 안 바뀌었어도 순이익 식으로 다시 만든다."""
+    return any(t.get("title") == "FCFF" and t.get("rows") and t["rows"][0]["label"] != "당기순이익"
+               for t in data.get("tables", []))
+
+
 def main() -> int:
     with open(COMPANIES_CSV, encoding="utf-8-sig") as f:
         companies = [r for r in csv.DictReader(f) if r.get("code")]
@@ -1437,6 +1543,8 @@ def main() -> int:
             stored = old_data.get("source_key")
             if has_legacy_manual_rows(old_data):
                 return c, fkey, False, "  예전 수동 부문 행 정리 -> 다시 만듦"
+            if has_old_fcf(old_data):
+                return c, fkey, False, "  예전 FCFF·FCFE 계산식 -> 순이익 기준으로 다시 만듦"
             if fkey is None:
                 # 날짜 기준으로 매일 한 번 다시 만든다(파일 시각 기준 age<1일 때 다음 배치에서 건너뛰는 문제 방지)
                 unchanged = old_data.get("updated_at") == datetime.date.today().isoformat()

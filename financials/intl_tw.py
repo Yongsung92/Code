@@ -89,6 +89,7 @@ def income(d: dict) -> dict:
         "op_income": _pick(d, r"營業利益（損失）"),
         "fin_income": _pick(d, r"利息收入", default=0),
         "fin_cost": abs(_pick(d, r"財務成本淨額", r"財務成本", default=0)),
+        "interest_expense": abs(_pick(d, r"財務成本淨額", r"財務成本", default=0)),
         "other_income": _sum(d, r"其他收入", r"其他利益及損失淨額"),
         "equity_method": _pick(d, r"採用權益法認列之關聯企業及合資損益之份額淨額", r"採用權益法認列之關聯企業及合資損益之份額", default=0),
         "pretax": _pick(d, r"稅前淨利（淨損）", r"繼續營業單位稅前淨利（淨損）"),
@@ -147,6 +148,8 @@ def cashflow(res: dict) -> dict:
             v["cfo"] = a
         elif name == "取得不動產、廠房及設備":
             v["capex_ppe"] += abs(a)
+        elif section == "op" and re.fullmatch(r"(折舊|攤銷|折舊及攤銷|各項攤提)(費用)?", name):
+            v["dep_amort"] += abs(a)
         elif name == "取得無形資產":
             v["capex_intangible"] += abs(a)
         elif name == "處分不動產、廠房及設備":
