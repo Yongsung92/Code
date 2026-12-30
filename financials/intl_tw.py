@@ -1,7 +1,7 @@
 """
 대만 상장사 실적: 공개정보관측소(MOPS, mops.twse.com.tw) JSON API.
   t164sb04 손익계산서 / t164sb03 재무상태표 / t164sb05 현금흐름표 (연결, 단위 천 대만달러)
-연간 = 각 연도 4분기(年度) 보고서, 분기 = 올해 1~3분기 보고서.
+연간 = 각 연도 4분기(年度) 보고서, 분기 = 올해와 2025년 이후 지난 연도의 1~3분기 보고서.
 손익계산서 분기 보고서의 첫 열은 그 분기 3개월 값, 현금흐름표는 연초 누적이다.
 """
 import datetime
@@ -12,6 +12,7 @@ import time
 
 import requests
 
+import fetch_financials as ff
 import intl_common
 
 API = "https://mops.twse.com.tw/mops/api/"
@@ -168,10 +169,26 @@ def cashflow(res: dict) -> dict:
     return v
 
 
+def _quarters(co: str, y: int) -> tuple:
+    """(y년 1~3분기 목록, 3분기 누적 손익). 아직 공시 전인 분기에서 멈춘다."""
+    quarters, ytd = [], {}
+    for s in (1, 2, 3):
+        is_, bs, cf = _api("t164sb04", co, y, s), _api("t164sb03", co, y, s), _api("t164sb05", co, y, s)
+        if not is_.get("reportList"):
+            break
+        v = {**income(_rows(is_, 1)), **balance(_rows(bs, 1)), **cashflow(cf)}
+        ytd = income(_rows(is_, 5))  # 2ㆍ3분기 보고서 열: 당기 3개월 | 전년 3개월 | 당기 누적 | 전년 누적 (금액ㆍ비율 두 칸씩)
+        end = {1: "03-31", 2: "06-30", 3: "09-30"}[s]
+        url = next((u["url"] for u in is_.get("urlList") or [] if "t164sb01" in u["url"]), "")
+        quarters.append({"label": f"{s}Q{y % 100:02d}", "end": f"{y}-{end}", "source": url, "values": v, "cum": True})
+        print(f"  {s}Q{y % 100:02d} 매출 {v['revenue'] or 0:,.0f}  영업이익 {v['op_income'] or 0:,.0f}")
+    return quarters, ytd
+
+
 def build_tw(company: dict) -> dict:
     co = company["code"]
     today = datetime.date.today()
-    annual, quarters = [], []
+    annual = []
     for y in range(today.year - YEARS, today.year):
         is_, bs, cf = _api("t164sb04", co, y, 4), _api("t164sb03", co, y, 4), _api("t164sb05", co, y, 4)
         if not is_.get("reportList"):
@@ -181,17 +198,12 @@ def build_tw(company: dict) -> dict:
         url = next((u["url"] for u in is_.get("urlList") or [] if "t164sb01" in u["url"]), "")
         annual.append({"label": str(y), "end": f"{y}-12-31", "source": url, "values": v,
                        "prior_values": {**prior_is, **prior_bs}})
+        if y >= ff.PAST_QUARTER_FROM:
+            past_quarters, ytd = _quarters(co, y)
+            if len(past_quarters) == 3:
+                annual[-1].update(quarters=past_quarters, ytd=ytd, rest=f"4Q{y % 100:02d}")
         print(f"  {y} 매출 {v['revenue']:,.0f}  영업이익 {v['op_income'] or 0:,.0f}  순이익 {v['net_income'] or 0:,.0f}")
-    y = today.year
-    for s in (1, 2, 3):
-        is_, bs, cf = _api("t164sb04", co, y, s), _api("t164sb03", co, y, s), _api("t164sb05", co, y, s)
-        if not is_.get("reportList"):
-            break
-        v = {**income(_rows(is_, 1)), **balance(_rows(bs, 1)), **cashflow(cf)}
-        end = {1: "03-31", 2: "06-30", 3: "09-30"}[s]
-        url = next((u["url"] for u in is_.get("urlList") or [] if "t164sb01" in u["url"]), "")
-        quarters.append({"label": f"{s}Q{y % 100:02d}", "end": f"{y}-{end}", "source": url, "values": v, "cum": True})
-        print(f"  {s}Q{y % 100:02d} 매출 {v['revenue'] or 0:,.0f}  영업이익 {v['op_income'] or 0:,.0f}")
+    quarters, _ = _quarters(co, today.year)
     if not annual:
         raise RuntimeError("MOPS 연간 재무제표 없음")
     suffix = co + ".TW"  # 장외(TPEx) 종목은 .TWO

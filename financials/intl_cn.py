@@ -13,6 +13,7 @@ import time
 
 import requests
 
+import fetch_financials as ff
 import intl_common
 
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "cn")
@@ -172,6 +173,27 @@ IS_FLOW = ("revenue", "cogs", "gross_profit", "selling", "admin", "rnd", "op_inc
            "equity_method", "other_income", "other_expense", "pretax", "net_income", "net_income_owner", "nci_income")
 
 
+def _interim(get, code: str, dates: list) -> tuple:
+    """(분기 목록, 마지막 보고기간까지 누적 값, 그 개월 수). 손익은 누적 -> 직전 보고기간을 빼서 그 기간 값으로."""
+    quarters, prev, prev_m = [], None, 0
+    for d in dates:
+        v = get(code, d)
+        if not v:
+            continue
+        m = int(d[5:7])
+        cum = dict(v)
+        if prev is not None:
+            for k in IS_FLOW:
+                if isinstance(v.get(k), (int, float)) and isinstance(prev.get(k), (int, float)):
+                    v[k] = v[k] - prev[k]
+            v["interest_expense"] = (v.get("interest_expense") or 0) - (prev.get("interest_expense") or 0)
+        gap = m - prev_m
+        label = (f"{m // 3}Q" if gap == 3 else f"{prev_m // 3 + 1}-{m // 3}Q" if prev is not None else "1H" if m == 6 else f"{m // 3}Q")
+        quarters.append({"label": f"{label}{d[2:4]}", "end": d, "source": "", "values": v, "cum": True})
+        prev, prev_m = cum, m
+    return quarters, prev, prev_m
+
+
 def build_cn(company: dict, hk: bool = False) -> dict:
     code = company["code"]
     get = hk_values if hk else a_values
@@ -184,22 +206,13 @@ def build_cn(company: dict, hk: bool = False) -> dict:
             continue
         annual.append({"label": d[:4], "end": d, "source": "", "values": v,
                        **({"prior_values": first_prior} if not annual and first_prior else {})})
+        if int(d[:4]) >= ff.PAST_QUARTER_FROM:
+            past_quarters, ytd, m = _interim(get, code, [f"{d[:4]}-{md}" for md in ("03-31", "06-30", "09-30")])
+            if m in (6, 9):  # 반기만 공시하면 1H + 2H
+                rest = "4Q" if m == 9 else "2H" if len(past_quarters) == 1 else "3-4Q"
+                annual[-1].update(quarters=past_quarters, ytd=ytd, rest=rest + d[2:4])
         print(f"  {d[:4]} 매출 {v['revenue'] or 0:,.0f}  영업이익 {v['op_income'] or 0:,.0f}  순이익 {v['net_income'] or 0:,.0f}")
-    quarters, prev, prev_m = [], None, 0
-    for d in int_dates:
-        v = get(code, d)
-        if not v:
-            continue
-        m = int(d[5:7])
-        cum = dict(v)
-        if prev is not None:  # 손익은 누적 -> 직전 보고기간을 빼서 그 기간 값으로
-            for k in IS_FLOW:
-                if isinstance(v.get(k), (int, float)) and isinstance(prev.get(k), (int, float)):
-                    v[k] = v[k] - prev[k]
-        gap = m - prev_m
-        label = (f"{m // 3}Q" if gap == 3 else f"{prev_m // 3 + 1}-{m // 3}Q" if prev is not None else "1H" if m == 6 else f"{m // 3}Q")
-        quarters.append({"label": f"{label}{d[2:4]}", "end": d, "source": "", "values": v, "cum": True})
-        prev, prev_m = cum, m
+    quarters, _, _ = _interim(get, code, int_dates)
     if not annual:
         raise RuntimeError("Eastmoney 연간 재무제표 없음")
     if hk:

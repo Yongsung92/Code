@@ -982,7 +982,29 @@ def _product_value(f, tag: str, end: str, member: str, months: int):
     return None
 
 
-def rpo_table(filings: list, keys: list, ends: dict):
+def fill_fourth_quarter_segments(tables: list, keys: list, past: dict) -> None:
+    """손익 표 부문ㆍ제품 행의 4분기 칸 = 연간 - 1~3분기 합. 부문 합이 매출액과 2% 넘게 다르면 그 칸들을 비운다."""
+    rows = next(t for t in tables if t["title"] == "손익")["rows"]
+    top = next(i for i, r in enumerate(rows) if r["kind"] == "total")
+    seg = []
+    for r in rows[top + 1:]:
+        if r["kind"] not in ("sub", "sub2"):
+            break
+        seg.append(r)
+    for k in [k for k in past if k.startswith("4Q")]:
+        i, year = keys.index(k), keys.index(past[k])
+        qs = [keys.index(f"{n}Q{k[2:]}") for n in (1, 2, 3)]
+        for r in seg:
+            v = r["values"]
+            r["values"][i] = v[year] - sum(v[q] for q in qs) if all(v[j] is not None for j in [year, *qs]) else None
+        total = sum(r["values"][i] for r in seg if r["kind"] == "sub" and r["values"][i] is not None)
+        revenue = rows[top]["values"][i]
+        if revenue is None or abs(total - revenue) > abs(revenue) * 0.02:
+            for r in seg:
+                r["values"][i] = None
+
+
+def rpo_table(filings: list, keys: list, ends: dict, previous: list):
     """잔여이행의무(RPO, 계약됐지만 아직 매출로 인식 안 된 금액) 표. XBRL에 없으면 None.
     MajorCustomersAxis로 상업용(Commercial)만 따로 공시하면(Microsoft) 그 행도 둔다."""
     tag, pct_tag = "RevenueRemainingPerformanceObligation", "RevenueRemainingPerformanceObligationPercentage"
@@ -1012,7 +1034,7 @@ def rpo_table(filings: list, keys: list, ends: dict):
             pct = [instant(k, m, pct_tag) if ends.get(k) else None for k in keys]
             if any(pct):
                 rows.append({"label": "└ 향후 12개월 내 인식 비중", "values": pct, "kind": "ratio", "note": "RPO 중 12개월 안에 매출로 인식될 비중", "tag": ""})
-    growth = [None] + [(b / a - 1) if a and b else None for a, b in zip(total, total[1:])]
+    growth = [b / total[j] - 1 if j is not None and total[j] and b else None for b, j in zip(total, previous)]
     rows.append({"label": "RPO 증감률 (직전 열 대비)", "values": growth, "kind": "ratio", "note": "연간 열은 전년 말 대비, 분기 열은 직전 분기 말 대비", "tag": ""})
     return {"title": "수주잔고 (RPO)", "point_in_time": True, "rows": rows}
 
@@ -1312,42 +1334,120 @@ def build_us(company: dict) -> dict:
         for d in (figs, natures, segments, end_of):
             d.pop(y, None)
         print(f"  {y}: 매출 0 -> 제외")
-    keys = [c["label"] for c in columns]
 
-    # 분기 열: 최근 연차보고서 이후 10-Q (XBRL). 손익은 3개월 값, 현금흐름은 누적에서 직전 분기 누적을 뺀다.
+    # 분기 열: 10-Q(20-F 제출사 중 GFSㆍArm은 6-K에 분기 XBRL을 붙인다). 손익은 3개월 값, 현금흐름은 누적에서 직전 분기 누적을 뺀다.
     fy_end = last
-    q_latest = {}
-    for f in sorted((f for f in subs if f["form"] in ("10-Q", "10-Q/A") and f["xbrl"]
-                     and f["report_date"] > fy_end.isoformat()), key=lambda f: f["date"]):
-        q_latest[f["report_date"]] = f
-    qfilings = [Filing(cik, f) for _, f in sorted(q_latest.items())]
-    allf = filings + qfilings
-    qkeys, prev_ytd, prev_months, cf_blank = (), None, 0, set()
-    for qf in qfilings:
-        end = qf.period_end
-        months = round((datetime.date.fromisoformat(end) - fy_end).days / 30.44)
-        if months not in (3, 6, 9) or (months != prev_months + 3 and not (q_only and prev_ytd is None)):
-            break  # 분기가 빠지면 차분을 못 하므로 거기서 멈춘다
-        k = f"{months // 3}Q{(int(fy_label(fy_end.isoformat())) + 1) % 100:02d}"  # 1월 초 기말이면 그 전년도가 회계연도
-        f3 = year_figures(allf, end, 3)
-        ytd = f3 if months == 3 else year_figures(allf, end, months)
-        for key in CF_KEYS:
-            # 상장 첫 분기가 2분기 이후면(SpaceX) 직전 누적이 없어 3개월 현금흐름을 못 구한다 -> 비움
-            if prev_ytd is None:
-                f3[key] = 0 if months > 3 else ytd.get(key) if key == "dep_amort" else ytd.get(key) or 0
-            else:
-                f3[key] = ff.quarter_value(key, ytd, prev_ytd)
-        if prev_ytd is None and months > 3:
-            cf_blank.add(k)  # 표를 만든 뒤 현금흐름 칸을 비운다
-        f3["tax_rate"], f3["tax_rate_is_default"] = ytd["tax_rate"], ytd["tax_rate_is_default"]  # 연초 누적 손익 기준
-        figs[k], natures[k] = f3, None
-        segments[k] = segment_revenue(allf, end, f3["revenue"], 3)
-        columns.append({"label": k, "basis": "연결", "source": qf.url, "kind": "quarter", "_end": end})
-        q_months[k] = 3
-        keys.append(k)
-        qkeys += (k,)
-        prev_ytd, prev_months = ytd, months
-        print(f"  {k} {qf.form} 매출 {f3['revenue'] or 0:,.0f}  부문 {len(segments[k]) if segments[k] else '없음'}")
+    q_subs = {}
+    for f in subs:
+        if f["xbrl"] and f["form"] in ("10-Q", "10-Q/A", "6-K"):
+            q_subs.setdefault(f["report_date"], []).append(f)
+    parsed = {}
+
+    def quarter_filing(day: str):
+        """그 분기 보고서. 정정본이 재무제표 없이 표지만 고쳤을 수 있어 매출 태그가 있는 최신 것을 쓴다."""
+        if day not in parsed:
+            parsed[day] = None
+            for f in sorted(q_subs[day], key=lambda f: f["date"], reverse=True):
+                try:
+                    F = Filing(cik, f)
+                except StopIteration:
+                    continue
+                if any(_period(per, day, 3) for tag in REVENUE_TAGS for per in F.facts.get(tag, {})):
+                    parsed[day] = F
+                    break
+        return parsed[day]
+
+    def quarter_ends(start: datetime.date, before: str = "9999") -> list:
+        """start(직전 회계연도 말) 뒤 3ㆍ6ㆍ9개월 보고서의 [(개월, 기말일)]. 기말이 달력과 며칠 어긋나는 6-K 수시 공시는 뺀다."""
+        found = {}
+        for day in sorted(q_subs):
+            if not start.isoformat() < day < before:
+                continue
+            days = (datetime.date.fromisoformat(day) - start).days
+            m = round(days / 30.44)
+            if m in (3, 6, 9) and abs(days - m * 30.44) <= 12 and m not in found and quarter_filing(day):
+                found[m] = day
+        return sorted(found.items())
+
+    past, keys, qkeys, cf_blank = {}, [], (), set()
+    prev_end = {}  # 분기 열을 만들 연도 -> 직전 회계연도 말
+    for y in end_of:
+        if int(y) >= ff.PAST_QUARTER_FROM:
+            prev_end[y] = datetime.date.fromisoformat(Facts(filings, end_of[y]).prior_end())
+    past_ends = {y: quarter_ends(start, end_of[y]) for y, start in prev_end.items()}
+    now_ends = quarter_ends(fy_end)
+    allf = sorted(filings + [f for f in parsed.values() if f], key=lambda f: f.period_end)
+    # 그 해 분기보고서가 없으면(중간에 상장 등) 이듬해 분기보고서의 전년 동기 비교 수치로 채운다 (재무상태표는 없어 빈다)
+    for y, start in prev_end.items():
+        have = dict(past_ends[y])
+        for f in allf:
+            for tag in REVENUE_TAGS:
+                for per in f.facts.get(tag, {}):
+                    if isinstance(per, tuple) and _period(per, per[1], 3) and start.isoformat() < per[1] < end_of[y]:
+                        days = (datetime.date.fromisoformat(per[1]) - start).days
+                        m = round(days / 30.44)
+                        if m in (3, 6, 9) and abs(days - m * 30.44) <= 12:
+                            have.setdefault(m, per[1])
+        past_ends[y] = sorted(have.items())
+
+    def add_quarters(quarter_list: list, fy: str, parent: str = None):
+        """한 회계연도의 분기 열을 붙이고 (마지막 분기 개월 수, 누적 값)을 돌려준다."""
+        nonlocal qkeys
+        prev_ytd, prev_months = None, 0
+        for months, end in quarter_list:
+            if months != prev_months + 3 and not (q_only and prev_ytd is None):
+                break  # 분기가 빠지면 차분을 못 하므로 거기서 멈춘다
+            k = f"{months // 3}Q{int(fy) % 100:02d}"
+            f3 = year_figures(allf, end, 3)
+            ytd = f3 if months == 3 else year_figures(allf, end, months)
+            f3["_ytd_cf"] = {key: ytd.get(key) for key in CF_KEYS}
+            for key in CF_KEYS:
+                # 상장 첫 분기가 2분기 이후면(SpaceX) 직전 누적이 없어 3개월 현금흐름을 못 구한다 -> 비움
+                if prev_ytd is None:
+                    f3[key] = 0 if months > 3 else ytd.get(key) if key == "dep_amort" else ytd.get(key) or 0
+                else:
+                    f3[key] = ff.quarter_value(key, f3["_ytd_cf"], prev_ytd)
+            if prev_ytd is None and months > 3:
+                cf_blank.add(k)  # 표를 만든 뒤 현금흐름 칸을 비운다
+            if ytd["cfo"] is None:  # 비교 수치만 있는 분기 등 현금흐름표가 없으면 0이 아니라 빈칸
+                cf_blank.add(k)
+            f3["tax_rate"], f3["tax_rate_is_default"] = ytd["tax_rate"], ytd["tax_rate_is_default"]  # 연초 누적 손익 기준
+            figs[k], natures[k] = f3, None
+            segments[k] = segment_revenue(allf, end, f3["revenue"], 3)
+            own = parsed.get(end)
+            src = own or next(f for f in allf if f.period_end > end)
+            columns.append({"label": k, "basis": "연결" + ("" if own else "·비교"), "source": src.url, "kind": "quarter", "_end": end,
+                            **({"parent": parent} if parent else {})})
+            q_months[k] = 3
+            keys.append(k)
+            qkeys += (k,)
+            if parent:
+                past[k] = parent
+            prev_ytd, prev_months = f3["_ytd_cf"], months
+            last_ytd = ytd
+            print(f"  {k} {src.form} 매출 {f3['revenue'] or 0:,.0f}  부문 {len(segments[k]) if segments[k] else '없음'}")
+        if parent and prev_months == 9:  # 4분기 = 연간 - 3분기 누적
+            k = f"4Q{int(fy) % 100:02d}"
+            figs[k] = ff.fourth_quarter(figs[parent], last_ytd, prev_ytd)
+            natures[k] = segments[k] = None  # 부문 매출은 표를 만든 뒤 연간 - 1~3분기로 채운다
+            if f"3Q{k[2:]}" in cf_blank:
+                cf_blank.add(k)
+            columns.append({"label": k, "basis": "연결", "source": next(c["source"] for c in columns if c["label"] == parent),
+                            "kind": "quarter", "_end": end_of[parent], "parent": parent})
+            q_months[k] = 3
+            keys.append(k)
+            qkeys += (k,)
+            past[k] = parent
+            print(f"  {k} (연간 - 3분기 누적) 매출 {figs[k]['revenue'] or 0:,.0f}")
+
+    annual_columns, columns = columns, []
+    for c in annual_columns:
+        columns.append(c)
+        keys.append(c["label"])
+        if c["label"] in past_ends:
+            add_quarters(past_ends[c["label"]], c["label"], c["label"])
+    add_quarters(now_ends, str(int(fy_label(fy_end.isoformat())) + 1))  # 1월 초 기말이면 그 전년도가 회계연도
+    qfilings = [parsed[end] for _, end in now_ends]
 
     interim = None if qfilings or not filings else latest_interim(cik, subs, filings[-1].period_end)
     if interim:
@@ -1359,7 +1459,7 @@ def build_us(company: dict) -> dict:
         print(f"  {k} 부문 매출 " + (", ".join(f"{n} {v:,.0f}" for _, n, v in segments[k]) if segments[k] else "없음"))
         columns.append({"label": k, "basis": "연결", "span": f"{interim['months']}개월", "source": interim["url"], "kind": "quarter"})
         keys.append(k)
-        qkeys = (k,)
+        qkeys += (k,)
         print(f"  {k} 6-K 보도자료 매출 {figs[k]['revenue']:,.0f}")
 
     currency = (filings or qfilings)[-1].currency or "USD"
@@ -1417,14 +1517,15 @@ def build_us(company: dict) -> dict:
             segments[k] = [(s_, canon.get(norm(n), n), v) for s_, n, v in segments[k]]
     price_unit = (market_cap or {}).get("currency") or currency
     tables = [ff.valuation_table(keys, figs, qkeys, price_unit)] + ff.build_tables(keys, figs, natures, qkeys, segments,
-        "XBRL 사업부문(Operating segments) 매출. 부문 공시가 없으면 제품·서비스별 매출. 6-K 중간기는 보도자료 본문 수치(0.1백만 반올림)")
+        "XBRL 사업부문(Operating segments) 매출. 부문 공시가 없으면 제품·서비스별 매출. 6-K 중간기는 보도자료 본문 수치(0.1백만 반올림)", past)
     _adjust_tables(tables[1:], keys, figs, qkeys[0] if qkeys else None)
     q_end = {c["label"]: c.get("_end") for c in columns}
     add_product_rows(tables, ticker, allf, [k for k in keys if q_end.get(k)], q_end, q_months, keys)
     add_split_rows(tables, ticker, allf, keys, q_end, q_months)
     tidy_segment_rows(tables, ticker)
     replace_segment_rows(tables, ticker, allf, keys, q_end, q_months)
-    rpo = rpo_table(allf, keys, q_end)
+    fill_fourth_quarter_segments(tables, keys, past)
+    rpo = rpo_table(allf, keys, q_end, ff.previous_columns(keys, qkeys, past))
     if rpo:
         i = next((n for n, t in enumerate(tables) if t["title"] == "손익"), 0)
         tables.insert(i + 1, rpo)
@@ -1456,8 +1557,9 @@ def build_us(company: dict) -> dict:
         "차입금 = XBRL 차입금 계정(차입처별 공시가 있으면 차입처별) + 리스부채(US-GAAP은 운용·금융리스 부채 합계). "
         "워런트, 파생상품, 주식으로 결제하는 의무는 '기타 금융부채'로 따로 표시하고 순현금에는 넣지 않음.",
         "운전자본의 매출채권은 기타채권(주주 대여금 등 금융성 채권)을 뺀 금액.",
+        *([ff.PAST_QUARTER_NOTE] if past else []),
         *(["분기 열(1Q·2Q·3Q)은 10-Q XBRL의 3개월 값, 순현금·운전자본은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함. "
-           "분기 세율 t는 연초 누적 손익 기준."] if qfilings else []),
+           "분기 세율 t는 연초 누적 손익 기준."] if qkeys and not interim else []),
         *ff.FCF_NOTES,
     ]
     if interim:
