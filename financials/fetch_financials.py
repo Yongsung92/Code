@@ -914,7 +914,7 @@ FLOW_KEYS = ("revenue", "cogs", "gross_profit", "op_income", "net_income", "net_
              "discontinued", "fin_income", "fin_cost", "other_income", "other_expense", "equity_method", "interest_expense")
 
 
-PAST_QUARTER_NOTE = "분기 열은 최근 5개까지 표시. 4Q = 연간 − 3분기 누적 (4분기만 따로 공시하지 않음), 세율은 연간 기준."
+PAST_QUARTER_NOTE = "4Q = 연간 − 3분기 누적 (4분기만 따로 공시하지 않음), 세율은 연간 기준."
 
 
 def fourth_quarter(annual: dict, ytd: dict, cf_cum: dict) -> dict:
