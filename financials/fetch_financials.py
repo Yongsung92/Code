@@ -44,7 +44,7 @@ MANIFEST = os.path.join(BASE_DIR, "manifest.json")
 API = "https://opendart.fss.or.kr/api"
 YEARS = 10
 PAST_QUARTER_FROM = 2025  # 이 연도부터는 연간이 끝난 뒤에도 1Q~4Q 열을 남긴다 (대시보드에서 연도를 누르면 펼쳐짐)
-LAYOUT = 2  # 표 구성 버전. 올리면 공시가 안 바뀐 기업도 다음 배치에서 한 번 다시 만든다 (2: 지난 연도 분기 열)
+LAYOUT = 3  # 표 구성 버전. 올리면 공시가 안 바뀐 기업도 다음 배치에서 한 번 다시 만든다 (2: 지난 연도 분기 열, 3: 6-K 보도자료 분기 열)
 DEFAULT_TAX_RATE = 0.22  # 유효세율을 못 구할 때(적자 등) 쓰는 값
 
 sys.modules.setdefault("fetch_financials", sys.modules[__name__])  # edgar.py가 이 모듈을 다시 import하지 않게
@@ -1695,7 +1695,7 @@ def main() -> int:
             if has_old_fcf(old_data):
                 return c, fkey, False, "  예전 FCFF·FCFE 계산식 -> 순이익 기준으로 다시 만듦"
             if old_data.get("layout") != LAYOUT:
-                return c, fkey, False, "  표 구성이 바뀜(지난 연도 분기 열) -> 다시 만듦"
+                return c, fkey, False, "  표 구성이 바뀜 -> 다시 만듦"
             if fkey is None:
                 # 날짜 기준으로 매일 한 번 다시 만든다(파일 시각 기준 age<1일 때 다음 배치에서 건너뛰는 문제 방지)
                 unchanged = old_data.get("updated_at") == datetime.date.today().isoformat()
