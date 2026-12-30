@@ -5856,7 +5856,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "AI바이오",
+   "segment": "연구장비",
    "name": "프로티나",
    "country": "한국",
    "ticker": "468530",
@@ -5879,7 +5879,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "AI바이오",
+   "segment": "연구장비",
    "name": "레비티",
    "country": "미국",
    "ticker": "RVTY",
@@ -5902,7 +5902,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "AI바이오",
+   "segment": "연구장비",
    "name": "큐리오시스",
    "country": "한국",
    "ticker": "494120",
@@ -5925,7 +5925,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "AI바이오",
+   "segment": "의료서비스",
    "name": "DaVita",
    "country": "미국",
    "ticker": "DVA",
