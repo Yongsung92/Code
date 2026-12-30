@@ -370,31 +370,36 @@ def cash_note_depreciation(doc: str, basis: str):
     return None
 
 
-def note_interest_expense(doc: str, basis: str):
-    """금융상품 범주별 순손익 주석의 이자비용(금융부채 + 리스부채) -> (3개월, 연초 누적) 원. 못 찾으면 None.
-    1분기ㆍ사업보고서는 금액이 한 칸이라 두 값이 같다. 당기 표가 전기 표보다 먼저 나온다."""
+def note_interest_expense(doc: str, basis: str) -> list:
+    """금융상품 범주별 순손익 주석의 이자비용(금융부채 + 리스부채) -> [당기 (3개월, 연초 누적), 전기 (3개월, 연초 누적)] 원.
+    못 찾은 것은 빠진다. 1분기ㆍ사업보고서는 금액이 한 칸이라 두 값이 같다. 당기 표가 전기 표보다 먼저 나온다."""
     a, b = _note_section(doc, basis)
+    out = []
     if a is None:
-        return None
+        return out
     unit_pat = r"단위\s*[:：]?\s*(백만원|천원|원)"
     text = lambda html: re.sub(r"<[^>]+>", " ", html)
     for tm in re.finditer(r"<TABLE.*?</TABLE>", doc[a:b], re.S):
-        if "이자비용" not in tm.group() or "금융부채" not in tm.group():
+        flat = re.sub(r"\s", "", text(tm.group()))
+        if "이자비용" not in flat or not re.search(r"상각후원가[^|]{0,12}금융부채", flat):
             continue
-        found = {}
+        found = []
         for tr in BeautifulSoup(tm.group(), "html.parser").find_all("tr"):
             cells = [_clean(c.get_text(" ", strip=True)) for c in _cells(tr)]
             at = max((k for k, c in enumerate(cells) if c not in ("", "-") and _num_cell(c) is None), default=-1)
             label = re.sub(r"\s", "", cells[at]) if at >= 0 else ""
             values = [abs(_num_cell(c)) for c in cells[at + 1:] if _num_cell(c) is not None]
-            if re.search(r"(금융부채|리스부채).*이자비용$", label) and len(values) in (1, 2) and label not in found:
-                found[label] = (values[0], values[-1])
-        if any("상각후원가" in x for x in found):
+            # '상각후원가로 측정하는 금융부채의 이자비용', 또는 앞 칸에 '금융부채 | 이자비용'ㆍ'기타 | 이자비용'(리스)으로 나눠 적은 행
+            if re.search(r"(^|(금융부채|리스부채).*)이자비용$", label) and len(values) in (1, 2):
+                found.append((values[0], values[-1]))
+        if found:
             before = text(doc[max(a, a + tm.start() - 3000):a + tm.start()])
             units = re.findall(unit_pat, before + text(tm.group()[:3000])) or re.findall(unit_pat, text(doc[a:a + tm.start()]))
             scale = {"백만원": 1_000_000, "천원": 1000, "원": 1}[units[-1] if units else "원"]
-            return tuple(sum(v[i] for v in found.values()) * scale for i in (0, 1))
-    return None
+            out.append(tuple(sum(v[i] for v in found) * scale for i in (0, 1)))
+            if len(out) == 2:
+                break
+    return out
 
 
 def use_note_interest(figs: dict, ytd9: dict, notes: dict) -> list:
@@ -892,8 +897,11 @@ def year_figures(st: Statement) -> dict:
         else:
             proceeds += abs(amt)
     v["borrow_in"], v["borrow_out"] = proceeds, repay
-    v["lease_repay"] = sum(abs(a) for _, a in st.matching(CF, lambda n, _: "리스" in n and "상환" in n
-                                                     or "리스부채의지급" in n and "이자" not in n))
+    lease = st.matching(CF, lambda n, _: "리스" in n and "상환" in n)
+    if not lease:  # '리스부채의 지급'ㆍ'리스부채의 감소'처럼 상환이라는 말이 없는 회사 (상환 행이 따로 있으면 겹치지 않게 그것만 쓴다)
+        lease = st.matching(CF, lambda n, aid: "이자" not in n and (
+            re.search(r"리스부채.*(지급|감소)", n) or re.search(r"PaymentsOf\w*LeaseLiabilities", aid)))
+    v["lease_repay"] = sum(abs(a) for _, a in lease)
 
     # 재무상태표 (순현금)
     BS = ("BS",)
@@ -1251,12 +1259,16 @@ def to_quarterly_cash_flow(figs: dict, q: str, st: Statement, prev_q):
     직전 분기 보고서가 없으면(1Q 제외) 3개월 값을 구할 수 없어 비운다.
     세율은 분기 하나만 보면 들쭉날쭉하므로(적자 분기 등) 연초 누적 손익으로 구한다."""
     cum = {k: figs[q][k] for k in CF_KEYS}
+    if prev_q and not cum["lease_repay"] and (figs[prev_q].get("_cf_cum") or {}).get("lease_repay"):
+        cum["lease_repay"] = None  # 누적 금액이 빈 보고서 (케이씨텍 2Q25) -> 0이 아니라 모르는 값
     figs[q]["_cf_cum"] = cum
     if q.startswith("1Q"):
         pass
     elif prev_q and "_cf_cum" in figs[prev_q]:
         for k in CF_KEYS:
             figs[q][k] = quarter_value(k, cum, figs[prev_q]["_cf_cum"])
+        if cum["lease_repay"] is None or figs[prev_q]["_cf_cum"]["lease_repay"] is None:
+            figs[q]["lease_repay"] = None
     else:
         figs[q]["cf_missing"] = True
     ytd = year_figures(CumulativeStatement(st.rows))
@@ -1390,7 +1402,7 @@ def build_kr(key: str, company: dict) -> dict:
     prev_q, seg_cum, prev_q_seg = None, {}, None
     dep_cum = None  # 분기 감가상각비의 연초 누적
     prior_quarter = {}  # 이듬해 분기보고서에 실린 전년 동기 손익 (재작성된 분기를 바로잡을 때 씀)
-    note_int = {}  # 주석의 이자비용 (3개월, 연초 누적)
+    note_int, note_prior = {}, {}  # 주석의 이자비용 (3개월, 연초 누적): 그 기간 보고서 / 이듬해 보고서의 전기 표
     ytd9 = {}  # 3분기보고서의 연초 누적 손익 (4분기 = 연간 - 누적)
     nat_cum, exp_cum, prev_q_nat = {}, {}, None  # 분기 성격별 비용: 연초부터 누적값 / 누적 매출원가+판관비
     # 상장 전이라 재무제표가 없는 앞쪽 연도는 건너뛴다 (와이씨 2016)
@@ -1430,7 +1442,11 @@ def build_kr(key: str, company: dict) -> dict:
         figs[y] = year_figures(Statement(rows))
         doc = _safe_document(key, rcept_no)
         note_dep = cash_note_depreciation(doc, basis[y]) if doc else None
-        note_int[y] = note_interest_expense(doc, basis[y]) if doc else None
+        notes = note_interest_expense(doc, basis[y]) if doc else []
+        if notes:
+            note_int[y] = notes[0]
+        if len(notes) == 2:  # 전기 표: 작년 보고서는 표 모양이 달라 못 읽는 회사(에스디바이오센서 2025 분기)를 채운다
+            note_prior[y - 1 if isinstance(y, int) else f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = notes[1]
         if note_dep and 0 < note_dep < (figs[y]["revenue"] or 0) * 1e-4:
             note_dep *= 1000  # 표에 '단위: 원'이라고 적혀 있지만 실제 숫자는 천원인 경우 (덕산하이메탈 2018)
         # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
@@ -1529,7 +1545,7 @@ def build_kr(key: str, company: dict) -> dict:
         status = "주석 없음" if not natures[y] else "일치" if abs(n_sum - expected) <= max(expected * 0.005, 2_000_000) else "불일치"
         print(f"  {y:>4} {basis[y]}  매출 {figs[y]['revenue']:,}  성격별비용 {status} ({n_sum:,} vs {expected:,})")
 
-    changed = use_note_interest(figs, ytd9, note_int)
+    changed = use_note_interest(figs, ytd9, {**note_int, **{k: v for k, v in note_prior.items() if not isinstance(k, int) or k not in note_int}})
     if changed:
         print("  이자비용: 현금 이자지급액의 분기 값이 음수 -> 주석의 이자비용으로 바꿈 ("
               + ", ".join(f"{k} {interest_cost(figs[k]):,}" for k in changed) + ")")
