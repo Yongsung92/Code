@@ -815,7 +815,7 @@ def segment_rows(years: list, segments: dict, source_note: str = "사업보고�
             if top not in order:
                 order.append(top)
             label = _clean(seg or name)
-            if len(top) <= 6 and re.fullmatch(r"[가-힣 ]+", label) and re.search(r"(^| )[가-힣]( |$)", label):
+            if len(top) <= 6 and re.fullmatch(r"[가-힣 ]+", label) and any(len(w) == 1 and w not in "및등외칩" for w in label.split()):
                 label = label.replace(" ", "")  # '해 양플 랜 트', '엔 진 기 계'
             names.setdefault(top, top if len(top) <= 3 else label)  # '기 타' -> '기타'
             aliases.setdefault(top, set()).add(label)
