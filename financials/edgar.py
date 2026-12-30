@@ -448,9 +448,16 @@ def dep_amort(F: Facts):
     total = largest("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization",
                     "DepreciationAmortizationAndOther", "DepreciationAmortizationAndImpairment",  # MicrosoftㆍTesla
                     "AdjustmentsForDepreciationAndAmortisationExpense", "DepreciationAndAmortisationExpense")
-    # AMDㆍMarvell: 인수 무형자산상각을 뺀 나머지를 OtherDepreciationAndAmortization으로 공시
-    parts = (largest("Depreciation", "OtherDepreciationAndAmortization", "AdjustmentsForDepreciationExpense", "DepreciationExpense")
-             + largest("AmortizationOfIntangibleAssets", "AdjustmentForAmortization", "AdjustmentsForAmortisationExpense"))
+    dep = largest("Depreciation", "AdjustmentsForDepreciationExpense", "DepreciationExpense")
+    amort = largest("AmortizationOfIntangibleAssets", "AdjustmentForAmortization", "AdjustmentsForAmortisationExpense",
+                    "AmortizationAndImpairmentOfIntangibleAssets", "Amortizationofintangibleandrightofuseassets")  # Broadcom 자체 태그
+    # OtherDepreciationAndAmortization: 무형자산상각보다 크면 합계(AMD 2022~2023), 작으면 인수 무형자산상각을 뺀 나머지(AMD 2024~, Marvell)
+    other = largest("OtherDepreciationAndAmortization")
+    if other > amort:
+        total = max(total, other)
+    else:
+        dep = max(dep, other)
+    parts = dep + amort
     return (parts if parts > total * 1.1 else total) or None
 
 

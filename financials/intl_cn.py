@@ -92,7 +92,8 @@ def a_values(code: str, date: str) -> dict:
         "nci_income": _n(i, "MINORITY_INTEREST"),
         "cfo": c.get("NETCASH_OPERATE"), "capex_ppe": _n(c, "CONSTRUCT_LONG_ASSET"), "ppe_disposal": _n(c, "DISPOSAL_LONG_ASSET"),
         # 감가상각비는 현금흐름표 보충자료에만 있고 보충자료는 반기ㆍ연간에만 공시 (1Qㆍ3Q는 빈칸)
-        "dep_amort": _n(c, "FA_IR_DEPR", "OILGAS_BIOLOGY_DEPR", "IA_AMORTIZE", "LPE_AMORTIZE", "USERIGHT_ASSET_AMORTIZE") or None,
+        "dep_amort": (_n(c, "FA_IR_DEPR") or _n(c, "OILGAS_BIOLOGY_DEPR"))  # 두 칸에 같은 값이 들어온다
+                     + _n(c, "IA_AMORTIZE", "LPE_AMORTIZE", "USERIGHT_ASSET_AMORTIZE") or None,
         "interest_expense": fin_cost,
         "interest_paid_fin": fin_cost,  # 현금흐름표는 이자를 배당과 합쳐 공시 -> 손익 이자비용으로 근사
         "borrow_in": _n(c, "RECEIVE_LOAN_CASH", "ISSUE_BOND"), "borrow_out": _n(c, "PAY_DEBT_CASH"),
