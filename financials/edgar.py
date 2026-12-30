@@ -437,6 +437,23 @@ def debt_items(F: Facts):
             {"단기차입금": ["유동 금융부채"], "장기차입금": ["비유동 금융부채"]}, (cur or 0) + nonc)
 
 
+INTEREST_TAGS = ("InterestExpenseNonoperating", "InterestExpense", "InterestExpenseDebt")
+
+
+def dep_amort(F: Facts):
+    """감가상각비 + 무형자산상각비. 없으면 None. 합계 태그를 쓰되, 합계 태그에 유형자산 감가상각(또는 상각)만 넣은 회사
+    (Nordson: DepreciationDepletionAndAmortization = 무형자산상각만)는 따로 공시한 둘의 합이 10% 넘게 크므로 그 합을 쓴다."""
+    def largest(*tags):
+        return max((abs(x) for x in map(F.dur, tags) if x), default=0)
+    total = largest("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization",
+                    "DepreciationAmortizationAndOther", "DepreciationAmortizationAndImpairment",  # MicrosoftㆍTesla
+                    "AdjustmentsForDepreciationAndAmortisationExpense", "DepreciationAndAmortisationExpense")
+    # AMDㆍMarvell: 인수 무형자산상각을 뺀 나머지를 OtherDepreciationAndAmortization으로 공시
+    parts = (largest("Depreciation", "OtherDepreciationAndAmortization", "AdjustmentsForDepreciationExpense", "DepreciationExpense")
+             + largest("AmortizationOfIntangibleAssets", "AdjustmentForAmortization", "AdjustmentsForAmortisationExpense"))
+    return (parts if parts > total * 1.1 else total) or None
+
+
 def year_figures(filings: list, end: str, months: int = 12) -> dict:
     F = Facts(filings, end, months)
     v = {}
@@ -521,6 +538,9 @@ def year_figures(filings: list, end: str, months: int = 12) -> dict:
     v["lease_repay"] = abs(F.dur("PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities", "FinanceLeasePrincipalPayments",
                                  "RepaymentsOfLongTermCapitalLeaseObligations") or 0)
 
+    v["dep_amort"] = dep_amort(F)
+    v["interest_expense"] = v["fin_cost"] if F.dur("FinanceCosts") is None else F.dur(*INTEREST_TAGS)  # IFRS 금융비용엔 환차손 등이 섞임
+
     # 재무상태표 (그 해 기말 잔액이 없으면 운전자본·순현금 열을 비운다)
     v["bs_missing"] = F.inst("Assets") is None
     v["cash"] = F.inst("CashAndCashEquivalents", "CashAndCashEquivalentsAtCarryingValue",
@@ -596,7 +616,7 @@ INTERIM_LABELS = {  # 키: 정규식 (보도자료 표의 영문 행 이름)
     "cfo": r"^cash (provided by )?\(?used in\)? ?(provided by )?operating|^cash provided by \(used in\) operating",
     "capex": r"^purchases? of intangible assets and property|^purchases? of property", "borrow_in": r"^proceeds from debt",
     "borrow_out": r"^payments? for debt|^repayments? of", "lease_repay": r"^payments? of lease", "interest_paid": r"^interest paid",
-    "interest_recv": r"^interest received",
+    "interest_recv": r"^interest received", "dep_amort": r"^depreciation",
 }
 
 
@@ -779,6 +799,7 @@ def interim_figures(iv: dict, default_rate: float) -> dict:
     v["cfo"] = g("cfo")
     v["capex_combined"], v["capex_ppe"], v["capex_intangible"] = True, abs(g("capex") or 0), 0
     v["ppe_disposal"] = 0
+    v["dep_amort"] = abs(g("dep_amort")) if g("dep_amort") else None
     v["interest_paid_op"], v["interest_paid_fin"] = 0, abs(g("interest_paid") or 0)
     v["interest_recv_op"], v["interest_recv_inv"] = 0, abs(g("interest_recv") or 0)
     v["borrow_in"], v["borrow_out"], v["lease_repay"] = abs(g("borrow_in") or 0), abs(g("borrow_out") or 0), abs(g("lease_repay") or 0)
@@ -875,13 +896,13 @@ def _adjust_tables(tables: list, keys: list, figs: dict, interim_key):
     # XBRL 반올림 차이로 생긴 0에 가까운 브리지 행(예: 기타 영업외손익 -0.001)은 숨긴다
     by_title["손익"]["rows"] = [r for r in income if r["kind"] != "sub" or any(
         x is not None and abs(x) >= 50_000 for x in r["values"])]
-    fcff = by_title["FCFF"]["rows"]
     if all(figs[y].get("capex_combined") for y in keys):
-        for r in fcff:
-            if r["label"] == "(−) 유형자산 취득":
-                r["label"] = "(−) 유·무형자산 취득"
-                r["note"] = "현금흐름표에 유형·무형자산 취득이 한 줄로 공시됨"
-        by_title["FCFF"]["rows"] = [r for r in fcff if r["label"] != "(−) 무형자산 취득"]
+        for title in ("FCFF", "FCFE"):
+            for r in by_title[title]["rows"]:
+                if r["label"] == "(−) 유형자산 취득":
+                    r["label"] = "(−) 유·무형자산 취득"
+                    r["note"] = "현금흐름표에 유형·무형자산 취득이 한 줄로 공시됨"
+            by_title[title]["rows"] = [r for r in by_title[title]["rows"] if r["label"] != "(−) 무형자산 취득"]
     rate = figs[keys[0]]["default_tax_rate"]
     for r in by_title["FCFF"]["rows"]:
         if r["label"] == "유효법인세율 t":
@@ -915,7 +936,7 @@ def _adjust_tables(tables: list, keys: list, figs: dict, interim_key):
 # ---------------------------------------------------------------- 실행
 
 CF_KEYS = ("cfo", "capex_ppe", "capex_intangible", "ppe_disposal", "interest_paid_op", "interest_paid_fin",
-           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay")
+           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay", "dep_amort")
 
 SEGMENT_ALIASES = {
     "SPCX": {"AI": "SI (AI)", "SI": "SI (AI)"},
@@ -1275,6 +1296,9 @@ def build_us(company: dict) -> dict:
         status = "주석 없음" if not natures[y] else "일치" if abs(n_sum - expected) <= max(expected * 0.005, 2000) else "불일치"
         print(f"  {y} {src.form} 매출 {figs[y]['revenue']:,.0f}  성격별비용 {status} ({n_sum:,.0f} vs {expected:,.0f})"
               f"  부문 {len(segments[y]) if segments[y] else '없음'}")
+    if ends:  # 첫 열의 운전자본 증감용 직전 연말 잔액
+        P = year_figures(filings, Facts(filings, ends[0]).prior_end())
+        figs[fy_label(ends[0])]["prior_wc"] = None if P["bs_missing"] else P["wc"]
     # 앞쪽의 매출 0 연도(SPAC 합병 전 껍데기 회사 등, Vertiv)는 뺀다
     while len(columns) > 1 and not figs[columns[0]["label"]].get("revenue"):
         y = columns.pop(0)["label"]
@@ -1302,7 +1326,10 @@ def build_us(company: dict) -> dict:
         ytd = f3 if months == 3 else year_figures(allf, end, months)
         for key in CF_KEYS:
             # 상장 첫 분기가 2분기 이후면(SpaceX) 직전 누적이 없어 3개월 현금흐름을 못 구한다 -> 비움
-            f3[key] = 0 if (prev_ytd is None and months > 3) else (ytd.get(key) or 0) - ((prev_ytd or {}).get(key) or 0)
+            if prev_ytd is None:
+                f3[key] = 0 if months > 3 else ytd.get(key) if key == "dep_amort" else ytd.get(key) or 0
+            else:
+                f3[key] = ff.quarter_value(key, ytd, prev_ytd)
         if prev_ytd is None and months > 3:
             cf_blank.add(k)  # 표를 만든 뒤 현금흐름 칸을 비운다
         f3["tax_rate"], f3["tax_rate_is_default"] = ytd["tax_rate"], ytd["tax_rate_is_default"]  # 연초 누적 손익 기준
@@ -1424,8 +1451,7 @@ def build_us(company: dict) -> dict:
         "운전자본의 매출채권은 기타채권(주주 대여금 등 금융성 채권)을 뺀 금액.",
         *(["분기 열(1Q·2Q·3Q)은 10-Q XBRL의 3개월 값, 순현금·운전자본은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함. "
            "분기 세율 t는 연초 누적 손익 기준."] if qfilings else []),
-        "FCFF = 영업활동현금흐름 + 이자지급액(영업분류)×(1−t) − 유·무형자산 취득 + 유형자산 처분 (매각 후 재리스 포함).",
-        "FCFE = FCFF − 이자지급액×(1−t) − 이자지급액(재무분류) + 차입 − 상환 − 리스부채 상환.",
+        *ff.FCF_NOTES,
     ]
     if interim:
         notes.append(f"{interim['label']} 열: 6-K 실적 보도자료(감사 전)의 {interim['months']}개월 누적 값과 {interim['end']} 잔액. "

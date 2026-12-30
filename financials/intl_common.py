@@ -8,9 +8,11 @@ valuation_table / build_tables로 같은 모양의 표를 만든다.
 평평한 값 키 (없으면 None/0):
   손익: revenue cogs gross_profit selling admin rnd sga op_income fin_income fin_cost
         other_income other_expense equity_method pretax tax net_income net_income_owner nci_income
+        interest_expense(이자비용만. 없으면 이자지급액으로 대신)
   현금흐름(기간 누적이면 cum=True로 넘기고 분기 차분은 여기서 한다):
         cfo capex_ppe capex_intangible ppe_disposal interest_paid_op interest_paid_fin
         interest_recv_op interest_recv_inv borrow_in borrow_out lease_repay
+        dep_amort(감가상각비+무형자산상각비, 못 찾으면 None)
   재무상태(기말 잔액): cash st_financial(list[(이름, 금액)]) debt(list[(이름, 금액)]) assets equity_owner shares
         wc_receivables wc_contract_assets wc_inventories wc_other_ca wc_payables wc_contract_liab wc_other_cl
 """
@@ -20,7 +22,7 @@ import edgar
 import fetch_financials as ff
 
 CF_KEYS = ("cfo", "capex_ppe", "capex_intangible", "ppe_disposal", "interest_paid_op", "interest_paid_fin",
-           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay")
+           "interest_recv_op", "interest_recv_inv", "borrow_in", "borrow_out", "lease_repay", "dep_amort")
 
 
 def _z(x):
@@ -53,6 +55,8 @@ def to_figs(v: dict) -> dict:
     f["tax_rate"], f["tax_rate_is_default"] = (rate if ok else ff.DEFAULT_TAX_RATE), not ok
     for k in CF_KEYS:
         f[k] = abs(_z(v.get(k))) if k != "cfo" else v.get("cfo")
+    f["dep_amort"] = abs(v["dep_amort"]) if v.get("dep_amort") else None
+    f["interest_expense"] = v.get("interest_expense")
     f["capex_combined"] = False
     f["bs_missing"] = v.get("assets") is None
     f["cash"] = _z(v.get("cash"))
@@ -82,6 +86,7 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
         f = to_figs(a["values"])
         pv = a.get("prior_values") or (prev and prev["values"]) or {}
         f["prior_equity"] = pv.get("equity_owner")
+        f["prior_wc"] = to_figs(pv)["wc"] if pv.get("assets") is not None else None
         f["prior_revenue"] = pv.get("revenue") if pv.get("revenue") is not None else a["values"].get("prior_revenue")
         f["prior_net_income_owner"] = next((x for x in (pv.get("net_income_owner"), pv.get("net_income"),
                                                          a["values"].get("prior_net_income_owner")) if x is not None), None)
@@ -98,7 +103,7 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
             cum = {k: f[k] for k in CF_KEYS}
             if prev_cum is not None:
                 for k in CF_KEYS:
-                    f[k] = (cum[k] or 0) - (prev_cum[k] or 0) if cum[k] is not None else None
+                    f[k] = ff.quarter_value(k, cum, prev_cum) if cum[k] is not None else None
             prev_cum = cum
         f["_end"] = q["end"]
         figs[q["label"]] = f
@@ -162,8 +167,7 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
         "분기 열은 3개월 값, 순현금ㆍ운전자본은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함.",
         "재무지표: 시가총액 = 직전연도 마지막 거래일 종가(Yahoo Finance) × 직전연도 말 발행주식수.",
         "운전자본 = (매출채권 + 계약자산 + 재고자산 + 기타유동자산) − (매입채무 + 계약부채 + 기타유동부채), 기말 잔액 기준.",
-        "FCFF = 영업활동현금흐름 + 이자지급액(영업분류)×(1−t) − 유·무형자산 취득 + 유형자산 처분.",
-        "FCFE = FCFF − 이자지급액×(1−t) − 이자지급액(재무분류) + 차입 − 상환 − 리스부채 상환.",
+        *ff.FCF_NOTES,
         "비용의 성격별 분류(고정비/변동비) 표는 이 출처에서 만들지 않음.",
     ]
     return {

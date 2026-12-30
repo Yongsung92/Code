@@ -94,6 +94,19 @@ class Facts:
         return sum(v for v in vals if v is not None)
 
 
+def _dep_amort(D):
+    """감가상각비 + 무형자산상각비: 합계 태그, 없으면 따로 공시한 값의 합. 없으면 None."""
+    total = D("AdjustmentsForDepreciationAndAmortisationExpense",
+              "AdjustmentsForDepreciationAndAmortisationExpenseAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss",
+              "DepreciationAndAmortisationExpense",
+              "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss")
+    if total:
+        return abs(total)
+    parts = [D("AdjustmentsForDepreciationExpense", "DepreciationExpense", "DepreciationPropertyPlantAndEquipment"),
+             D("AdjustmentsForAmortisationExpense", "AmortisationExpense", "AmortisationIntangibleAssetsOtherThanGoodwill")]
+    return sum(abs(x) for x in parts if x) or None
+
+
 def values(F: Facts, start: str, end_excl: str) -> dict:
     D = lambda *c: F.dur(start, end_excl, *c)
     I = lambda *c: F.inst(end_excl, *c)
@@ -118,6 +131,7 @@ def values(F: Facts, start: str, end_excl: str) -> dict:
                        "PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets"),
         "capex_intangible": D("PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities"),
         "ppe_disposal": D("ProceedsFromSalesOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities"),
+        "dep_amort": _dep_amort(D), "interest_expense": D("InterestExpense", "InterestExpenseOnBorrowings"),
         "interest_paid_op": D("InterestPaidClassifiedAsOperatingActivities"),
         "interest_paid_fin": D("InterestPaidClassifiedAsFinancingActivities"),
         "interest_recv_op": D("InterestReceivedClassifiedAsOperatingActivities"),
