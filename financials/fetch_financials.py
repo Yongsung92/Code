@@ -482,7 +482,7 @@ def parse_segment_revenue(doc: str, target=None):
             return None
         a = a0 + m.start()
     section = doc[a:b]
-    first = None
+    first = summary = None
     for tm in re.finditer(r"<TABLE", section):
         t_end = section.find("</TABLE>", tm.start())
         table = BeautifulSoup(section[tm.start():t_end + 8], "html.parser")
@@ -541,7 +541,7 @@ def parse_segment_revenue(doc: str, target=None):
             value = 0 if value_cell == "-" else _num(value_cell)
             if labels:
                 name = labels[-1]
-                seg_labels = [x for x in labels[:-1] if not GENERIC_LABEL.match(x) and not (has_company_col and COMPANY_LABEL.search(x)) and x != "-"]
+                seg_labels = [x for x in labels[:-1] if not GENERIC_LABEL.match(x) and not (has_company_col and COMPANY_LABEL.search(x)) and x not in ("-", "〃", "″")]
                 flat = re.sub(FOOTMARK + "$", "", name.replace(" ", ""))
                 if ri > seg_until and not seg_labels:
                     current_seg = None  # 앞 부문의 세로 칸이 끝난 뒤에 나온 행 (메디아나 '기타 | 혈관용 카테터')
@@ -552,7 +552,8 @@ def parse_segment_revenue(doc: str, target=None):
                     if ri > total_until:
                         total_until = ri + spans[ri][0] - 1
                     item, current_seg = "SUBTOTAL", None
-                elif flat == "소계" or flat.endswith(("합계", "소계")):  # '제품 합계' (GST), '제품소계' (메디아나)
+                elif flat == "소계" or flat.endswith("합계") or (flat.endswith("소계") and not seg_labels):
+                    # '제품 합계' (GST), '제품소계' (메디아나). '2차전지 | 제품 및 상품 등 소 계'는 그 부문의 유일한 품목 (디아이)
                     item, current_seg = "SUBTOTAL", None
                 else:
                     if seg_labels:
@@ -571,6 +572,9 @@ def parse_segment_revenue(doc: str, target=None):
                 continue
             if re.fullmatch(r"합계|총계|계", r[0].replace(" ", "")):
                 last_total = value * unit
+            if isinstance(item, list) and item[2] is None and item[4] and len(items) > 1 and not labels and TOTAL_LABEL.match(sub) \
+                    and value * unit != item[3] and abs(sum(x[3] if x[2] is None else x[2] for x in items) - value * unit) <= 2 * unit:
+                item = "TOTAL"  # '선박 | 수출', '기타 | 내수'처럼 품목마다 한 줄뿐인 표의 마지막 합계 행 (대한조선)
             if item == "TOTAL" and TOTAL_LABEL.match(sub):
                 total = value * unit
             elif isinstance(item, list) and item[2] is None and (TOTAL_LABEL.match(sub) or not splits):
@@ -611,14 +615,17 @@ def parse_segment_revenue(doc: str, target=None):
         if not out:
             continue
         ties = target and abs(sum(v for *_, v in out) - target) <= abs(target) * 0.02
+        if re.search(r"영업\s*(이익|손익)", " ".join(header + sub_hdr)):
+            summary = summary or (out, total)  # 매출ㆍ영업이익 요약표 (ISC): 매출실적 표가 없을 때만
+            continue
         if first is None:
             if ties or not target:
                 return out, total
             first = (out, total)
         elif ties and len(out) > 1 and re.search(r"품\s*목|유\s*형|부\s*문|제\s*품|구\s*분", " ".join(header)) \
                 and not re.search(r"판매|경로|거래처|고객|지역|국가", " ".join(header + [c for r in rows for c in r[:1]])):
-            return out, total  # 첫 표가 요약표 등이라 매출액과 다르고 이 표는 맞는다 (ISC)
-    return first
+            return out, total  # 첫 표는 매출액과 다르고 이 표는 맞는다
+    return first or summary
 
 
 def segments_usable(rows: list, total, revenue) -> bool:
@@ -745,7 +752,7 @@ def merge_combined_items(segments: dict) -> None:
 
 def merge_renamed_segments(segments: dict) -> None:
     """부문 이름만 바뀐 경우(LIG아큐버: '통신용 시험/계측기 및 SmallCell 솔루션' -> '...사업부문' -> '이동통신사업부문'):
-    같은 해에 함께 나온 적이 없고 품목이 2개 이상 겹치는 부문은 가장 최근 이름으로 합친다."""
+    같은 해에 함께 나온 적이 없고 품목이 2개 이상(6자 이상 구체적인 품목명이면 1개) 겹치는 부문은 가장 최근 이름으로 합친다."""
     years = sorted(segments, key=lambda y: list(segments).index(y))
     seen, prods = {}, {}
     for i, y in enumerate(years):
@@ -764,7 +771,8 @@ def merge_renamed_segments(segments: dict) -> None:
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
             target = rename.get(a, a)
-            if b not in rename and not (seen[a] & seen[b]) and len(prods[a] & prods[b]) >= 2:
+            if b not in rename and not (seen[a] & seen[b]) and (
+                    len(prods[a] & prods[b]) >= 2 or any(len(p) >= 6 and p != "__main__" for p in prods[a] & prods[b])):  # 삼성전기 '모듈' -> '모듈솔루션'
                 rename[b] = target
                 seen[target] = seen[target] | seen[b]
     if not rename:
@@ -1718,6 +1726,8 @@ def build_kr(key: str, company: dict) -> dict:
         figs[k] = fourth_quarter(figs[year], ytd9[y], cf_cum)
         natures[k] = subtract_natures(natures[year], nat_cum[y]) if natures[year] and nat_cum.get(y) else None
         segments[k] = quarter_difference(segments[year], seg_cum[y]) if segments[year] and seg_cum.get(y) else None
+        if segments[year] and seg_cum.get(y) and segments[k] is None:
+            print(f"  {k} 부문별 매출 버림 (3분기 누적과 품목이 안 맞음)")
         rev, s_sum = figs[k]["revenue"] or 0, sum(v for *_, v in segments[k] or [])
         if segments[k] and abs(s_sum - rev) > abs(rev) * 0.02:
             print(f"  {k} 부문별 매출 버림 (합계 {s_sum:,.0f} vs 매출 {rev:,.0f})")
