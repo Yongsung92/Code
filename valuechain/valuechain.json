@@ -5616,7 +5616,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "DaVita",
    "country": "미국",
    "ticker": "DVA",
@@ -5639,7 +5639,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "나테라",
    "country": "미국",
    "ticker": "NTRA",
@@ -5662,7 +5662,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "프로티나",
    "country": "한국",
    "ticker": "468530",
@@ -5685,7 +5685,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "씨어스",
    "country": "한국",
    "ticker": "458870",
@@ -5708,7 +5708,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "쓰리빌리언",
    "country": "한국",
    "ticker": "394800",
@@ -5731,7 +5731,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "큐리오시스",
    "country": "한국",
    "ticker": "494120",
@@ -5754,7 +5754,7 @@
   },
   {
    "chain": "바이오",
-   "segment": "바이오·헬스케어",
+   "segment": "AI바이오",
    "name": "레비티",
    "country": "미국",
    "ticker": "RVTY",
@@ -5774,6 +5774,25 @@
    "next_earnings": null,
    "next_earnings_estimate": false,
    "earnings_src": "Nasdaq"
+  },
+  {
+   "chain": "바이오",
+   "segment": "제약사",
+   "name": "안국약품",
+   "country": "한국",
+   "ticker": "001540",
+   "product": "전문의약품(고지혈증약 페바로젯ㆍ진해거담제 시네츄라)ㆍ눈 건강기능식품(토비콤)",
+   "summary": "",
+   "fin_code": "001540",
+   "currency": "KRW",
+   "cap_eok": 1360.0,
+   "cap_ccy": "KRW",
+   "high52": 13650.0,
+   "low52": 7280.0,
+   "high52_drop_pct": -24.0,
+   "low52_gap_pct": 42.6,
+   "at_low52": false,
+   "cap_krw_eok": 1360
   },
   {
    "chain": "연결",
