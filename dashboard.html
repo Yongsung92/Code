@@ -5300,11 +5300,11 @@
         var lowGap = c.low52_gap_pct;
         var nearLow52 = c.at_low52 || (lowGap != null && lowGap < 20);
         if (nearLow52) { lowTd.textContent = "신저가"; lowTd.classList.add("down"); }
-        else if (lowGap != null && lowGap < 50) {
+        else if (lowGap != null) {
           lowTd.textContent = "+" + lowGap.toFixed(1) + "%";
           lowTd.classList.add("low52-gap");
         }
-        if (c.low52 && lowGap != null && (nearLow52 || lowGap < 50)) {
+        if (c.low52 && lowGap != null) {
           lowTd.title = "52주 최저 " + vcPrice({ price: c.low52, currency: c.currency }) + " · 최저 대비 +" + lowGap.toFixed(1) + "% (20% 미만이면 신저가권)";
         }
         // 실적 탭 / 해외기업 스크립트 탭 등록 여부
