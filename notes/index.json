@@ -18,5 +18,15 @@
   "date": "2026-12-04",
   "title": "AI 서버 통신 입문: 스케일업·스케일아웃·CPO",
   "file": "notes/server_network_2026-12-04.md"
+ },
+ {
+  "date": "2026-05-08",
+  "title": "CPO·실리콘 포토닉스 세미나 (nEye Systems)",
+  "file": "notes/cpo_seminar_2026-05-08.md"
+ },
+ {
+  "date": "2026-04-24",
+  "title": "희토류·영구자석 세미나 (제이에스링크 · 국제전략자원연구원 · 포스코인터내셔널)",
+  "file": "notes/rare_earth_seminar_2026-04-24.md"
  }
 ]

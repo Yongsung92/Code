@@ -67,7 +67,7 @@ python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish   
 - 작업 구분: **매일 배치**(cron 06:00 → `run_daily.sh` → `run.py` 자동 배치 + `news/summarize_daily.py` + 월요일 `news/summarize_weekly.py` + `publish_dashboard.py`)와 **수동 작업**(`run.py transcripts`ㆍ`earnings/summarize_earnings.py`, `youtube/person_transcripts.py`, ISM PMI 2개 입력(`macro/us_indicators.csv`), 손 편집 JSON) 두 가지뿐이다. 별도 에이전트 실행기는 없으며, LLM을 쓰는 요약도 배치 스크립트가 `llm/`을 직접 import해 실행한다.
 - 실적 요약은 로컬 전용이다. `earnings/summarize_earnings.py`가 `earnings/transcripts/`와 `financials`/`valuechain`을 읽어 `earnings/drafts/`에 draft를 만들고, 검토 후 `--publish`로 `earnings/summary/`+index에 반영한다. 전사 원문과 draft는 서버에 올리지 않는다.
 - OpenRouter 키 변경: 서버에서 `venv/bin/python llm/set_openrouter_key.py` 실행(SSH `-t`로 TTY 필요). 형식이 틀리면 저장하지 않고 최대 3회 다시 입력받는다.
-- 코드 반영: main에 병합하면 다음 06:00 배치 직전에 `ops/deploy_code.sh`가 코드 파일, 이 문서(`CLAUDE.md`), 영상 요약(`youtube/` 목록ㆍ요약, 추가ㆍ갱신만), 투자 기록(`records/`, 추가ㆍ갱신만), 종목 스크립트 요약(`earnings/summary/`, 추가ㆍ갱신만)을 서버 배치 폴더로 옮긴다(그 밖의 데이터 파일은 건드리지 않음). 바로 반영하려면 서버에서 `bash /home/ubuntu/dashboard-repo/ops/deploy_code.sh` 뒤 `publish_dashboard.py` 실행. 설정은 `ops/SERVER_SETUP.md`.
+- 코드 반영: main에 병합하면 다음 06:00 배치 직전에 `ops/deploy_code.sh`가 코드 파일, 이 문서(`CLAUDE.md`), 영상 요약(`youtube/` 목록ㆍ요약, 추가ㆍ갱신만), 투자 기록(`records/`, 추가ㆍ갱신만), 학습 노트(`notes/`, 추가ㆍ갱신만), 종목 스크립트 요약(`earnings/summary/`, 추가ㆍ갱신만)을 서버 배치 폴더로 옮긴다(그 밖의 데이터 파일은 건드리지 않음). 바로 반영하려면 서버에서 `bash /home/ubuntu/dashboard-repo/ops/deploy_code.sh` 뒤 `publish_dashboard.py` 실행. 설정은 `ops/SERVER_SETUP.md`.
 - 과거 `python sync.py` 자동 반영 예외는 2026-12-28부터 폐지했다. 모든 변경은 GitHub `main` 커밋·푸시로 전달한다.
 
 ## 6. 작업 방식
