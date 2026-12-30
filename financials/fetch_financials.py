@@ -527,7 +527,7 @@ def parse_segment_revenue(doc: str, target=None):
             if splits:
                 i = splits[-1]
                 base = i + 1
-                if first_num < len(r) and base < first_num and r[base] != "-":
+                if first_num < len(r) and base < first_num and r[base] not in ("-", ""):
                     base = first_num  # '수 출 | 테스터 및 BOARD 외 | 59,326' : 용도 칸이 사이에 낀 행 (네오셈)
                 labels, value_cell, sub = r[:i], cell_of(r, base), re.sub(FOOTMARK + "$", "", r[i].replace(" ", ""))
                 while len(labels) > 1 and labels[-1] == "" and TOTAL_LABEL.match(labels[0]):
@@ -573,7 +573,7 @@ def parse_segment_revenue(doc: str, target=None):
             if re.fullmatch(r"합계|총계|계", r[0].replace(" ", "")):
                 last_total = value * unit
             if isinstance(item, list) and item[2] is None and item[4] and len(items) > 1 and not labels and TOTAL_LABEL.match(sub) \
-                    and value * unit != item[3] and abs(sum(x[3] if x[2] is None else x[2] for x in items) - value * unit) <= 2 * unit:
+                    and abs(value * unit - item[3]) > 2 * unit and abs(sum(x[3] if x[2] is None else x[2] for x in items) - value * unit) <= 2 * unit:
                 item = "TOTAL"  # '선박 | 수출', '기타 | 내수'처럼 품목마다 한 줄뿐인 표의 마지막 합계 행 (대한조선)
             if item == "TOTAL" and TOTAL_LABEL.match(sub):
                 total = value * unit
@@ -766,13 +766,20 @@ def merge_renamed_segments(segments: dict) -> None:
         for s, _, _ in segments[y] or []:
             if s:
                 latest[segment_key(s)] = s  # 가장 마지막 해의 표기
+
+    def same_item(a, b):
+        """구체적인 품목명 하나가 겹침. 부문 이름이 제품을 늘어놓은 것이면 이름도 비슷해야 한다
+        (OCI홀딩스 '폴리실리콘,과산화수소 등'과 '태양광용 폴리실리콘 등'은 범위가 다르다)."""
+        if not any(len(p) >= 6 and p != "__main__" for p in prods[a] & prods[b]):
+            return False
+        return "," not in a + b or SequenceMatcher(None, a, b).ratio() >= 0.6
     rename = {}
     keys = sorted(seen, key=lambda k: max(years.index(y) for y in seen[k]), reverse=True)  # 최근 부문 먼저
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
             target = rename.get(a, a)
             if b not in rename and not (seen[a] & seen[b]) and (
-                    len(prods[a] & prods[b]) >= 2 or any(len(p) >= 6 and p != "__main__" for p in prods[a] & prods[b])):  # 삼성전기 '모듈' -> '모듈솔루션'
+                    len(prods[a] & prods[b]) >= 2 or same_item(a, b)):  # 삼성전기 '모듈' -> '모듈솔루션'
                 rename[b] = target
                 seen[target] = seen[target] | seen[b]
     if not rename:
@@ -808,6 +815,8 @@ def segment_rows(years: list, segments: dict, source_note: str = "사업보고�
             if top not in order:
                 order.append(top)
             label = _clean(seg or name)
+            if len(top) <= 6 and re.fullmatch(r"[가-힣 ]+", label) and re.search(r"(^| )[가-힣]( |$)", label):
+                label = label.replace(" ", "")  # '해 양플 랜 트', '엔 진 기 계'
             names.setdefault(top, top if len(top) <= 3 else label)  # '기 타' -> '기타'
             aliases.setdefault(top, set()).add(label)
             if sk:
