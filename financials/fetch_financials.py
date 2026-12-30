@@ -28,6 +28,7 @@ import threading
 import time
 import warnings
 import zipfile
+from difflib import SequenceMatcher
 
 import requests
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
@@ -44,7 +45,7 @@ MANIFEST = os.path.join(BASE_DIR, "manifest.json")
 API = "https://opendart.fss.or.kr/api"
 YEARS = 10
 PAST_QUARTER_FROM = 2025  # 이 연도부터는 연간이 끝난 뒤에도 1Q~4Q 열을 남긴다 (대시보드에서 연도를 누르면 펼쳐짐)
-LAYOUT = 3  # 표 구성 버전. 올리면 공시가 안 바뀐 기업도 다음 배치에서 한 번 다시 만든다 (2: 지난 연도 분기 열, 3: 6-K 보도자료 분기 열)
+LAYOUT = 4  # 표 구성 버전. 올리면 공시가 안 바뀐 기업도 다음 배치에서 한 번 다시 만든다 (2: 지난 연도 분기 열, 3: 6-K 보도자료 분기 열, 4: 이자비용ㆍ부문별 매출 고침)
 DEFAULT_TAX_RATE = 0.22  # 유효세율을 못 구할 때(적자 등) 쓰는 값
 
 sys.modules.setdefault("fetch_financials", sys.modules[__name__])  # edgar.py가 이 모듈을 다시 import하지 않게
@@ -370,11 +371,86 @@ def cash_note_depreciation(doc: str, basis: str):
     return None
 
 
+def note_interest_expense(doc: str, basis: str) -> list:
+    """금융상품 범주별 순손익 주석의 이자비용(금융부채 + 리스부채), 연초 누적 -> [당기, 전기] 원. 못 찾은 것은 빠진다.
+    당기 표가 전기 표보다 먼저 나온다. 3개월 값은 읽지 않는다(표마다 열이 달라 누적끼리 빼는 쪽이 안전)."""
+    a, b = _note_section(doc, basis)
+    out = []
+    if a is None:
+        return out
+    unit_pat = r"단위\s*[:：]?\s*(백만원|천원|원)"
+    text = lambda html: re.sub(r"<[^>]+>", " ", html)
+    for tm in re.finditer(r"<TABLE.*?</TABLE>", doc[a:b], re.S):
+        flat = re.sub(r"\s", "", text(tm.group()))
+        if "이자비용" not in flat or not re.search(r"상각후원가[^|]{0,12}금융부채", flat):
+            continue
+        found, by_quarter = [], "누적" in flat or "3개월" in flat
+        for tr in BeautifulSoup(tm.group(), "html.parser").find_all("tr"):
+            cells = [_clean(c.get_text(" ", strip=True)) for c in _cells(tr)]
+            at = max((k for k, c in enumerate(cells) if c not in ("", "-") and _num_cell(c) is None), default=-1)
+            label = re.sub(r"\s", "", cells[at]) if at >= 0 else ""
+            values = [abs(_num_cell(c)) for c in cells[at + 1:] if _num_cell(c) is not None]
+            # '상각후원가로 측정하는 금융부채의 이자비용', 또는 앞 칸에 '금융부채 | 이자비용'ㆍ'기타 | 이자비용'(리스)으로 나눠 적은 행
+            if not re.search(r"(^|(금융부채|리스부채).*)이자비용$", label) or not values:
+                continue
+            if len(values) > 2:  # 범주별 칸: 금액이 하나뿐일 때만 ('0 | 0 | (10,943) | (10,943)')
+                values = list({v for v in values if v})
+                if len(values) != 1:
+                    continue
+            found.append((values[-1], None) if by_quarter or len(values) == 1 else tuple(values))  # 누적 / 당기 | 전기
+        if not found:
+            continue
+        before = text(doc[max(a, a + tm.start() - 3000):a + tm.start()])
+        units = re.findall(unit_pat, before + text(tm.group()[:3000])) or re.findall(unit_pat, text(doc[a:a + tm.start()]))
+        scale = {"백만원": 1_000_000, "천원": 1000, "원": 1}[units[-1] if units else "원"]
+        for i in (0, 1):
+            col = [v[i] for v in found if v[i] is not None]
+            if col:  # '금융비용 합계 | 이자비용' 행과 구성 행이 같이 있으면 합계만 (삼성전자)
+                top = max(col)
+                out.append((top if len(col) > 2 and abs(sum(col) - 2 * top) <= 2 else sum(col)) * scale)
+        if len(out) >= 2:
+            break
+    return out[:2]
+
+
+def use_note_interest(figs: dict, ytd9: dict, notes: dict) -> list:
+    """손익계산서에 이자비용이 없고 현금 이자지급액의 분기 차이가 음수인 회사(에스디바이오센서 3Q26)는 주석의 이자비용을 쓴다.
+    기준이 섞이지 않게 2025년~ 모든 열(4분기 포함)에 쓸 수 있는 값이 있을 때만 한꺼번에 바꾼다. 바꾼 열을 돌려준다."""
+    quarters = [k for k in figs if not isinstance(k, int)]
+    annuals = [k for k in figs if isinstance(k, int)]
+    recent = quarters + [k for k in annuals if k >= PAST_QUARTER_FROM]
+    in_year = lambda y, n=3: [q for q in (f"{i}Q{y % 100:02d}" for i in range(1, n + 1)) if q in figs]
+    fourth = lambda y: interest_cost(figs[y]) - sum(interest_cost(figs[q]) for q in in_year(y))
+    if any(figs[k].get("interest_expense") for k in recent) or not (
+            any(interest_cost(figs[q]) < 0 for q in quarters) or any(len(in_year(y)) == 3 and fourth(y) < 0 for y in annuals)):
+        return []
+    # 금융비용은 분기로 나누면 다른 항목이 줄어 이자보다 작아질 수 있어 연초 누적끼리 견준다
+    new = {y: notes[y] for y in annuals if notes.get(y) and 0 < notes[y] <= abs(figs[y].get("fin_cost") or 0)}
+    for q in quarters:
+        same = in_year(2000 + int(q[2:]), int(q[0]))
+        before = notes.get(same[-2]) if len(same) > 1 else 0
+        fin = sum(abs(figs[k].get("fin_cost") or 0) for k in same)
+        if len(same) == int(q[0]) and notes.get(q) and before is not None and before < notes[q] <= fin:
+            new[q] = notes[q] - before
+    if not set(recent) <= set(new) or any(notes[y] <= notes[in_year(y)[-1]] for y in annuals if len(in_year(y)) == 3):
+        return []
+    for k, v in new.items():  # 2024년 이전 연간도 주석 값이 있으면 같이 바꾼다
+        figs[k]["interest_expense"] = v
+        if k in ytd9:
+            ytd9[k]["interest_expense"] = notes[k]
+    return list(new)
+
+
 # ---------------------------------------------------------------- 부문별 매출 (사업의 내용 > 매출 및 수주상황)
 
-SPLIT_LABEL = re.compile(r"^(수\s*출|내\s*수|소\s*계|합\s*계|계|국\s*내|해\s*외)$")
+FOOTMARK = r"\s*(\(\s*(\*|주)?\s*\d*\s*\)|\*+)?"  # 이름 뒤 주석 표시: '수출(*)', '내수(*1)', '합계(주1)'
+SPLIT_LABEL = re.compile(r"^(수\s*출|내\s*수|소\s*계|합\s*계|계|국\s*내|해\s*외)" + FOOTMARK + "$")
+SPLIT_SALES = re.compile(r"^(국\s*내|해\s*외|내\s*수|수\s*출)\s*매\s*출(액)?" + FOOTMARK + "$")  # 씨젠ㆍ에스디바이오센서 '국내 매출'
 TOTAL_LABEL = re.compile(r"^(소\s*계|합\s*계|계)$")
-GENERIC_LABEL = re.compile(r"^(제\s*품|상\s*품|제\s*조|용\s*역|공\s*사|서비스|기\s*타|매\s*출|재\s*료|원\s*재\s*료)$")
+GENERIC_LABEL = re.compile(r"^(제\s*품|상\s*품|제\s*조|용\s*역|공\s*사|서비스|기\s*타|매\s*출|재\s*료|원\s*재\s*료"
+                           r"|제\s*품?\s*(및|[ㆍ·/,])?\s*상\s*품\s*([ㆍ·/,및\s]|용\s*역|서비스|기\s*타|매\s*출|등)*)$")  # '제/상품', '제ㆍ상품,용역 및 기타매출'
+ADJUST_LABEL = re.compile(r"조정|내부|중단|제거|상계|연결")  # 회사가 음수로 적는 행
+PERIOD = re.compile(r"제\s*(\d+)\s*(?:\(\s*[당전]+\s*\)\s*)?기|(\d{4})\s*년")
 # '회사명'ㆍ'사업장' 열(예: 아모텍 '㈜ 아모텍산동아모텍전자 유한공사...')은 부문이 아니다
 COMPANY_LABEL = re.compile(r"㈜|\(주\)|주식회사|유한공사|유한회사|有限公司|Co\.|Inc\.|Ltd|LLC|GmbH|Corp", re.I)
 
@@ -387,10 +463,11 @@ def segment_key(name: str) -> str:
     return re.sub(r"\s|\(.*?\)", "", (name or "").lower())
 
 
-def parse_segment_revenue(doc: str):
+def parse_segment_revenue(doc: str, target=None):
     """사업보고서 '매출 및 수주상황'(옛 보고서는 '매출에 관한 사항 > 매출실적') 표 ->
     ([(부문 또는 None, 품목, 당기 금액(원))], 표의 합계). 못 찾으면 None.
-    표는 품목마다 수출/내수/합계(소계) 행이 있고, 테크윙처럼 '부문 > 품목' 2단계일 수 있다."""
+    표는 품목마다 수출/내수/합계(소계) 행이 있고, 테크윙처럼 '부문 > 품목' 2단계일 수 있다.
+    target(같은 기간 매출액)을 주면 합이 맞는 첫 표를 고르고, 맞는 표가 없으면 첫 표를 돌려준다."""
     titles = [(m.start(), m.group(1).strip()) for m in re.finditer(r"<TITLE[^>]*>([^<]*)</TITLE>", doc)]
     k = next((i for i, (_, t) in enumerate(titles) if re.match(r"\d+\.\s*매출", t)), None)
     if k is not None:
@@ -405,48 +482,84 @@ def parse_segment_revenue(doc: str):
             return None
         a = a0 + m.start()
     section = doc[a:b]
+    first = summary = None
     for tm in re.finditer(r"<TABLE", section):
         t_end = section.find("</TABLE>", tm.start())
         table = BeautifulSoup(section[tm.start():t_end + 8], "html.parser")
-        rows = [[_clean(c.get_text(" ", strip=True)) for c in _cells(tr)] for tr in table.find_all("tr")]
-        header = next((r for r in rows if sum(bool(re.search(r"제\s*\d+\s*기|\d{4}\s*년", c)) for c in r) >= 2), None)
+        trs = table.find_all("tr")
+        # 금액 옆에 달러를 같이 적은 칸('2,542 ($1,679)', 엑시콘)은 원화만 남긴다
+        rows = [[re.sub(r"(?<=\d)\s*\(\s*(US)?\$[^)]*\)", "", _clean(c.get_text(" ", strip=True))) for c in _cells(tr)] for tr in trs]
+        spans = [[int(c.get("rowspan")) if str(c.get("rowspan") or "").isdigit() else 1 for c in _cells(tr)] for tr in trs]
+        header = next((r for r in rows if sum(bool(PERIOD.search(c)) for c in r) >= 2), None)
         if not header or not any(r and TOTAL_LABEL.match(r[0].replace(" ", "")) or (r and r[0].replace(" ", "") == "합계")
                                  for r in rows):
             continue
         units = re.findall(r"단위\s*[:：]\s*([^)\s,]+)", re.sub(r"<[^>]+>", " ", section[:tm.start()]))
-        unit = {"백만원": 1_000_000, "천원": 1000, "원": 1}.get(units[-1] if units else "백만원", 1_000_000)
+        unit = {"억원": 100_000_000, "백만원": 1_000_000, "천원": 1000, "원": 1}.get(units[-1] if units else "백만원", 1_000_000)
         has_company_col = any(re.sub(r"\s", "", c) in ("회사명", "사업장", "법인명", "법인", "회사") for r in rows[:rows.index(header) + 1] for c in r)
-        n_periods = sum(bool(re.search(r"제\s*\d+\s*기|\d{4}\s*년", c)) for c in header)
-        items, current_seg, item, total = [], None, None, None
+        periods = [m for m in (PERIOD.search(c) for c in header) if m]
+        n_periods = len(periods)
+        # 옛 연도가 왼쪽인 표(티엘비ㆍ제이엘케이)는 마지막 기간이 당기다
+        ascending = any(periods[0][g] and periods[-1][g] and int(periods[0][g]) < int(periods[-1][g]) for g in (1, 2))
+        items, current_seg, item, total, last_total = [], None, None, None, None
+        seg_until = total_until = -1  # 부문 칸ㆍ합계 칸이 세로로 걸친 마지막 행
         # '수량|금액' 보조 헤더가 있는 표 (지앤비에스 에코 2021~2022): 수량 열을 건너뛰고 금액 열을 읽는다
         sub_hdr = rows[rows.index(header) + 1] if rows.index(header) + 1 < len(rows) else []
         amt_off = 1 if sub_hdr and re.sub(r"\s", "", sub_hdr[0]) == "수량" and "금액" in [re.sub(r"\s", "", c) for c in sub_hdr[:2]] else 0
-        for r in rows[rows.index(header) + 1:]:
-            if not r or all(re.fullmatch(r"수\s*량|금\s*액|비\s*율|\(?제\s*\d+\s*기\)?|\(?\d{4}년\)?|\(연결기준\)|", c) for c in r):
+        # '3개월 | 누적' 보조 헤더가 있으면 누적 열을 읽는다 (바디텍메드)
+        sub_names = [re.sub(r"\s", "", c) for c in sub_hdr]
+        if "누적" in sub_names and all(re.fullmatch(r"3개월|누적|", c) for c in sub_names):
+            amt_off = sub_names.index("누적")
+
+        def cell_of(r, base):
+            """당기 금액 칸. base = 첫 금액 칸."""
+            if ascending:
+                n = len(r) - base
+                base += (n_periods - 1) * (n // n_periods) if n % n_periods == 0 else n - max(n // n_periods, 1)
+            return r[base + amt_off] if base + amt_off < len(r) else ""
+
+        for ri, r in list(enumerate(rows))[rows.index(header) + 1:]:
+            if not r or all(re.fullmatch(r"수\s*량|금\s*액|비\s*[율중]|3\s*개월|누\s*적|\(?제\s*\d+\s*기\)?|\(?\d{4}년\)?|\(연결기준\)|", c) for c in r):
                 continue  # 금액/비율, (제N기) 같은 보조 헤더 행
             # 숫자 칸: 숫자·쉼표·괄호·부호만 ('V2X 솔루션' 같은 품목명 속 숫자는 제외)
             first_num = next((j for j, c in enumerate(r) if re.fullmatch(r"[(\-△]?\s*[\d,.]+\s*\)?\s*%?", c)), len(r))
-            splits = [j for j in range(first_num) if SPLIT_LABEL.match(r[j])]
+            splits = [j for j in range(first_num) if SPLIT_LABEL.match(r[j]) or (SPLIT_SALES.match(r[j]) and (j or item))]
             if splits:
                 i = splits[-1]
-                labels, value_cell, sub = r[:i], r[i + 1 + amt_off] if i + 1 + amt_off < len(r) else "", r[i].replace(" ", "")
+                base = i + 1
+                if first_num < len(r) and base < first_num and r[base] not in ("-", ""):
+                    base = first_num  # '수 출 | 테스터 및 BOARD 외 | 59,326' : 용도 칸이 사이에 낀 행 (네오셈)
+                labels, value_cell, sub = r[:i], cell_of(r, base), re.sub(FOOTMARK + "$", "", r[i].replace(" ", ""))
+                while len(labels) > 1 and labels[-1] == "" and TOTAL_LABEL.match(labels[0]):
+                    labels = labels[:-1]  # '합 계 |  | 수 출'
             elif r and re.sub(r"\s", "", r[0]) in ("소계", "합계", "총계", "계") and len(r) > 1:
-                labels, value_cell, sub = r[:1], r[1], "합계"  # '총계 | - | - | (9,662)' : 당기 값이 '-'인 합계 행 (GST 3Q26)
+                labels, value_cell, sub = r[:1], cell_of(r, 1), "합계"  # '총계 | - | - | (9,662)' : 당기 값이 '-'인 합계 행 (GST 3Q26)
             else:  # 수출/내수 구분이 없는 표: 첫 숫자 앞까지가 이름
                 while first_num > 1 and r[first_num - 1] == "-" and len(r) - first_num < n_periods:
                     first_num -= 1  # 당기 값이 '-'인 행 (예: '제품 | 증착시스템 | - | 5,425 | ...')
-                labels, value_cell, sub = r[:first_num], r[first_num] if first_num < len(r) else "", "합계"
+                labels, value_cell, sub = r[:first_num], cell_of(r, first_num) if first_num < len(r) else "", "합계"
             value = 0 if value_cell == "-" else _num(value_cell)
             if labels:
                 name = labels[-1]
-                seg_labels = [x for x in labels[:-1] if not GENERIC_LABEL.match(x) and not (has_company_col and COMPANY_LABEL.search(x)) and x != "-"]
-                if name.replace(" ", "") in ("합계", "총계", "계"):
+                seg_labels = [x for x in labels[:-1] if not GENERIC_LABEL.match(x) and not (has_company_col and COMPANY_LABEL.search(x)) and x not in ("-", "〃", "″")]
+                flat = re.sub(FOOTMARK + "$", "", name.replace(" ", ""))
+                if ri > seg_until and not seg_labels:
+                    current_seg = None  # 앞 부문의 세로 칸이 끝난 뒤에 나온 행 (메디아나 '기타 | 혈관용 카테터')
+                if flat in ("합계", "총계", "계"):
                     item = "TOTAL"
-                elif name.replace(" ", "") == "소계" or name.replace(" ", "").endswith("합계"):  # '제품 합계' (GST)
+                elif ri <= total_until or any(re.fullmatch(r"합계|총계", x.replace(" ", "")) for x in labels[:-1]):
+                    # '합계 | EV Components | ...' : 합계를 품목별로 다시 나눈 행 (알멕)
+                    if ri > total_until:
+                        total_until = ri + spans[ri][0] - 1
+                    item, current_seg = "SUBTOTAL", None
+                elif flat == "소계" or flat.endswith("합계") or (flat.endswith("소계") and not seg_labels):
+                    # '제품 합계' (GST), '제품소계' (메디아나). '2차전지 | 제품 및 상품 등 소 계'는 그 부문의 유일한 품목 (디아이)
                     item, current_seg = "SUBTOTAL", None
                 else:
                     if seg_labels:
                         current_seg = seg_labels[-1]
+                        j = max(j for j, x in enumerate(labels[:-1]) if x == current_seg)
+                        seg_until = ri + spans[ri][j] - 1
                     elif name == "-" and any(x != "-" for x in labels[:-1]):
                         current_seg = None  # '상품 | - | 수출' : 일반어 매출유형만 있는 행 -> 앞 부문에 붙이지 않고 '상품' 그대로 (GST)
                     if name == "-":  # 부문만 있고 품목명이 없음
@@ -457,28 +570,70 @@ def parse_segment_revenue(doc: str):
                     items.append(item)
             if value is None:
                 continue
+            if re.fullmatch(r"합계|총계|계", r[0].replace(" ", "")):
+                last_total = value * unit
+            if isinstance(item, list) and item[2] is None and item[4] and len(items) > 1 and not labels and TOTAL_LABEL.match(sub) \
+                    and abs(value * unit - item[3]) > 2 * unit and abs(sum(x[3] if x[2] is None else x[2] for x in items) - value * unit) <= 2 * unit:
+                item = "TOTAL"  # '선박 | 수출', '기타 | 내수'처럼 품목마다 한 줄뿐인 표의 마지막 합계 행 (대한조선)
             if item == "TOTAL" and TOTAL_LABEL.match(sub):
                 total = value * unit
             elif isinstance(item, list) and item[2] is None and (TOTAL_LABEL.match(sub) or not splits):
                 item[2] = value * unit
             elif isinstance(item, list) and item[2] is None:
                 item[3] += value * unit; item[4] = True  # 소계 행 없이 수출만/내수만 있는 품목 (아모텍 '상품')
+        total = last_total if total is None else total  # 수출/내수 없이 '합 계 | 금액'만 있는 마지막 행 (OCI홀딩스)
+        near = lambda xs, ref: bool(xs and ref) and abs(sum(v for *_, v in xs) - ref) <= abs(ref) * 0.005
+
+        def merged(pick):
+            out = {}
+            for seg, name, v, split_sum, has_split in items:
+                v = pick(v, split_sum if has_split else None)
+                if v is not None:
+                    out[(seg, name)] = out.get((seg, name), 0) + v
+            return [(seg, name, v) for (seg, name), v in out.items()]
+
+        def without_subtotals(xs):
+            """바로 앞 품목 2개 이상의 합과 같은 행은 소계다 (네오셈 '테스터 | 계')."""
+            out = []
+            for x in xs:
+                acc, sums = 0, set()
+                for n, (*_, v) in enumerate(reversed(out), 1):
+                    acc += v
+                    if n > 1:
+                        sums.add(acc)
+                if x[2] and any(abs(x[2] - t) <= 2 * unit for t in sums):
+                    continue
+                out.append(x)
+            return out
+
         old = [(seg, name, v) for seg, name, v, *_ in items if v is not None]
-        # 소계 없이 수출만/내수만 있는 행까지 넣고, 같은 부문ㆍ품목이 매출유형(제품/상품/용역...)별로
-        # 여러 줄이면 합친 버전 (아모텍) -> 표의 합계에 더 가까울 때만 쓴다
-        merged = {}
-        for seg, name, v, split_sum, has_split in items:
-            v = v if v is not None else (split_sum if has_split else None)
-            if v is not None:
-                merged[(seg, name)] = merged.get((seg, name), 0) + v
-        new = [(seg, name, v) for (seg, name), v in merged.items()]
-        out = old
-        near = lambda xs: abs(sum(v for *_, v in xs) - total) <= abs(total) * 0.005
-        if total and new and near(new) and not near(old):
-            out = new
-        if out:
-            return out, total
-    return None
+        # 소계 없이 수출만/내수만 있는 행까지 넣고, 같은 부문ㆍ품목이 매출유형(제품/상품/용역...)별로 여러 줄이면
+        # 합친 것(아모텍), 소계 칸이 잘못 적혀 수출+내수로 대신한 것(마이크로투나노), 소계 행을 뺀 것(네오셈)
+        # -> 앞에서부터 표의 합계나 매출액과 맞는 것을 쓴다
+        options = [old, merged(lambda v, s: s if v is None else v), merged(lambda v, s: v if s is None else s), without_subtotals(old)]
+        out = next((x for ref in (total, target) for x in options if near(x, ref)), old)
+        if not out:
+            continue
+        ties = target and abs(sum(v for *_, v in out) - target) <= abs(target) * 0.02
+        if re.search(r"영업\s*(이익|손익)", " ".join(header + sub_hdr)):
+            summary = summary or (out, total)  # 매출ㆍ영업이익 요약표 (ISC): 매출실적 표가 없을 때만
+            continue
+        if first is None:
+            if ties or not target:
+                return out, total
+            first = (out, total)
+        elif ties and len(out) > 1 and re.search(r"품\s*목|유\s*형|부\s*문|제\s*품|구\s*분", " ".join(header)) \
+                and not re.search(r"판매|경로|거래처|고객|지역|국가", " ".join(header + [c for r in rows for c in r[:1]])):
+            return out, total  # 첫 표는 매출액과 다르고 이 표는 맞는다
+    return first or summary
+
+
+def segments_usable(rows: list, total, revenue) -> bool:
+    """읽은 부문 표를 믿을 수 있나: 합이 매출액이나 (별도 기준 등으로 매출액과 다르면) 표 자체의 합계와 2% 안에서 맞아야 한다.
+    표의 합계와만 맞을 때는 매출액의 0.5~1.5배여야 한다 (지주회사 별도 표, 수량 표 제외)."""
+    s = sum(v for *_, v in rows)
+    near = lambda ref: bool(ref) and abs(s - ref) <= abs(ref) * 0.02
+    return near(revenue) or (near(total) and (not revenue or 0.5 <= s / revenue <= 1.5))
 
 
 def subtract_natures(cum: list, prev: list) -> list:
@@ -507,39 +662,69 @@ def subtract_natures(cum: list, prev: list) -> list:
     return out
 
 
-def quarter_difference(cum: list, prev: list) -> list:
-    """누적 부문 매출 - 직전 분기 누적. 품목명이 분기마다 조금씩 바뀌면(예: 'OLED/LCD 평가장비' ->
-    'OLED/LCD 광 평가시스템') 부문에 품목이 하나뿐일 때 부문 기준으로 맞춘다."""
-    def by(items, f):
+def quarter_difference(cum: list, prev: list):
+    """누적 부문 매출 - 직전 분기 누적. 이름이 분기마다 바뀌면 느슨하게 맞춰 보고, 그래도 품목이 안 맞으면 부문 단위로만 뺀다.
+    직전 분기 금액을 다 빼지 못했거나 큰 음수가 나오면 잘못 맞춘 것이라 None (틀린 값 대신 빈칸)."""
+    def merge(items):  # 같은 이름이 여러 줄이면(제품ㆍ상품 아래 같은 품목) 합친다
         out = {}
         for a, b, v in items:
-            out.setdefault(f(a, b), []).append(v)
+            k = (segment_key(a or ""), segment_key(b))
+            out[k] = (a, b, v + (out[k][2] if k in out else 0))
+        return list(out.values())
+
+    want = sum(v for *_, v in cum) - sum(v for *_, v in prev)
+
+    def ok(out):
+        if abs(sum(v for *_, v in out) - want) > max(abs(sum(v for *_, v in cum)) * 0.002, 1):
+            return False
+        reported = {(a, b): v for a, b, v in merge(cum)}
+        return all(v >= -abs(want) * 0.01 or ADJUST_LABEL.search(f"{a} {b}") or reported.get((a, b), 0) < 0 for a, b, v in out)
+
+    def attempt(cum, prev, loose):
+        cum, left = merge(cum), merge(prev)
+        base = [None] * len(cum)
+        names = [lambda a, b: (segment_key(a or ""), segment_key(b))]
+        if loose:
+            names += [lambda a, b: segment_key(b)]
+        names += [lambda a, b: segment_key(a or b)]  # 품목이 하나뿐인 부문 ('OLED/LCD 평가장비' -> '... 광 평가시스템')
+        for f in names:
+            used = []
+            for i, (a, b, _) in enumerate(cum):
+                hit = [p for p in left if f(*p[:2]) == f(a, b)]
+                mates = [j for j, c in enumerate(cum) if base[j] is None and f(*c[:2]) == f(a, b)]
+                if base[i] is None and len(hit) == 1 and mates == [i]:
+                    base[i] = hit[0][2]
+                    left.remove(hit[0])
+        if loose:  # 비슷한 이름, 남은 개수가 같으면 표의 순서
+            pairs = sorted(((SequenceMatcher(None, segment_key((a or "") + b), segment_key((p[0] or "") + p[1])).ratio(), i, k)
+                            for i, (a, b, _) in enumerate(cum) if base[i] is None for k, p in enumerate(left)), reverse=True)
+            done = set()
+            for ratio, i, k in pairs:
+                if ratio >= 0.6 and base[i] is None and k not in done:
+                    base[i] = left[k][2]
+                    done.add(k)
+            left = [p for k, p in enumerate(left) if k not in done]
+            rest = [i for i in range(len(cum)) if base[i] is None]
+            if left and len(left) == len(rest):
+                for i, p in zip(rest, left):
+                    base[i] = p[2]
+                left = []
+        out = [(a, b, v - (base[i] or 0)) for i, (a, b, v) in enumerate(cum)]
+        # 직전 분기에 있던 품목이 이번 누적 표에서 사라지고 같은 부문의 '기타/~외' 품목에 합쳐진 경우
+        # (유니셈 2Q26: 'VACUUM LINE' -> '유지보수료 외') -> 사라진 품목의 직전 누적을 그 품목에서 뺀다
+        for a, _, v in left:
+            j = next((j for j, (a2, b2, _) in enumerate(out)
+                      if a and a2 and segment_key(a2) == segment_key(a) and re.search(r"기\s*타|외$", b2)), None)
+            if j is not None:
+                out[j] = (out[j][0], out[j][1], out[j][2] - v)
         return out
-    exact = {(segment_key(a or ""), segment_key(b)): v for a, b, v in prev}
-    prev_seg = by(prev, lambda a, b: segment_key(a or b))
-    cum_seg = by(cum, lambda a, b: segment_key(a or b))
-    out = []
-    for a, b, v in cum:
-        k = (segment_key(a or ""), segment_key(b))
-        sk = segment_key(a or b)
-        if k in exact:
-            v -= exact[k]
-        elif len(prev_seg.get(sk, [])) == 1 and len(cum_seg[sk]) == 1:
-            v -= prev_seg[sk][0]
-        out.append((a, b, v))
-    # 직전 분기에 있던 품목이 이번 누적 표에서 사라지고 같은 부문의 '기타/~외' 품목에 합쳐진 경우
-    # (유니셈 2Q26: 'VACUUM LINE' -> '유지보수료 외') -> 사라진 품목의 직전 누적을 그 품목에서 뺀다
-    cum_keys = {(segment_key(a or ""), segment_key(b)) for a, b, _ in cum}
-    for a, b, v in prev:
-        if not a or (segment_key(a), segment_key(b)) in cum_keys or \
-                (len(prev_seg.get(segment_key(a), [])) == 1 and len(cum_seg.get(segment_key(a), [])) == 1):
-            continue  # 품목 하나짜리 부문은 위에서 부문 기준으로 이미 뺐다
-        j = next((j for j, (a2, b2, _) in enumerate(out)
-                  if a2 and segment_key(a2) == segment_key(a) and re.search(r"기\s*타|외$", b2)), None)
-        if j is not None:
-            a2, b2, v2 = out[j]
-            out[j] = (a2, b2, v2 - v)
-    return out
+
+    top = lambda items: [(None, a or b, v) for a, b, v in items]
+    for args in ((cum, prev, False), (cum, prev, True), (top(cum), top(prev), False)):
+        out = attempt(*args)
+        if ok(out):
+            return out
+    return None
 
 
 def merge_combined_items(segments: dict) -> None:
@@ -567,7 +752,7 @@ def merge_combined_items(segments: dict) -> None:
 
 def merge_renamed_segments(segments: dict) -> None:
     """부문 이름만 바뀐 경우(LIG아큐버: '통신용 시험/계측기 및 SmallCell 솔루션' -> '...사업부문' -> '이동통신사업부문'):
-    같은 해에 함께 나온 적이 없고 품목이 2개 이상 겹치는 부문은 가장 최근 이름으로 합친다."""
+    같은 해에 함께 나온 적이 없고 품목이 2개 이상(6자 이상 구체적인 품목명이면 1개) 겹치는 부문은 가장 최근 이름으로 합친다."""
     years = sorted(segments, key=lambda y: list(segments).index(y))
     seen, prods = {}, {}
     for i, y in enumerate(years):
@@ -581,12 +766,20 @@ def merge_renamed_segments(segments: dict) -> None:
         for s, _, _ in segments[y] or []:
             if s:
                 latest[segment_key(s)] = s  # 가장 마지막 해의 표기
+
+    def same_item(a, b):
+        """구체적인 품목명 하나가 겹침. 부문 이름이 제품을 늘어놓은 것이면 이름도 비슷해야 한다
+        (OCI홀딩스 '폴리실리콘,과산화수소 등'과 '태양광용 폴리실리콘 등'은 범위가 다르다)."""
+        if not any(len(p) >= 6 and p != "__main__" for p in prods[a] & prods[b]):
+            return False
+        return "," not in a + b or SequenceMatcher(None, a, b).ratio() >= 0.6
     rename = {}
     keys = sorted(seen, key=lambda k: max(years.index(y) for y in seen[k]), reverse=True)  # 최근 부문 먼저
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
             target = rename.get(a, a)
-            if b not in rename and not (seen[a] & seen[b]) and len(prods[a] & prods[b]) >= 2:
+            if b not in rename and not (seen[a] & seen[b]) and (
+                    len(prods[a] & prods[b]) >= 2 or same_item(a, b)):  # 삼성전기 '모듈' -> '모듈솔루션'
                 rename[b] = target
                 seen[target] = seen[target] | seen[b]
     if not rename:
@@ -622,6 +815,8 @@ def segment_rows(years: list, segments: dict, source_note: str = "사업보고�
             if top not in order:
                 order.append(top)
             label = _clean(seg or name)
+            if len(top) <= 6 and re.fullmatch(r"[가-힣 ]+", label) and any(len(w) == 1 and w not in "및등외칩" for w in label.split()):
+                label = label.replace(" ", "")  # '해 양플 랜 트', '엔 진 기 계'
             names.setdefault(top, top if len(top) <= 3 else label)  # '기 타' -> '기타'
             aliases.setdefault(top, set()).add(label)
             if sk:
@@ -825,9 +1020,10 @@ def year_figures(st: Statement) -> dict:
         if r["sj_div"] != "CF":
             continue
         n, aid, amt = _norm(r["account_nm"]), r["account_id"], abs(Statement._amount(r))
-        if re.match(r"이자(의)?(지급|납부)", n):
+        # 이름이 '영업활동으로 분류된 이자지급'처럼 바뀌어도(에스디바이오센서 2026) 표준 계정 id로 알아본다
+        if re.match(r"이자(의)?(지급|납부)", n) or ("이자" in n and "_InterestPaidClassifiedAs" in aid):
             v["interest_paid_fin" if "Financing" in aid else "interest_paid_op"] += amt
-        elif re.match(r"이자(의)?수취", n):
+        elif re.match(r"이자(의)?수취", n) or ("이자" in n and "_InterestReceivedClassifiedAs" in aid):
             v["interest_recv_inv" if "Investing" in aid else "interest_recv_op"] += amt
 
     # 감가상각비: 현금흐름표에 조정 항목을 펼쳐 적은 회사만 있다 (나머지는 build_kr이 주석에서 찾는다)
@@ -847,7 +1043,11 @@ def year_figures(st: Statement) -> dict:
         else:
             proceeds += abs(amt)
     v["borrow_in"], v["borrow_out"] = proceeds, repay
-    v["lease_repay"] = sum(abs(a) for _, a in st.matching(CF, lambda n, _: "리스" in n and "상환" in n))
+    lease = st.matching(CF, lambda n, _: "리스" in n and "상환" in n)
+    if not lease:  # '리스부채의 지급'ㆍ'리스부채의 감소'처럼 상환이라는 말이 없는 회사 (상환 행이 따로 있으면 겹치지 않게 그것만 쓴다)
+        lease = st.matching(CF, lambda n, aid: "이자" not in n and (
+            re.search(r"리스부채.*(지급|감소)", n) or re.search(r"PaymentsOf\w*LeaseLiabilities", aid)))
+    v["lease_repay"] = sum(abs(a) for _, a in lease)
 
     # 재무상태표 (순현금)
     BS = ("BS",)
@@ -875,7 +1075,7 @@ def year_figures(st: Statement) -> dict:
 
 # ---------------------------------------------------------------- FCFF / FCFE 공통 (순이익에서 출발)
 
-INTEREST_NOTE = "손익계산서 이자비용. 이자비용만 따로 공시하지 않으면(금융비용에 환차손 등이 섞임) 현금흐름표 이자지급액으로 대신함"
+INTEREST_NOTE = "손익계산서 이자비용. 이자비용만 따로 공시하지 않으면(금융비용에 환차손 등이 섞임) 현금흐름표 이자지급액으로 대신함. 이자지급액의 분기 값이 음수면 금융상품 주석의 이자비용을 씀"
 FCF_NOTES = [
     "FCFF = 당기순이익 + 이자비용×(1−t) + 감가상각비(무형자산상각 포함) − 유·무형자산 취득 − 운전자본 증가.",
     "FCFE = 당기순이익 + 감가상각비 − 유·무형자산 취득 − 운전자본 증가 + 차입 − 상환(리스부채 상환 포함).",
@@ -1205,12 +1405,16 @@ def to_quarterly_cash_flow(figs: dict, q: str, st: Statement, prev_q):
     직전 분기 보고서가 없으면(1Q 제외) 3개월 값을 구할 수 없어 비운다.
     세율은 분기 하나만 보면 들쭉날쭉하므로(적자 분기 등) 연초 누적 손익으로 구한다."""
     cum = {k: figs[q][k] for k in CF_KEYS}
+    if prev_q and not cum["lease_repay"] and (figs[prev_q].get("_cf_cum") or {}).get("lease_repay"):
+        cum["lease_repay"] = None  # 누적 금액이 빈 보고서 (케이씨텍 2Q25) -> 0이 아니라 모르는 값
     figs[q]["_cf_cum"] = cum
     if q.startswith("1Q"):
         pass
     elif prev_q and "_cf_cum" in figs[prev_q]:
         for k in CF_KEYS:
             figs[q][k] = quarter_value(k, cum, figs[prev_q]["_cf_cum"])
+        if cum["lease_repay"] is None or figs[prev_q]["_cf_cum"]["lease_repay"] is None:
+            figs[q]["lease_repay"] = None
     else:
         figs[q]["cf_missing"] = True
     ytd = year_figures(CumulativeStatement(st.rows))
@@ -1341,9 +1545,10 @@ def build_kr(key: str, company: dict) -> dict:
                 past[q] = y
     periods += [(q, base_year + 1, code, rc) for q, code, rc in quarters]
     figs, natures, basis, sources, segments = {}, {}, {}, {}, {}
-    prev_q, seg_cum, prev_q_seg = None, {}, None
+    prev_q, seg_cum, prev_q_seg, seg_off = None, {}, None, []
     dep_cum = None  # 분기 감가상각비의 연초 누적
     prior_quarter = {}  # 이듬해 분기보고서에 실린 전년 동기 손익 (재작성된 분기를 바로잡을 때 씀)
+    note_int, note_prior = {}, {}  # 주석의 이자비용 (연초 누적): 그 기간 보고서 / 이듬해 보고서의 전기 표
     ytd9 = {}  # 3분기보고서의 연초 누적 손익 (4분기 = 연간 - 누적)
     nat_cum, exp_cum, prev_q_nat = {}, {}, None  # 분기 성격별 비용: 연초부터 누적값 / 누적 매출원가+판관비
     # 상장 전이라 재무제표가 없는 앞쪽 연도는 건너뛴다 (와이씨 2016)
@@ -1383,6 +1588,11 @@ def build_kr(key: str, company: dict) -> dict:
         figs[y] = year_figures(Statement(rows))
         doc = _safe_document(key, rcept_no)
         note_dep = cash_note_depreciation(doc, basis[y]) if doc else None
+        notes = note_interest_expense(doc, basis[y]) if doc else []
+        if notes:
+            note_int[y] = notes[0]
+        if len(notes) == 2:  # 전기 표: 작년 보고서는 표 모양이 달라 못 읽는 회사(에스디바이오센서 2025 분기)를 채운다
+            note_prior[y - 1 if isinstance(y, int) else f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = notes[1]
         if note_dep and 0 < note_dep < (figs[y]["revenue"] or 0) * 1e-4:
             note_dep *= 1000  # 표에 '단위: 원'이라고 적혀 있지만 실제 숫자는 천원인 경우 (덕산하이메탈 2018)
         # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
@@ -1419,7 +1629,11 @@ def build_kr(key: str, company: dict) -> dict:
             with open(cache, "w", encoding="utf-8") as f:
                 json.dump(natures[y], f, ensure_ascii=False)
         doc = _safe_document(key, rcept_no)
-        seg = parse_segment_revenue(doc) if doc else None
+        # 분기보고서 표는 연초 누적이라 같은 해 분기 매출을 더한 값과 견준다
+        same_year = [q for q in figs if not isinstance(q, int) and q[2:] == str(y)[2:]] if reprt_code != "11011" else [y]
+        full = reprt_code == "11011" or len(same_year) == int(y[0])
+        rev_cum = sum(figs[q]["revenue"] or 0 for q in same_year) if full else None
+        seg = parse_segment_revenue(doc, rev_cum) if doc else None
         # 품목명 자리에 금액('$13,779')이나 빈칸이 들어온 행은 표를 잘못 읽은 것 -> 버린다 (인텍플러스)
         money = re.compile(r"^(US\$|USD|\$)?[\$\d,.\s()\-]*$")  # 'US$1,357,221' 같은 금액이 이름 자리에 온 경우도
         if company["code"] in NO_SEGMENTS:
@@ -1428,6 +1642,11 @@ def build_kr(key: str, company: dict) -> dict:
                 if b and not money.match(b)]
         if company["code"] in FLAT_SEGMENTS:  # 부문 묶음이 해마다 바뀌는 회사 -> 품목 기준 한 줄씩 ('기 타'처럼 이름이 일반어면 부문명)
             rows = [(None, a if a and GENERIC_LABEL.match(b.replace(" ", "")) else b, v) for a, b, v in rows]
+        if rows and not segments_usable(rows, seg[1], rev_cum):
+            print(f"  {y:>4} 부문별 매출 버림 (표 합 {sum(v for *_, v in rows):,.0f}, 표의 합계 {seg[1] or 0:,.0f}, 매출 {rev_cum or 0:,.0f})")
+            rows = []
+        if rows and rev_cum and abs(sum(v for *_, v in rows) / rev_cum - 1) > 0.02:
+            seg_off.append(y)
         segments[y] = rows or None
         if reprt_code != "11011" and segments[y] is not None:  # 분기보고서는 연초부터 누적 -> 3개월 값
             seg_cum[y] = segments[y]
@@ -1437,14 +1656,17 @@ def build_kr(key: str, company: dict) -> dict:
                     segments[y] = None
                 else:
                     segments[y] = quarter_difference(segments[y], prev)
+                    if segments[y] is None:
+                        print(f"  {y:>4} 부문별 매출 버림 (직전 분기와 품목이 안 맞음)")
+        prev_seg = prev_q_seg if reprt_code != "11011" and not y.startswith("1Q") else None
         if reprt_code != "11011":
             prev_q_seg = y
         s_sum = sum(v for *_, v in segments[y] or [])
         rev = figs[y]["revenue"] or 0
         print(f"  {y:>4} 부문별 매출 " + ("없음" if segments[y] is None else
               f"{'일치' if abs(s_sum - rev) <= max(abs(rev) * 0.005, 2_000_000) else '불일치'} ({s_sum:,.0f} vs {rev:,})"))
-        if segments[y] is not None and rev and not (0.5 <= s_sum / rev <= 1.5):
-            # 매출액과 자릿수부터 다르면 수량 표 등 엉뚱한 표를 읽은 것 -> 그 해 부문별 매출은 비운다 (펨트론 2022)
+        off = seg_off and not {y, prev_seg}.isdisjoint(seg_off)
+        if segments[y] is not None and rev and abs(s_sum / rev - 1) > (0.5 if off else 0.05):
             print(f"  {y:>4} 부문별 매출 버림 (매출액의 {s_sum / rev:.1%})")
             segments[y] = None
         n_sum = sum(v for _, v in natures[y] or [])
@@ -1481,6 +1703,11 @@ def build_kr(key: str, company: dict) -> dict:
         status = "주석 없음" if not natures[y] else "일치" if abs(n_sum - expected) <= max(expected * 0.005, 2_000_000) else "불일치"
         print(f"  {y:>4} {basis[y]}  매출 {figs[y]['revenue']:,}  성격별비용 {status} ({n_sum:,} vs {expected:,})")
 
+    changed = use_note_interest(figs, ytd9, {**note_prior, **note_int})
+    if changed:
+        print("  이자비용: 현금 이자지급액의 분기 값이 음수 -> 주석의 이자비용으로 바꿈 ("
+              + ", ".join(f"{k} {interest_cost(figs[k]):,}" for k in changed) + ")")
+
     # 4분기 = 연간 - 3분기 누적
     keys = []
     for y, fiscal_year, *_ in [p for p in periods if p[0] not in dropped]:
@@ -1508,6 +1735,8 @@ def build_kr(key: str, company: dict) -> dict:
         figs[k] = fourth_quarter(figs[year], ytd9[y], cf_cum)
         natures[k] = subtract_natures(natures[year], nat_cum[y]) if natures[year] and nat_cum.get(y) else None
         segments[k] = quarter_difference(segments[year], seg_cum[y]) if segments[year] and seg_cum.get(y) else None
+        if segments[year] and seg_cum.get(y) and segments[k] is None:
+            print(f"  {k} 부문별 매출 버림 (3분기 누적과 품목이 안 맞음)")
         rev, s_sum = figs[k]["revenue"] or 0, sum(v for *_, v in segments[k] or [])
         if segments[k] and abs(s_sum - rev) > abs(rev) * 0.02:
             print(f"  {k} 부문별 매출 버림 (합계 {s_sum:,.0f} vs 매출 {rev:,.0f})")
@@ -1523,6 +1752,10 @@ def build_kr(key: str, company: dict) -> dict:
     segments = {k: segments[k] for k in keys}  # 아래 이름 정리는 열 순서를 따른다
     merge_combined_items(segments)
     merge_renamed_segments(segments)
+    seg_note = "사업보고서 '매출 및 수주상황' 표 (수출+내수)"
+    off = [str(y) for y in seg_off if segments.get(y)]
+    if off:
+        seg_note += f" · {', '.join(off)}은 회사 표가 연결 매출액과 다른 기준(별도 기준, 내부거래 제거 전 등)이라 합계가 매출액과 다름"
     try:
         daily = daily_closes(key, corp_code, company["code"])
     except Exception as e:
@@ -1561,7 +1794,7 @@ def build_kr(key: str, company: dict) -> dict:
         "market_cap": market_cap,
         "columns": [{"label": str(y), "basis": basis[y], "source": sources[y], "kind": "quarter" if y in qkeys else "annual",
                      **({"parent": str(past[y])} if y in past else {})} for y in keys],
-        "tables": [valuation_table(keys, figs, qkeys)] + build_tables(keys, figs, natures, qkeys, segments, past=past),
+        "tables": [valuation_table(keys, figs, qkeys)] + build_tables(keys, figs, natures, qkeys, segments, seg_note, past=past),
         "notes": [
             "금액 단위: 10억원. 각 연도는 그 연도 사업보고서의 당기 금액(as-reported).",
             "분기 열(1Q·2Q·3Q)은 3개월 값, 순현금은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함. "
