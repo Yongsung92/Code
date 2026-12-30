@@ -32,6 +32,8 @@ def _z(x):
 def to_figs(v: dict) -> dict:
     """평평한 값 -> fetch_financials가 쓰는 figs 한 기간."""
     f = {k: v.get(k) for k in ("revenue", "cogs", "gross_profit", "op_income", "pretax", "net_income")}
+    if f["net_income"] is None and v.get("net_income_owner") is not None:  # 당기순이익 태그가 빠진 보고서 (ASM 2025)
+        f["net_income"] = v["net_income_owner"] + _z(v.get("nci_income"))
     f["cogs"] = abs(_z(f["cogs"]))
     if f["gross_profit"] is None and f["revenue"] is not None:
         f["gross_profit"] = f["revenue"] - f["cogs"]

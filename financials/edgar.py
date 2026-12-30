@@ -79,13 +79,18 @@ def cik_of(ticker: str) -> int:
     raise RuntimeError(f"EDGAR에서 티커 {ticker}를 찾을 수 없습니다.")
 
 
-def submissions(cik: int) -> list:
-    """[{form, date, report_date, accession, primary, xbrl}] 최신순 (제출 목록은 매번 새로 받음)."""
+def submissions(cik: int, since: str = None) -> list:
+    """[{form, date, report_date, accession, primary, xbrl}] 최신순 (제출 목록은 매번 새로 받음).
+    SEC는 최근 약 1,000건만 본 목록에 두고 나머지는 별도 파일로 나눈다. 임원 거래 신고가 많은 회사(MetaㆍAlphabet 등)는
+    본 목록이 몇 년치뿐이라, since('YYYY-MM-DD')를 주면 그 날짜 이후가 다 나올 때까지 옛 목록도 읽는다."""
     s = json.loads(sec_get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json"))
-    r = s["filings"]["recent"]
+    pages = [s["filings"]["recent"]]
+    if since:
+        pages += [json.loads(sec_get("https://data.sec.gov/submissions/" + p["name"]))
+                  for p in s["filings"].get("files", []) if p["filingTo"] >= since]
     return [{"form": r["form"][i], "date": r["filingDate"][i], "report_date": r["reportDate"][i],
              "accession": r["accessionNumber"][i], "primary": r["primaryDocument"][i], "xbrl": r["isXBRL"][i]}
-            for i in range(len(r["form"]))]
+            for r in pages for i in range(len(r["form"]))]
 
 
 def filing_index(cik: int, accession: str) -> list:
@@ -461,11 +466,28 @@ def dep_amort(F: Facts):
     return (parts if parts > total * 1.1 else total) or None
 
 
+def _cost_by_product(F: Facts):
+    """매출원가 합계 없이 제품ㆍ서비스별로만 공시한 회사: 한 보고서 안의 항목 합."""
+    for f in F.order:
+        for tag in ("CostOfRevenue", "CostOfGoodsAndServicesSold"):
+            for per, vals in f.dim_facts.get(tag, {}).items():
+                items = [v for dims, v in vals.items() if len(dims) == 1 and dims[0][0] == "ProductOrServiceAxis"]
+                if len(items) >= 2 and _period(per, F.end, F.months):
+                    return sum(items)
+    return None
+
+
 def year_figures(filings: list, end: str, months: int = 12) -> dict:
     F = Facts(filings, end, months)
     v = {}
     v["revenue"] = F.dur(*REVENUE_TAGS)
+    if not v["revenue"]:  # 옛 매출 태그만 쓴 보고서 (Eaton 2016: Revenues는 0, 실제 매출은 SalesRevenueNet)
+        v["revenue"] = F.dur("SalesRevenueNet") or v["revenue"]
     v["cogs"] = F.dur("CostOfSales", "CostOfRevenue", "CostOfGoodsAndServicesSold")
+    if v["cogs"] is None:  # 감가상각을 뺀 매출원가만 공시(UberㆍDoorDashㆍCohu)하거나 제품/서비스로 나눠서만 공시(RevvityㆍNatera)
+        v["cogs"] = F.dur("CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization")
+    if v["cogs"] is None:
+        v["cogs"] = _cost_by_product(F)
     v["gross_profit"] = F.dur("GrossProfit")
     if v["gross_profit"] is None and v["revenue"] is not None and v["cogs"] is not None:
         v["gross_profit"] = v["revenue"] - v["cogs"]
@@ -475,6 +497,8 @@ def year_figures(filings: list, end: str, months: int = 12) -> dict:
                                   "NetIncomeLossAvailableToCommonStockholdersBasic")
     v["nci_income"] = F.dur("ProfitLossAttributableToNoncontrollingInterests",
                             "NetIncomeLossAttributableToNoncontrollingInterest") or 0
+    if v["net_income"] is None and v["net_income_owner"] is not None:  # 지배주주순이익만 태그한 보고서 (Celestica 20-F)
+        v["net_income"] = v["net_income_owner"] + v["nci_income"]
     if v["net_income_owner"] is None:
         v["net_income_owner"] = v["net_income"]
     v["selling"] = F.dur("SellingExpense", "SellingAndMarketingExpense")
@@ -1258,13 +1282,13 @@ def add_product_rows(tables: list, ticker: str, filings: list, keys: list, ends:
 def build_us(company: dict) -> dict:
     ticker = company["code"]
     cik = cik_of(ticker)
-    subs = submissions(cik)
+    subs = submissions(cik, f"{datetime.date.today().year - ff.YEARS}-01-01")
     annual = [f for f in subs if f["form"] in ANNUAL_FORMS and f["xbrl"]]
     by_date = {}
     for f in annual:
         by_date.setdefault(f["report_date"], []).append(f)
     filings = []
-    for _, group in sorted(by_date.items()):
+    for _, group in sorted(by_date.items())[-ff.YEARS:]:
         # 같은 회계연도 정정본은 최신 것. 단 재무제표 없이 표지ㆍPart III만 고친 10-K/A(Navitas)는
         # 매출 태그가 없으므로 건너뛰고 그 전 보고서를 쓴다.
         chosen = None
@@ -1390,6 +1414,25 @@ def build_us(company: dict) -> dict:
                             have.setdefault(m, per[1])
         past_ends[y] = sorted(have.items())
 
+    def restate_quarters(fy: str, parent: str, ytd: dict):
+        """연중에 사업을 떼어내(중단영업) 앞 분기 매출이 3분기 누적과 안 맞으면(AppLovin 2025) 이듬해 보고서의
+        재작성된 비교 수치로 손익을 바꾼다. 비교 수치가 아직 없으면 공시 그대로 둔다."""
+        ks = [f"{n}Q{int(fy) % 100:02d}" for n in (1, 2, 3)]
+        total = lambda: sum(figs[k]["revenue"] or 0 for k in ks)
+        if not ytd["revenue"] or abs(total() - ytd["revenue"]) <= abs(ytd["revenue"]) * 0.02:
+            return
+        later = [f for f in allf if f.period_end > end_of[parent]]
+        for k in ks:
+            col = next(c for c in columns if c["label"] == k)
+            src = next((f for f in later if any(_period(per, col["_end"], 3) for tag in REVENUE_TAGS for per in f.facts.get(tag, {}))), None)
+            if src is None or abs(total() - ytd["revenue"]) <= abs(ytd["revenue"]) * 0.02:
+                continue
+            new = year_figures([src], col["_end"], 3)
+            figs[k].update({n: new[n] for n in ff.FLOW_KEYS if n in new})
+            segments[k] = segment_revenue([src], col["_end"], new["revenue"], 3)
+            col.update(basis="연결·재작성", source=src.url)
+            print(f"  {k} 재작성된 비교 수치로 바꿈 (매출 {new['revenue']:,.0f})")
+
     def add_quarters(quarter_list: list, fy: str, parent: str = None):
         """한 회계연도의 분기 열을 붙이고 (마지막 분기 개월 수, 누적 값)을 돌려준다."""
         nonlocal qkeys
@@ -1426,6 +1469,8 @@ def build_us(company: dict) -> dict:
             prev_ytd, prev_months = f3["_ytd_cf"], months
             last_ytd = ytd
             print(f"  {k} {src.form} 매출 {f3['revenue'] or 0:,.0f}  부문 {len(segments[k]) if segments[k] else '없음'}")
+        if parent and prev_months == 9:
+            restate_quarters(fy, parent, last_ytd)
         if parent and prev_months == 9:  # 4분기 = 연간 - 3분기 누적
             k = f"4Q{int(fy) % 100:02d}"
             figs[k] = ff.fourth_quarter(figs[parent], last_ytd, prev_ytd)

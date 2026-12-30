@@ -352,7 +352,7 @@
   table.fin td.neg { color: var(--s8); }
   table.fin td .note-mark { cursor: help; color: var(--text-muted); margin-left: 4px; font-size: 11px; }
   table.fin .fin-year { font: inherit; color: var(--accent); background: var(--accent-wash); border: 0; border-radius: var(--radius-chip); padding: 1px 8px; cursor: pointer; }
-  table.fin .fin-year::after { content: " ▸"; font-size: 10px; }
+  table.fin .fin-year::after { content: " ▸"; font-size: 13px; }
   table.fin .fin-year[aria-expanded="true"]::after { content: " ◂"; }
   table.fin .q-past[hidden] { display: none; }
   table.fin td.q-past, table.fin th.q-past { background: var(--surface-raise); }
@@ -4861,7 +4861,7 @@
     }
     function setWidth(table) {
       var n = cols.filter(function (c) { return !c.parent || open[c.parent]; }).length;
-      table.style.minWidth = Math.max(1180, 330 + n * 74) + "px";
+      table.style.minWidth = Math.max(1180, 330 + n * 84) + "px";
     }
     function toggleYear(year) {
       open[year] = !open[year];

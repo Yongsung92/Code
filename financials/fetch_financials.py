@@ -761,6 +761,8 @@ def year_figures(st: Statement) -> dict:
     v["net_income"] = st.find(IS, ("ProfitLoss",), ("당기순이익",))
     if v["net_income_owner"] is None:
         v["net_income_owner"] = v["net_income"]  # 비지배지분이 없는 별도재무제표
+    elif v["net_income"] is None:  # 당기순이익 줄에 표준 계정이 없는 보고서 -> 지배 + 비지배
+        v["net_income"] = v["net_income_owner"] + (st.find(IS, ("ProfitLossAttributableToNoncontrollingInterests",)) or 0)
     if v["gross_profit"] is None and v["revenue"] is not None and v["cogs"] is not None:
         v["gross_profit"] = v["revenue"] - v["cogs"]
     v["sga"] = st.find(IS, ("TotalSellingGeneralAdministrativeExpenses",), ("판매비와관리비",))
@@ -925,6 +927,12 @@ def fourth_quarter(annual: dict, ytd: dict, cf_cum: dict) -> dict:
             f[k] = a - b if a is not None and b is not None else None
     for k in CF_KEYS:
         f[k] = quarter_value(k, annual, cf_cum)
+    # 지출ㆍ수입 총액은 음수가 될 수 없다 -> 연간과 분기 보고서의 계정이 다른 것이므로 틀린 값 대신 비운다
+    wrong = {k for k in ("capex_ppe", "capex_intangible", "borrow_in", "borrow_out", "lease_repay", "dep_amort")
+             if f[k] is not None and f[k] < -0.02 * abs(cf_cum.get(k) or 0)}
+    if wrong & {"borrow_in", "borrow_out"}:
+        wrong |= {"borrow_in", "borrow_out"}
+    f.update(dict.fromkeys(wrong))
     # 연간 보고서는 합계만, 분기보고서는 세부만 공시하는 등 계정이 달라 빈 손익 보조 항목은 0으로 (차이는 '기타' 행에 잡힌다)
     for k in ("nci_income", "discontinued", "fin_income", "fin_cost", "other_income", "other_expense", "equity_method",
               "op_other_income", "op_other_expense"):

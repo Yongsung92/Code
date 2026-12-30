@@ -28,7 +28,7 @@ def _api(name: str, co: str, year: int, season: int) -> dict:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     roc = year - 1911
-    for attempt in range(3):
+    for attempt in range(5):  # 요청이 몰리면 JSON 대신 안내 페이지를 준다 -> 쉬었다 다시
         try:
             r = requests.post(API + name, json={"companyId": co, "dataType": "2", "year": str(roc),
                                                 "season": str(season), "subsidiaryCompanyId": ""},
@@ -36,7 +36,7 @@ def _api(name: str, co: str, year: int, season: int) -> dict:
             d = r.json()
             break
         except Exception:
-            time.sleep(2 + attempt * 3)
+            time.sleep(3 + attempt * 5)
     else:
         raise RuntimeError(f"MOPS {name} 응답 없음")
     res = d.get("result") if d.get("code") == 200 else None
