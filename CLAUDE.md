@@ -60,6 +60,7 @@ python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish   
 - 일일 뉴스 요약: `news/summarize_daily.py`를 `run_daily.sh`가 배치 뒤 직접 실행. 서버 `credentials.json`의 `OPENROUTER_API_KEY`를 쓰며, 키 값은 저장소·로그에 남기지 않는다.
 - 주간 뉴스 요약: 월요일 일일 요약 뒤 `news/summarize_weekly.py`를 실행해 지난주 월~일을 `weekly_YYYY-MM-DD.txt`로 생성하고 `news_index.json`을 갱신한다.
 - AI ARR: `macro/fetch_ai_arr.py`가 06.ai의 Anthropic·OpenAI 최신 추정치를 2사 합산(total)으로 갱신하고, SpaceX는 합산에서 제외한 별도 연환산 매출로 유지한다. 보도·추정 기준이며 회사별 회계 기준이 달라 방향성 지표로만 쓴다.
+- LLM 토큰 가격 지수: `macro/fetch_token_index.py`가 TrakToken Spend Index(CC BY 4.0, 화면에 출처 링크 필수)의 일별 CSV로 `macro/token_index.json`(전체ㆍ독점ㆍ오픈, 2025-12-01~)을 갱신한다. Silicon Data 지수(SDLLMTK)는 약관상 동의 없는 저장ㆍ재배포가 금지라 수집하지 않는다.
 - RPO 고객 구성: `macro/fetch_rpo_customers.py`가 새 SEC 공시·뉴스에 고객명·금액이 명시된 경우만 LLM으로 검토해 `macro/rpo_customers.json`을 갱신한다. 근거가 없거나 불확실하면 기존 값을 유지한다.
 - AI CAPEX: `macro/fetch_ai_capex.py`가 새 SEC 공시·뉴스에 회사 CAPEX 가이던스가 명시된 경우만 `macro/ai_capex.json`의 CAPEX 가이던스 표를 자동 갱신한다. 데이터센터 GW·Goldman Sachs 등 리서치 전망 표는 제거했다.
 - 기업 실적 FCFFㆍFCFE: **항상 순이익에서 출발**한다(2026-12-30~, 새 종목ㆍ새 분기도 같음). FCFF = 당기순이익 + 이자비용×(1−세율) + 감가상각비 − 설비투자 − 운전자본 증가, FCFE = 당기순이익 + 감가상각비 − 설비투자 − 운전자본 증가 + 차입 − 상환(리스부채 상환 포함). 계산은 `financials/fetch_financials.py`의 `build_tables` 한 곳에서 하고, 감가상각비를 공시에서 못 찾은 기간은 0으로 채우지 않고 비워 둔다.

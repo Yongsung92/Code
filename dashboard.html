@@ -993,6 +993,16 @@
 <section class="card">
       <div class="card-head">
         <div>
+          <p class="card-title">LLM 토큰 가격 지수 (전체 · 독점 · 오픈 모델)</p>
+          <p class="card-desc" id="tokenIndexDesc">시장에서 실제로 쓰인 비중으로 가중한 100만 토큰당 가격(USD)의 일별 추이입니다.</p>
+        </div>
+      </div>
+      <div class="chart-frame" id="tokenIndexChart"></div>
+      <div id="tokenIndexSource" style="margin-top:8px; font-size:11.5px; line-height:1.7; color:var(--text-secondary);"></div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
           <p class="card-title">OpenRouter 토큰 사용량 · 에이전트 비중 · LLM API 가격</p>
           <p class="card-desc" id="orDesc">
             OpenRouter 공개 랭킹(상위 20개 모델 일간 토큰, 상위 20개 앱 주간 토큰·에이전트 비중)과 주요 LLM API 100만 토큰당 가격(USD)을 매일 누적 추적합니다.
@@ -4197,6 +4207,42 @@
   // ============================================================
   // 모니터링: OpenRouter 토큰·에이전트·API 가격
   // ============================================================
+  // LLM 토큰 가격 지수 (macro/token_index.json, TrakToken Spend Index CC BY 4.0)
+  function loadTokenIndex() {
+    fetch("macro/token_index.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("missing"); return r.json(); }).then(function (d) {
+      var pts = d.points || [], last = pts[pts.length - 1];
+      function rows(key) {
+        return pts.filter(function (p) { return p[key] != null; })
+          .map(function (p) { return { t: dateToTime(p.date), date: p.date, v: p[key] }; });
+      }
+      function usd(v) { return v == null ? "-" : "$" + v.toFixed(2); }
+      renderMultiLineChart("tokenIndexChart", [
+        { label: "전체", rows: rows("all"), color: cssVar("--s1"), axis: "L" },
+        { label: "독점 모델", rows: rows("prop"), color: cssVar("--s5"), axis: "L" },
+        { label: "오픈 모델", rows: rows("open"), color: cssVar("--s3"), axis: "L" }
+      ], { zero: true, lFmt: usd, aria: "LLM 토큰 가격 지수 일별 추이(전체, 독점 모델, 오픈 모델)" });
+      document.getElementById("tokenIndexDesc").textContent =
+        "OpenRouter 상위 50개 모델의 사용량으로 가중한 100만 토큰당 가격(USD, 입력 80% + 출력 20%)입니다. " + pts[0].date + " ~ " + last.date + " 일별, 최근 값은 전체 " + usd(last.all) + " · 독점 " + usd(last.prop) + " · 오픈 " + usd(last.open) + ".";
+      var host = document.getElementById("tokenIndexSource"); host.innerHTML = "";
+      var est = pts.filter(function (p) { return p.est && p.date < "2026-03-17"; });
+      if (est.length) {
+        var n = document.createElement("div");
+        n.textContent = est[est.length - 1].date + "까지는 출처가 가격을 추정해 채운 구간이라 사용량 구성 변화만 반영합니다. 기업이 모델 회사와 직접 맺은 계약 물량은 빠져 있습니다.";
+        host.appendChild(n);
+      }
+      var bad = pts.filter(function (p) { return p.prop == null && p.open == null; }).map(function (p) { return p.date; });
+      if (bad.length) {
+        var m = document.createElement("div");
+        m.textContent = "출처에서 독점ㆍ오픈 값이 뒤바뀐 것으로 보이는 날은 두 선에서 뺐습니다: " + bad.slice(-5).join(", ") + (bad.length > 5 ? " 외 " + (bad.length - 5) + "일" : "");
+        host.appendChild(m);
+      }
+      var line = document.createElement("div"); line.appendChild(document.createTextNode("출처: "));
+      var a = document.createElement("a"); a.href = d.source.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = d.source.label;
+      line.appendChild(a); line.appendChild(document.createTextNode(" (" + d.source.license + ")"));
+      host.appendChild(line);
+    }).catch(function () { document.getElementById("tokenIndexChart").textContent = "토큰 가격 지수 데이터가 아직 없습니다."; });
+  }
+
   function loadOpenRouter() {
     fetch("macro/openrouter.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
       var L = d.latest || {};
@@ -4713,6 +4759,7 @@
     loadAiCapex();
     loadAiArr();
     loadRpo();
+    loadTokenIndex();
     loadOpenRouter();
   }
 
