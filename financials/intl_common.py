@@ -32,6 +32,8 @@ def _z(x):
 def to_figs(v: dict) -> dict:
     """평평한 값 -> fetch_financials가 쓰는 figs 한 기간."""
     f = {k: v.get(k) for k in ("revenue", "cogs", "gross_profit", "op_income", "pretax", "net_income")}
+    if f["net_income"] is None and v.get("net_income_owner") is not None:  # 당기순이익 태그가 빠진 보고서 (ASM 2025)
+        f["net_income"] = v["net_income_owner"] + _z(v.get("nci_income"))
     f["cogs"] = abs(_z(f["cogs"]))
     if f["gross_profit"] is None and f["revenue"] is not None:
         f["gross_profit"] = f["revenue"] - f["cogs"]
@@ -79,9 +81,36 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
              annual: list, quarters: list, yahoo_symbol: str = None, segments: dict = None,
              segment_note: str = None, notes: list = None) -> dict:
     """annual / quarters: [{"label", "end"(YYYY-MM-DD), "source"(url), "values"(평평한 값), "cum"(현금흐름 누적 여부)}]
+    지난 연도 분기를 함께 보이려면 annual 항목에 "quarters"(분기 목록)와 "ytd"(마지막 분기까지 누적 손익 값),
+    나머지 기간 이름 "rest"("4Q25" 등)를 넣는다. 나머지 기간은 연간 - 누적으로 여기서 만든다.
     annual은 오래된 순. 각 annual 항목의 values에 직전 기말 잔액이 필요하면 "prior_values"를 넣는다(첫 해 재무지표용)."""
     keys, figs, columns = [], {}, []
-    prev = None
+    prev, qkeys, past = None, [], {}
+
+    def add_column(label, source_url, parent):
+        keys.append(label)
+        qkeys.append(label)
+        columns.append({"label": label, "basis": "연결", "source": source_url, "kind": "quarter",
+                        **({"parent": parent} if parent else {})})
+        if parent:
+            past[label] = parent
+
+    def add_quarters(items, parent=None):
+        """한 회계연도의 분기 열을 붙이고 마지막 분기까지의 현금흐름 누적을 돌려준다."""
+        prev_cum = None
+        for q in items:
+            f = to_figs(q["values"])
+            if q.get("cum"):  # 연초 누적 현금흐름 -> 3개월 값
+                cum = {k: f[k] for k in CF_KEYS}
+                if prev_cum is not None:
+                    for k in CF_KEYS:
+                        f[k] = ff.quarter_value(k, cum, prev_cum) if cum[k] is not None else None
+                prev_cum = cum
+            f["_end"] = q["end"]
+            figs[q["label"]] = f
+            add_column(q["label"], q.get("source", ""), parent)
+        return prev_cum
+
     for a in annual:
         f = to_figs(a["values"])
         pv = a.get("prior_values") or (prev and prev["values"]) or {}
@@ -96,20 +125,13 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
         keys.append(a["label"])
         columns.append({"label": a["label"], "basis": "연결", "source": a.get("source", ""), "kind": "annual"})
         prev = a
-    qkeys, prev_cum = [], None
-    for q in quarters:
-        f = to_figs(q["values"])
-        if q.get("cum"):  # 연초 누적 현금흐름 -> 3개월 값
-            cum = {k: f[k] for k in CF_KEYS}
-            if prev_cum is not None:
-                for k in CF_KEYS:
-                    f[k] = ff.quarter_value(k, cum, prev_cum) if cum[k] is not None else None
-            prev_cum = cum
-        f["_end"] = q["end"]
-        figs[q["label"]] = f
-        keys.append(q["label"])
-        qkeys.append(q["label"])
-        columns.append({"label": q["label"], "basis": "연결", "source": q.get("source", ""), "kind": "quarter"})
+        if a.get("quarters"):
+            cum = add_quarters(a["quarters"], a["label"])
+            k = a["rest"]
+            figs[k] = ff.fourth_quarter(f, to_figs(a["ytd"]), cum)
+            figs[k]["_end"] = a["end"]
+            add_column(k, a.get("source", ""), a["label"])
+    add_quarters(quarters)
 
     # 직전연도 말 주가ㆍ시가총액 (Yahoo 일봉, 현지 통화)
     market_cap, price_unit = None, currency
@@ -157,7 +179,7 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
             print(f"  주가 조회 실패 (시가총액 비움): {e}")
 
     tables = [ff.valuation_table(keys, figs, tuple(qkeys), price_unit)] + ff.build_tables(
-        keys, figs, {}, tuple(qkeys), segments or {}, segment_note)
+        keys, figs, {}, tuple(qkeys), segments or {}, segment_note, past)
     tables = [t for t in tables if not t["title"].startswith("비용의 성격별")]
     for t in tables:
         for r in t["rows"]:
@@ -165,6 +187,7 @@ def assemble(company: dict, *, market: str, source: str, currency: str, unit: in
     base_notes = [
         f"금액 단위: {unit_label} ({currency}). 각 연도는 그 해 연차 재무제표의 당기 금액.",
         "분기 열은 3개월 값, 순현금ㆍ운전자본은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함.",
+        *([ff.PAST_QUARTER_NOTE] if past else []),
         "재무지표: 시가총액 = 직전연도 마지막 거래일 종가(Yahoo Finance) × 직전연도 말 발행주식수.",
         "운전자본 = (매출채권 + 계약자산 + 재고자산 + 기타유동자산) − (매입채무 + 계약부채 + 기타유동부채), 기말 잔액 기준.",
         *ff.FCF_NOTES,

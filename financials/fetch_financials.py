@@ -43,6 +43,8 @@ MANIFEST = os.path.join(BASE_DIR, "manifest.json")
 
 API = "https://opendart.fss.or.kr/api"
 YEARS = 10
+PAST_QUARTER_FROM = 2025  # 이 연도부터는 연간이 끝난 뒤에도 1Q~4Q 열을 남긴다 (대시보드에서 연도를 누르면 펼쳐짐)
+LAYOUT = 2  # 표 구성 버전. 올리면 공시가 안 바뀐 기업도 다음 배치에서 한 번 다시 만든다 (2: 지난 연도 분기 열)
 DEFAULT_TAX_RATE = 0.22  # 유효세율을 못 구할 때(적자 등) 쓰는 값
 
 sys.modules.setdefault("fetch_financials", sys.modules[__name__])  # edgar.py가 이 모듈을 다시 import하지 않게
@@ -759,6 +761,8 @@ def year_figures(st: Statement) -> dict:
     v["net_income"] = st.find(IS, ("ProfitLoss",), ("당기순이익",))
     if v["net_income_owner"] is None:
         v["net_income_owner"] = v["net_income"]  # 비지배지분이 없는 별도재무제표
+    elif v["net_income"] is None:  # 당기순이익 줄에 표준 계정이 없는 보고서 -> 지배 + 비지배
+        v["net_income"] = v["net_income_owner"] + (st.find(IS, ("ProfitLossAttributableToNoncontrollingInterests",)) or 0)
     if v["gross_profit"] is None and v["revenue"] is not None and v["cogs"] is not None:
         v["gross_profit"] = v["revenue"] - v["cogs"]
     v["sga"] = st.find(IS, ("TotalSellingGeneralAdministrativeExpenses",), ("판매비와관리비",))
@@ -901,6 +905,60 @@ def quarter_value(key: str, cum: dict, prev: dict):
     return (cum.get(key) or 0) - (prev.get(key) or 0)
 
 
+# ---------------------------------------------------------------- 지난 연도 분기 (1Q~4Q)
+# 열 순서는 [2024, 2025, 1Q25, 2Q25, 3Q25, 4Q25, 1Q26 ...]: 연간 열 바로 뒤에 그 해 분기를 둔다.
+# past = {"1Q25": "2025", ...} (지난 연도 분기 열 -> 그 연도 열)
+
+FLOW_KEYS = ("revenue", "cogs", "gross_profit", "op_income", "net_income", "net_income_owner", "nci_income",
+             "selling", "admin", "rnd", "sga", "sga_combined", "op_other_income", "op_other_expense", "pretax", "tax",
+             "discontinued", "fin_income", "fin_cost", "other_income", "other_expense", "equity_method", "interest_expense")
+
+
+PAST_QUARTER_NOTE = "지난 연도(2025년~)는 연도를 누르면 분기 열이 펼쳐짐. 4Q = 연간 − 3분기 누적 (4분기만 따로 공시하지 않음), 세율은 연간 기준."
+
+
+def fourth_quarter(annual: dict, ytd: dict, cf_cum: dict) -> dict:
+    """4분기 값 = 연간 - 3분기 누적 (4분기만 따로 공시하지 않으므로). 잔액은 연말 그대로, 세율은 연간 기준.
+    한쪽에만 있는 항목은 비운다(0으로 치면 1년치가 한 분기에 몰린다)."""
+    f = dict(annual)
+    for k in FLOW_KEYS:
+        if k in annual:
+            a, b = annual[k], ytd.get(k)
+            f[k] = a - b if a is not None and b is not None else None
+    for k in CF_KEYS:
+        f[k] = quarter_value(k, annual, cf_cum)
+    # 지출ㆍ수입 총액은 음수가 될 수 없다 -> 연간과 분기 보고서의 계정이 다른 것이므로 틀린 값 대신 비운다
+    wrong = {k for k in ("capex_ppe", "capex_intangible", "borrow_in", "borrow_out", "lease_repay", "dep_amort")
+             if f[k] is not None and f[k] < -0.02 * abs(cf_cum.get(k) or 0)}
+    if wrong & {"borrow_in", "borrow_out"}:
+        wrong |= {"borrow_in", "borrow_out"}
+    f.update(dict.fromkeys(wrong))
+    # 연간 보고서는 합계만, 분기보고서는 세부만 공시하는 등 계정이 달라 빈 손익 보조 항목은 0으로 (차이는 '기타' 행에 잡힌다)
+    for k in ("nci_income", "discontinued", "fin_income", "fin_cost", "other_income", "other_expense", "equity_method",
+              "op_other_income", "op_other_expense"):
+        if k in f and f[k] is None:
+            f[k] = 0
+    return f
+
+
+def previous_columns(cols: list, quarters: tuple, past: dict) -> list:
+    """열마다 증감을 비교할 직전 열의 위치. 연간은 직전 연간, 1Q는 직전 연간(전년 말), 나머지 분기는 직전 분기. 없으면 None."""
+    out, last_annual, last = [], None, None
+    for i, c in enumerate(cols):
+        if c in past:
+            first = i == 0 or past.get(cols[i - 1]) != past[c]
+            parent = cols.index(past[c])
+            before = next((j for j in range(parent - 1, -1, -1) if cols[j] not in quarters), None)
+            out.append((before if c.startswith("1Q") else None) if first else i - 1)
+        elif c in quarters:
+            out.append(last)
+            last = i
+        else:
+            out.append(last_annual)
+            last_annual = last = i
+    return out
+
+
 # ---------------------------------------------------------------- 표 구성
 
 def valuation_table(cols: list, figs: dict, quarters: tuple, price_unit: str = "원") -> dict:
@@ -937,7 +995,7 @@ def valuation_table(cols: list, figs: dict, quarters: tuple, price_unit: str = "
 
 
 def build_tables(years: list, figs: dict, natures: dict, quarters: tuple = (), segments: dict = None,
-                 segment_note: str = None) -> list:
+                 segment_note: str = None, past: dict = None) -> list:
     """대시보드가 그대로 그리는 표 목록. 행: {label, values[], kind}  kind: item|sub|total|ratio|note"""
     def row(label, values, kind="item", note="", tag=""):
         return {"label": label, "values": values, "kind": kind, "note": note, "tag": tag}
@@ -1029,7 +1087,8 @@ def build_tables(years: list, figs: dict, natures: dict, quarters: tuple = (), s
         return sum(sign * wc[group] for group, sign, *_ in WC_GROUPS) if wc and any(wc.values()) else None
 
     wc_level = [None if figs[y].get("bs_missing") else wc_net(figs[y]["wc"]) for y in years]
-    wc_prior = [wc_net(figs[years[0]].get("prior_wc"))] + wc_level[:-1]
+    wc_prior = [wc_net(figs[y].get("prior_wc")) if i == 0 else wc_level[j] if j is not None else None
+                for i, (y, j) in enumerate(zip(years, previous_columns(years, quarters, past or {})))]
     wc_change = [x - p if x is not None and p is not None else None for x, p in zip(wc_level, wc_prior)]
 
     # FCFF / FCFE: 순이익에서 출발 (2026-12-30~). 항목 하나라도 없으면 합계를 비운다
@@ -1166,6 +1225,33 @@ class PriorStatement(Statement):
         return int(s) if re.fullmatch(r"-?\d+", s) else 0
 
 
+class PriorQuarterStatement(Statement):
+    """분기보고서 손익계산서의 전년 동기 3개월 금액(frmtrm_q_amount)을 읽는다."""
+    @staticmethod
+    def _amount(r) -> int:
+        s = (r.get("frmtrm_q_amount") or "").replace(",", "").strip()
+        return int(s) if re.fullmatch(r"-?\d+", s) else 0
+
+
+def restate_quarters(year: int, figs: dict, ytd: dict, prior_quarter: dict) -> list:
+    """앞 분기 손익이 나중에 재작성돼 1~3Q 합이 3분기 누적과 2% 넘게 다르면(동진쎄미켐ㆍ네패스 2025) 이듬해 분기보고서의
+    전년 동기 금액으로 바꾼다. 바꿔서 누적에 맞을 때만 쓰고, 바꾼 분기 이름을 돌려준다.
+    prior_quarter: {분기 이름: 이듬해 보고서로 읽은 year_figures}"""
+    ks = [f"{n}Q{year % 100:02d}" for n in (1, 2, 3)]
+    keys = ("revenue", "op_income", "net_income")
+
+    def fits(columns):
+        return all(ytd.get(n) is None or all(c.get(n) is not None for c in columns)
+                   and abs(sum(c[n] for c in columns) - ytd[n]) <= abs(ytd[n]) * 0.02 for n in keys)
+    if not all(k in figs and k in prior_quarter for k in ks) or fits([figs[k] for k in ks]) \
+            or not fits([prior_quarter[k] for k in ks]):
+        return []
+    changed = [k for k in ks if any(figs[k].get(n) != prior_quarter[k].get(n) for n in keys)]
+    for k in changed:
+        figs[k].update({n: prior_quarter[k][n] for n in FLOW_KEYS if n in prior_quarter[k]})
+    return changed
+
+
 def owner_equity(st: Statement):
     return st.find(("BS",), ("EquityAttributableToOwnersOfParent",)) or st.find(("BS",), ("Equity",), ("자본총계",))
 
@@ -1246,10 +1332,19 @@ def build_kr(key: str, company: dict) -> dict:
         raise RuntimeError("XBRL 연차보고서가 없습니다 (사업보고서ㆍ분기보고서 없음)")
     if not years:
         print(f"  사업보고서 없음(신규 상장) -> {base_year + 1}년 분기보고서 {len(quarters)}개로 작성")
-    periods = [(y, y, "11011", reports[y]) for y in years] + [(q, base_year + 1, code, rc) for q, code, rc in quarters]
+    past, periods = {}, []  # past: 지난 연도 분기 열 -> 그 연도 열
+    for y in years:
+        periods.append((y, y, "11011", reports[y]))
+        if y >= PAST_QUARTER_FROM:
+            for q, code, rc in quarterly_reports(key, corp_code, y):
+                periods.append((q, y, code, rc))
+                past[q] = y
+    periods += [(q, base_year + 1, code, rc) for q, code, rc in quarters]
     figs, natures, basis, sources, segments = {}, {}, {}, {}, {}
     prev_q, seg_cum, prev_q_seg = None, {}, None
     dep_cum = None  # 분기 감가상각비의 연초 누적
+    prior_quarter = {}  # 이듬해 분기보고서에 실린 전년 동기 손익 (재작성된 분기를 바로잡을 때 씀)
+    ytd9 = {}  # 3분기보고서의 연초 누적 손익 (4분기 = 연간 - 누적)
     nat_cum, exp_cum, prev_q_nat = {}, {}, None  # 분기 성격별 비용: 연초부터 누적값 / 누적 매출원가+판관비
     # 상장 전이라 재무제표가 없는 앞쪽 연도는 건너뛴다 (와이씨 2016)
     while len(years) > 1:
@@ -1262,8 +1357,19 @@ def build_kr(key: str, company: dict) -> dict:
             print(f"  {years[0]}년 재무제표 없음 -> 제외")
             periods = [p for p in periods if p[0] != years[0]]
             years = years[1:]
+    chain_year, dropped = None, set()
     for y, fiscal_year, reprt_code, rcept_no in periods:
-        rows, basis[y] = statements(key, corp_code, fiscal_year, rcept_no, reprt_code)
+        if reprt_code != "11011" and fiscal_year != chain_year:  # 연도가 바뀌면 누적을 처음부터
+            chain_year, prev_q, prev_q_seg, prev_q_nat, dep_cum = fiscal_year, None, None, None, None
+        try:
+            rows, basis[y] = statements(key, corp_code, fiscal_year, rcept_no, reprt_code)
+        except RuntimeError as e:
+            if y not in past or "DART에 없습니다" not in str(e):
+                raise
+            print(f"  {y} 재무제표 없음 -> 제외")  # 상장 첫해의 분기보고서 등
+            del past[y]
+            dropped.add(y)
+            continue
         if reprt_code == "11011" and not any((r.get("thstrm_amount") or "").strip() for r in rows if r.get("sj_div") == "BS"):
             # 사업보고서 XBRL의 재무상태표 금액이 통째로 빈 경우 (제너셈 2025) -> 다음 보고서의 '전기말' 금액으로
             nxt = next(((y + 1, "11011", reports[y + 1]) for _ in [0] if y + 1 in reports), None) or \
@@ -1281,6 +1387,10 @@ def build_kr(key: str, company: dict) -> dict:
             note_dep *= 1000  # 표에 '단위: 원'이라고 적혀 있지만 실제 숫자는 천원인 경우 (덕산하이메탈 2018)
         # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
         figs[y]["dep_amort"] = max(figs[y]["dep_amort"] or 0, note_dep or 0) or None
+        if reprt_code != "11011":
+            prior_quarter[f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = {**year_figures(PriorQuarterStatement(rows)), "_rcept": rcept_no}
+        if reprt_code == "11014":
+            ytd9[y] = year_figures(CumulativeStatement(rows))
         if reprt_code == "11011":
             prior = PriorStatement(rows)
             figs[y]["prior_equity"] = owner_equity(prior)
@@ -1371,10 +1481,48 @@ def build_kr(key: str, company: dict) -> dict:
         status = "주석 없음" if not natures[y] else "일치" if abs(n_sum - expected) <= max(expected * 0.005, 2_000_000) else "불일치"
         print(f"  {y:>4} {basis[y]}  매출 {figs[y]['revenue']:,}  성격별비용 {status} ({n_sum:,} vs {expected:,})")
 
+    # 4분기 = 연간 - 3분기 누적
+    keys = []
+    for y, fiscal_year, *_ in [p for p in periods if p[0] not in dropped]:
+        keys.append(y)
+        if y not in past or not y.startswith("3Q"):
+            continue
+        year, k = past[y], f"4Q{past[y] % 100:02d}"
+        if basis[y] != basis[year]:
+            print(f"  {k}: 연간({basis[year]})과 3분기({basis[y]}) 기준이 달라 만들지 않음")
+            continue
+        qs3 = [figs[q] for q in (f"{n}Q{year % 100:02d}" for n in (1, 2, 3)) if q in figs]
+        if len(qs3) == 3 and ytd9[y]["revenue"] == figs[y]["revenue"]:  # 3분기보고서에 누적 금액이 비어 3개월 값이 읽힌 경우
+            ytd9[y] = {n: sum(q[n] for q in qs3) if all(q.get(n) is not None for q in qs3) else None for n in FLOW_KEYS}
+        old_revenue = {q: figs[q]["revenue"] for q in figs}
+        for q in restate_quarters(year, figs, ytd9[y], prior_quarter):
+            print(f"  {q} 재작성된 전년 동기 금액으로 바꿈 (매출 {old_revenue[q] or 0:,} -> {figs[q]['revenue'] or 0:,})")
+            basis[q] += "·재작성"
+            sources[q] = f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={prior_quarter[q]['_rcept']}"
+            if abs((figs[q]["revenue"] or 0) - (old_revenue[q] or 0)) > abs(old_revenue[q] or 0) * 0.02:
+                segments[q] = natures[q] = None  # 부문ㆍ성격별 표는 재작성 전 값뿐이라 비운다
+        cf_cum = dict(figs[y]["_cf_cum"])
+        if len(qs3) == 3:  # 분기 감가상각비는 주석 값으로 보완돼 있어 분기 합으로 빼야 연간과 맞는다
+            deps = [q.get("dep_amort") for q in qs3]
+            cf_cum["dep_amort"] = sum(deps) if all(d is not None for d in deps) else None
+        figs[k] = fourth_quarter(figs[year], ytd9[y], cf_cum)
+        natures[k] = subtract_natures(natures[year], nat_cum[y]) if natures[year] and nat_cum.get(y) else None
+        segments[k] = quarter_difference(segments[year], seg_cum[y]) if segments[year] and seg_cum.get(y) else None
+        rev, s_sum = figs[k]["revenue"] or 0, sum(v for *_, v in segments[k] or [])
+        if segments[k] and abs(s_sum - rev) > abs(rev) * 0.02:
+            print(f"  {k} 부문별 매출 버림 (합계 {s_sum:,.0f} vs 매출 {rev:,.0f})")
+            segments[k] = None
+        n_sum, expected = sum(v for _, v in natures[k] or []), (figs[k]["cogs"] or 0) + (figs[k]["sga"] or 0)
+        if natures[k] and abs(n_sum - expected) > abs(expected) * 0.02:
+            print(f"  {k} 성격별 비용 버림 (합계 {n_sum:,.0f} vs {expected:,.0f})")
+            natures[k] = None
+        basis[k], sources[k], past[k] = basis[year], sources[year], year
+        keys.append(k)
+        print(f"  {k} (연간 - 3분기 누적) 매출 {rev:,}  영업이익 {figs[k]['op_income'] or 0:,}")
+    qkeys = tuple(k for k in keys if k in past) + tuple(q for q, _, _ in quarters)
+    segments = {k: segments[k] for k in keys}  # 아래 이름 정리는 열 순서를 따른다
     merge_combined_items(segments)
     merge_renamed_segments(segments)
-    keys = [p[0] for p in periods]
-    qkeys = tuple(q for q, _, _ in quarters)
     try:
         daily = daily_closes(key, corp_code, company["code"])
     except Exception as e:
@@ -1411,13 +1559,14 @@ def build_kr(key: str, company: dict) -> dict:
         "unit": 1_000_000_000, "unit_label": "10억원", "decimals": 1,
         "updated_at": datetime.date.today().isoformat(),
         "market_cap": market_cap,
-        "columns": [{"label": str(y), "basis": basis[y], "source": sources[y],
-                     "kind": "quarter" if y in qkeys else "annual"} for y in keys],
-        "tables": [valuation_table(keys, figs, qkeys)] + build_tables(keys, figs, natures, qkeys, segments),
+        "columns": [{"label": str(y), "basis": basis[y], "source": sources[y], "kind": "quarter" if y in qkeys else "annual",
+                     **({"parent": str(past[y])} if y in past else {})} for y in keys],
+        "tables": [valuation_table(keys, figs, qkeys)] + build_tables(keys, figs, natures, qkeys, segments, past=past),
         "notes": [
             "금액 단위: 10억원. 각 연도는 그 연도 사업보고서의 당기 금액(as-reported).",
             "분기 열(1Q·2Q·3Q)은 3개월 값, 순현금은 분기말 잔액. 분기 현금흐름은 누적 공시값에서 직전 분기 누적을 빼서 구함. "
             "분기 세율 t는 연초 누적 손익 기준.",
+            *([PAST_QUARTER_NOTE] if past else []),
             "연결재무제표가 없는 해(자회사 없음)는 별도재무제표 기준.",
             "부문별 매출: 사업보고서 'II. 사업의 내용 > 매출 및 수주상황'(옛 보고서는 '매출에 관한 사항')의 품목별 매출(수출+내수). "
             "회사가 해마다 공시한 품목 구분을 그대로 써서 연도마다 행이 바뀔 수 있음. 분기 열은 누적 공시값에서 직전 분기 누적을 뺀 3개월 값.",
@@ -1545,6 +1694,8 @@ def main() -> int:
                 return c, fkey, False, "  예전 수동 부문 행 정리 -> 다시 만듦"
             if has_old_fcf(old_data):
                 return c, fkey, False, "  예전 FCFF·FCFE 계산식 -> 순이익 기준으로 다시 만듦"
+            if old_data.get("layout") != LAYOUT:
+                return c, fkey, False, "  표 구성이 바뀜(지난 연도 분기 열) -> 다시 만듦"
             if fkey is None:
                 # 날짜 기준으로 매일 한 번 다시 만든다(파일 시각 기준 age<1일 때 다음 배치에서 건너뛰는 문제 방지)
                 unchanged = old_data.get("updated_at") == datetime.date.today().isoformat()
@@ -1603,6 +1754,7 @@ def main() -> int:
         if fkey is None and c["market"] in ("KR", "US"):
             fkey = filing_key(c, key_getter)
         data["source_key"] = fkey
+        data["layout"] = LAYOUT
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False)
         rebuilt += 1

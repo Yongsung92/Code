@@ -351,6 +351,11 @@
   table.fin tr.won td { color: var(--text-secondary); }
   table.fin td.neg { color: var(--s8); }
   table.fin td .note-mark { cursor: help; color: var(--text-muted); margin-left: 4px; font-size: 11px; }
+  table.fin .fin-year { font: inherit; color: var(--accent); background: var(--accent-wash); border: 0; border-radius: var(--radius-chip); padding: 1px 8px; cursor: pointer; }
+  table.fin .fin-year::after { content: " ▸"; font-size: 13px; }
+  table.fin .fin-year[aria-expanded="true"]::after { content: " ◂"; }
+  table.fin .q-past[hidden] { display: none; }
+  table.fin td.q-past, table.fin th.q-past { background: var(--surface-raise); }
   #finTables .card { margin-bottom: var(--sp-4); }
   table.fin th.q-start, table.fin td.q-start { border-left: 1px solid var(--border-strong); }
   .fin-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: var(--radius-chip); background: var(--accent-wash); color: var(--accent); font-size: 10.5px; font-weight: 600; vertical-align: 1px; }
@@ -4833,15 +4838,39 @@
   function finSubtitleText(d) {
     var unitLabel = d.unit_label || "억원", cols = d.columns;
     var annual = cols.filter(function (c) { return c.kind === "annual"; });
-    var qs = cols.filter(function (c) { return c.kind === "quarter"; });
+    var qs = cols.filter(function (c) { return c.kind === "quarter" && !c.parent; });
+    var past = annual.filter(function (a) { return cols.some(function (c) { return c.parent === a.label; }); });
     return (annual.length ? annual[0].label + "–" + annual[annual.length - 1].label + " 연간" : "연간 없음(신규 상장)") +
       (qs.length ? (annual.length ? " + " : " · ") + qs.map(function (c) { return c.label; }).join("·") + (qs[0].span ? " 중간기" : " 분기") : "") +
+      (past.length ? " · " + past.map(function (c) { return c.label; }).join("·") + "년은 연도를 누르면 분기 표시" : "") +
       " · 단위: " + unitLabel + " · 출처: " + d.source + " (" + d.updated_at + " 갱신)";
   }
 
   // 실적 표 카드들을 host에 그린다 (실적 탭, 밸류체인 '실적 ✓' 펼침 행에서 같이 쓴다)
+  // 지난 연도 분기 열(parent = 연도)은 숨겨 두고, 표 머리의 연도를 누르면 모든 표에서 함께 펼친다
   function buildFinTables(d, host) {
     var unit = d.unit || 1e8, decimals = d.decimals === undefined ? 0 : d.decimals, cols = d.columns;
+    var open = {};
+    function hasQuarters(c) { return c.kind === "annual" && cols.some(function (x) { return x.parent === c.label; }); }
+    function startsQuarters(i) {
+      return cols[i].kind === "quarter" && (i === 0 || cols[i - 1].kind !== "quarter" || cols[i - 1].parent !== cols[i].parent);
+    }
+    function markCell(cell, i) {
+      if (startsQuarters(i)) cell.classList.add("q-start");
+      if (cols[i].parent) { cell.classList.add("q-past"); cell.dataset.parent = cols[i].parent; cell.hidden = true; }
+    }
+    function setWidth(table) {
+      var n = cols.filter(function (c) { return !c.parent || open[c.parent]; }).length;
+      table.style.minWidth = Math.max(1180, 330 + n * 84) + "px";
+    }
+    function toggleYear(year) {
+      open[year] = !open[year];
+      host.querySelectorAll(".q-past").forEach(function (cell) { if (cell.dataset.parent === year) cell.hidden = !open[year]; });
+      host.querySelectorAll(".fin-year").forEach(function (b) {
+        if (b.dataset.year === year) b.setAttribute("aria-expanded", open[year] ? "true" : "false");
+      });
+      host.querySelectorAll("table.fin").forEach(setWidth);
+    }
     host.innerHTML = "";
     d.tables.forEach(function (t) {
       var card = document.createElement("section");
@@ -4853,17 +4882,35 @@
       thr.appendChild(document.createElement("th"));
       cols.forEach(function (c, i) {
         var th = document.createElement("th");
-        if (c.kind === "quarter" && (i === 0 || cols[i - 1].kind !== "quarter")) th.className = "q-start";
+        markCell(th, i);
+        var expandable = hasQuarters(c);
+        var tip = c.label + (d.market === "US" ? " 공시 원문 (EDGAR)" : c.kind === "quarter" && c.label.indexOf("4Q") !== 0 ? " 분기보고서 원문" : " 사업보고서 원문");
         var a = document.createElement("a");
         a.href = c.source; a.target = "_blank"; a.rel = "noopener";
-        a.title = c.label + (d.market === "US" ? " 공시 원문 (EDGAR)" : c.kind === "quarter" ? " 분기보고서 원문" : " 사업보고서 원문");
-        a.textContent = c.label;
+        a.title = tip;
         var b = document.createElement("span");
-        b.className = "basis"; b.textContent = c.kind === "quarter" ? c.basis + (t.point_in_time ? (c.span ? "·기말" : "·분기말") : "·" + (c.span || "3개월")) : c.basis;
-        th.appendChild(a); th.appendChild(b);
+        b.className = "basis";
+        var basisText = c.kind === "quarter" ? c.basis + (t.point_in_time ? (c.span ? "·기말" : "·분기말") : "·" + (c.span || "3개월")) : c.basis;
+        if (expandable) {  // 연도는 분기 펼치기 버튼, 공시 원문 링크는 아랫줄로
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.className = "fin-year"; btn.dataset.year = c.label;
+          btn.setAttribute("aria-expanded", "false");
+          btn.title = c.label + "년 분기 실적 펼치기/접기";
+          btn.textContent = c.label;
+          btn.addEventListener("click", function () { toggleYear(c.label); });
+          a.textContent = basisText;
+          b.appendChild(a);
+          th.appendChild(btn);
+        } else {
+          a.textContent = c.label;
+          b.textContent = basisText;
+          th.appendChild(a);
+        }
+        th.appendChild(b);
         thr.appendChild(th);
       });
       card.querySelector("thead").appendChild(thr);
+      setWidth(card.querySelector("table"));
       var tb = card.querySelector("tbody");
       t.rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -4880,7 +4927,7 @@
         r.values.forEach(function (v, i) {
           var td = document.createElement("td");
           var isQ = cols[i].kind === "quarter";
-          if (isQ && (i === 0 || cols[i - 1].kind !== "quarter")) td.classList.add("q-start");
+          markCell(td, i);
           if (isQ && t.annual_only) { tr.appendChild(td); return; }  // 연간 전용 표: 분기 자리만
           td.textContent = finFormat(v, r.kind, unit, decimals);
           if (typeof v === "number" && v < 0 && r.kind !== "ratio" && r.kind !== "multiple" && td.textContent !== finFormat(0, r.kind, unit, decimals)) td.classList.add("neg");
