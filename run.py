@@ -36,7 +36,7 @@ JOBS = {
     "etf": ["etf/fetch_etf.py"],
     "dart": ["dart/insider_buy_tracker.py", "dart/ir_tracker.py"],
     "flow": ["flow/fetch_flow.py"],
-    "macro": ["macro/fetch_macro.py", "macro/fetch_indicators.py", "macro/fetch_breadth.py", "macro/fetch_fedwatch.py", "macro/fetch_rpo.py", "macro/fetch_rpo_customers.py", "macro/fetch_ai_capex.py", "macro/fetch_global.py", "macro/fetch_factset.py", "macro/fetch_openrouter.py", "macro/fetch_ai_arr.py", "macro/fetch_tw_monthly_rev.py", "macro/fetch_theme_relative.py"],
+    "macro": ["macro/fetch_macro.py", "macro/fetch_indicators.py", "macro/fetch_breadth.py", "macro/fetch_fedwatch.py", "macro/fetch_rpo.py", "macro/fetch_rpo_customers.py", "macro/fetch_ai_capex.py", "macro/fetch_global.py", "macro/fetch_factset.py", "macro/fetch_openrouter.py", "macro/fetch_token_index.py", "macro/fetch_ai_arr.py", "macro/fetch_tw_monthly_rev.py", "macro/fetch_theme_relative.py"],
     "financials": ["financials/fetch_financials.py"],
     "news": ["news/fetch_news.py"],
     "valuechain": ["valuechain/fetch_valuechain.py", "earnings/fetch_transcript_status.py"],

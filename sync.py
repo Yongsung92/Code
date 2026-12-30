@@ -59,6 +59,7 @@ PATTERNS = [
     "macro/hy_spread.csv",
     "macro/us_indicators.csv",
     "macro/openrouter.json",
+    "macro/token_index.json",
     "macro/ai_arr.json",
     "macro/tw_monthly_rev.json",
     "macro/theme_relative.json",
