@@ -1225,6 +1225,32 @@ class PriorStatement(Statement):
         return int(s) if re.fullmatch(r"-?\d+", s) else 0
 
 
+class PriorQuarterStatement(Statement):
+    """분기보고서 손익계산서의 전년 동기 3개월 금액(frmtrm_q_amount)을 읽는다."""
+    @staticmethod
+    def _amount(r) -> int:
+        s = (r.get("frmtrm_q_amount") or "").replace(",", "").strip()
+        return int(s) if re.fullmatch(r"-?\d+", s) else 0
+
+
+def restate_quarters(year: int, figs: dict, ytd: dict, prior_quarter: dict) -> list:
+    """앞 분기 손익이 나중에 재작성돼 1~3Q 합이 3분기 누적과 2% 넘게 다르면(동진쎄미켐ㆍ네패스 2025) 이듬해 분기보고서의
+    전년 동기 금액으로 바꾼다. 바꿔서 누적에 맞을 때만 쓰고, 바꾼 분기 이름을 돌려준다.
+    prior_quarter: {분기 이름: 이듬해 보고서로 읽은 year_figures}"""
+    ks = [f"{n}Q{year % 100:02d}" for n in (1, 2, 3)]
+    keys = ("revenue", "op_income", "net_income")
+
+    def fits(columns):
+        return all(ytd.get(n) is None or all(c.get(n) is not None for c in columns)
+                   and abs(sum(c[n] for c in columns) - ytd[n]) <= abs(ytd[n]) * 0.02 for n in keys)
+    if not all(k in figs and k in prior_quarter for k in ks) or fits([figs[k] for k in ks]) \
+            or not fits([prior_quarter[k] for k in ks]):
+        return []
+    for k in ks:
+        figs[k].update({n: prior_quarter[k][n] for n in FLOW_KEYS if n in prior_quarter[k]})
+    return ks
+
+
 def owner_equity(st: Statement):
     return st.find(("BS",), ("EquityAttributableToOwnersOfParent",)) or st.find(("BS",), ("Equity",), ("자본총계",))
 
@@ -1316,6 +1342,7 @@ def build_kr(key: str, company: dict) -> dict:
     figs, natures, basis, sources, segments = {}, {}, {}, {}, {}
     prev_q, seg_cum, prev_q_seg = None, {}, None
     dep_cum = None  # 분기 감가상각비의 연초 누적
+    prior_quarter = {}  # 이듬해 분기보고서에 실린 전년 동기 손익 (재작성된 분기를 바로잡을 때 씀)
     ytd9 = {}  # 3분기보고서의 연초 누적 손익 (4분기 = 연간 - 누적)
     nat_cum, exp_cum, prev_q_nat = {}, {}, None  # 분기 성격별 비용: 연초부터 누적값 / 누적 매출원가+판관비
     # 상장 전이라 재무제표가 없는 앞쪽 연도는 건너뛴다 (와이씨 2016)
@@ -1359,6 +1386,8 @@ def build_kr(key: str, company: dict) -> dict:
             note_dep *= 1000  # 표에 '단위: 원'이라고 적혀 있지만 실제 숫자는 천원인 경우 (덕산하이메탈 2018)
         # 둘 중 하나가 일부 상각비를 빠뜨린 회사가 있어 큰 값을 쓴다 (SK하이닉스 2016 주석은 유형자산 상각 행을 못 읽음)
         figs[y]["dep_amort"] = max(figs[y]["dep_amort"] or 0, note_dep or 0) or None
+        if reprt_code != "11011":
+            prior_quarter[f"{y[:2]}{(fiscal_year - 1) % 100:02d}"] = year_figures(PriorQuarterStatement(rows))
         if reprt_code == "11014":
             ytd9[y] = year_figures(CumulativeStatement(rows))
         if reprt_code == "11011":
@@ -1464,6 +1493,12 @@ def build_kr(key: str, company: dict) -> dict:
         qs3 = [figs[q] for q in (f"{n}Q{year % 100:02d}" for n in (1, 2, 3)) if q in figs]
         if len(qs3) == 3 and ytd9[y]["revenue"] == figs[y]["revenue"]:  # 3분기보고서에 누적 금액이 비어 3개월 값이 읽힌 경우
             ytd9[y] = {n: sum(q[n] for q in qs3) if all(q.get(n) is not None for q in qs3) else None for n in FLOW_KEYS}
+        old_revenue = {q: figs[q]["revenue"] for q in figs}
+        for q in restate_quarters(year, figs, ytd9[y], prior_quarter):
+            print(f"  {q} 재작성된 전년 동기 금액으로 바꿈 (매출 {old_revenue[q] or 0:,} -> {figs[q]['revenue'] or 0:,})")
+            basis[q] += "·재작성"
+            if abs((figs[q]["revenue"] or 0) - (old_revenue[q] or 0)) > abs(old_revenue[q] or 0) * 0.02:
+                segments[q] = natures[q] = None  # 부문ㆍ성격별 표는 재작성 전 값뿐이라 비운다
         cf_cum = dict(figs[y]["_cf_cum"])
         if len(qs3) == 3:  # 분기 감가상각비는 주석 값으로 보완돼 있어 분기 합으로 빼야 연간과 맞는다
             deps = [q.get("dep_amort") for q in qs3]
