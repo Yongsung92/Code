@@ -35,6 +35,11 @@
   "file": "notes/datacenter_power_2025-12-15.md"
  },
  {
+  "date": "2025-12-14",
+  "title": "패키지 기판: ABF 기판, BT 기판",
+  "file": "notes/package_substrate_2025-12-14.md"
+ },
+ {
   "date": "2025-09-26",
   "title": "순부채: 이자가 발생하는 부채 구분",
   "file": "notes/net_debt_2025-09-26.md"
@@ -43,5 +48,20 @@
   "date": "2024-12-25",
   "title": "고객예탁금·신용잔고·공매도·대차거래",
   "file": "notes/deposit_credit_balance_2024-12-25.md"
+ },
+ {
+  "date": "2023-09-03",
+  "title": "유가: 메이저, OPEC, 감산",
+  "file": "notes/oil_price_2023-09-03.md"
+ },
+ {
+  "date": "2022-10-10",
+  "title": "비철금속 LME: 니켈",
+  "file": "notes/nonferrous_lme_2022-10-10.md"
+ },
+ {
+  "date": "2022-08-15",
+  "title": "통신 비용구조: 마케팅비",
+  "file": "notes/telecom_cost_2022-08-15.md"
  }
 ]
