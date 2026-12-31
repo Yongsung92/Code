@@ -352,6 +352,18 @@
   table.fin tr.won td:not(:first-child) { font-size: 10.5px; padding-left: 0; }
   table.fin td.neg { color: var(--s8); }
   table.fin td .note-mark { cursor: help; color: var(--text-muted); margin-left: 4px; font-size: 11px; }
+  /* 표 아래 슬라이딩바: 표가 길어 끝이 안 보일 때는 화면 맨 아래에 붙는다(.pinned) */
+  .fin-scroll { scrollbar-width: none; }
+  .fin-scroll::-webkit-scrollbar { display: none; }
+  .fin-hbar-slot { height: 14px; margin-top: 6px; }
+  .fin-hbar { height: 14px; overflow-x: scroll; overflow-y: hidden; background: var(--surface-card); }
+  .fin-hbar.pinned { position: fixed; bottom: 0; z-index: 5; }
+  .fin-hbar > div { height: 1px; }
+  .fin-hbar::-webkit-scrollbar { height: 14px; }
+  .fin-hbar::-webkit-scrollbar-track { background: var(--border); border-radius: 7px; }
+  .fin-hbar::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 7px; border: 3px solid transparent; background-clip: padding-box; }
+  .fin-hbar::-webkit-scrollbar-thumb:hover { background-color: var(--text-secondary); }
+  @media (max-width: 700px) { table.fin col.label-col { width: 130px; } }
   .fin-period { display: flex; gap: 6px; margin: 0 0 var(--sp-3); }
   #finTables .card { margin-bottom: var(--sp-4); }
   table.fin th.q-start, table.fin td.q-start { border-left: 1px solid var(--border-strong); }
@@ -532,6 +544,7 @@
     * { transition: none !important; }
   }
   .vc-fin-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3, 12px); flex-wrap: wrap; margin: 4px 0 8px; font-size: 12px; color: var(--muted, inherit); }
+  .vc-fin-head, .vc-fin-body { position: sticky; left: 10px; }
   .vc-fin-body .card { margin-bottom: 12px; box-shadow: none; }
   .vc-fin-body .card:last-child { margin-bottom: 0; }
 </style>
@@ -4897,6 +4910,52 @@
       " · 단위: " + unitLabel + " · 출처: " + d.source + " (" + d.updated_at + " 갱신)";
   }
 
+  // 실적 표 가로 스크롤: 처음에는 맨 오른쪽(최신 분기)을 보여 주고, 표 아래에 항상 보이는 슬라이딩바를 단다
+  function attachFinScroll(wrap, annualOnly) {
+    var slot = document.createElement("div"), bar = document.createElement("div"), inner = document.createElement("div");
+    slot.className = "fin-hbar-slot"; bar.className = "fin-hbar";
+    bar.tabIndex = -1; bar.setAttribute("aria-hidden", "true");
+    bar.appendChild(inner); slot.appendChild(bar);
+    wrap.parentNode.insertBefore(slot, wrap.nextSibling);
+    // 연간 전용 표는 분기 칸이 비어 있어, 좁은 화면에서는 마지막 연간이 오른쪽 끝에 오게 한다
+    function endPos() {
+      var max = wrap.scrollWidth - wrap.clientWidth, q = annualOnly && wrap.clientWidth < 700 && wrap.querySelector("th.q-start");
+      return q ? Math.max(0, Math.min(max, q.offsetLeft - wrap.clientWidth)) : max;
+    }
+    var atEnd = true;  // 사용자가 왼쪽으로 옮기기 전까지는 창 크기가 바뀌어도 오른쪽 끝을 유지
+    wrap.addEventListener("scroll", function () {
+      if (!wrap.clientWidth) return;
+      atEnd = Math.abs(wrap.scrollLeft - endPos()) <= 2;
+      if (Math.abs(bar.scrollLeft - wrap.scrollLeft) > 1) bar.scrollLeft = wrap.scrollLeft;
+    });
+    bar.addEventListener("scroll", function () {
+      if (Math.abs(bar.scrollLeft - wrap.scrollLeft) > 1) wrap.scrollLeft = bar.scrollLeft;
+    });
+    // 숨은 탭에서 그려지면 폭이 0이라, 실제로 보이게 될 때 맞춘다
+    var ro = new ResizeObserver(function () {
+      if (!wrap.clientWidth) return;
+      slot.style.display = wrap.scrollWidth > wrap.clientWidth + 1 ? "" : "none";
+      placeFinBars();
+      inner.style.width = wrap.scrollWidth + "px";
+      if (atEnd) wrap.scrollLeft = endPos();
+      bar.scrollLeft = wrap.scrollLeft;
+    });
+    ro.observe(wrap); ro.observe(wrap.firstElementChild);
+  }
+  // 표 끝이 화면 아래로 벗어나 있으면 슬라이딩바를 화면 맨 아래에 붙인다
+  function placeFinBars() {
+    document.querySelectorAll(".fin-hbar-slot").forEach(function (slot) {
+      var bar = slot.firstElementChild, w = slot.previousElementSibling.getBoundingClientRect();
+      var pin = w.width > 0 && w.top < window.innerHeight - 100 && slot.getBoundingClientRect().bottom > window.innerHeight;
+      bar.classList.toggle("pinned", pin);
+      bar.style.left = pin ? w.left + "px" : "";
+      bar.style.width = pin ? w.width + "px" : "";
+    });
+  }
+  window.addEventListener("scroll", placeFinBars, { passive: true });
+  window.addEventListener("resize", placeFinBars);
+  new ResizeObserver(placeFinBars).observe(document.body);
+
   // 실적 표 카드들을 host에 그린다 (실적 탭, 밸류체인 '실적 ✓' 펼침 행에서 같이 쓴다)
   function buildFinTables(d, host, quarterly) {
     var unit = d.unit || 1e8, decimals = d.decimals === undefined ? 0 : d.decimals, cols = d.columns;
@@ -4925,7 +4984,7 @@
       var card = document.createElement("section");
       card.className = "card";
       var head = '<div class="card-head"><div><p class="card-title"></p></div></div>';
-      card.innerHTML = head + '<div class="scroll-x"><table class="fin"><colgroup><col class="label-col"></colgroup><thead></thead><tbody></tbody></table></div>';
+      card.innerHTML = head + '<div class="scroll-x fin-scroll"><table class="fin"><colgroup><col class="label-col"></colgroup><thead></thead><tbody></tbody></table></div>';
       card.querySelector(".card-title").textContent = t.title;
       var thr = document.createElement("tr");
       thr.appendChild(document.createElement("th"));
@@ -4974,6 +5033,7 @@
         tb.appendChild(tr);
       });
       host.appendChild(card);
+      attachFinScroll(card.querySelector(".fin-scroll"), t.annual_only);
     });
   }
 
@@ -4988,6 +5048,11 @@
     head.appendChild(sub);
     var host = document.createElement("div"); host.className = "vc-fin-body";
     cell.appendChild(head); cell.appendChild(host);
+    // 실적 표가 바깥 밸류체인 표를 넓히지 않게 보이는 폭에 맞춘다(가로 스크롤은 실적 표 안에서)
+    var outer = cell.closest(".scroll-x");
+    function fit() { if (outer.clientWidth) head.style.width = host.style.width = outer.clientWidth - 20 + "px"; }
+    new ResizeObserver(fit).observe(outer);
+    fit();
     function draw(d) { sub.textContent = finSubtitleText(d); buildFinTables(d, host); }
     if (finCache[f.code]) { draw(finCache[f.code]); return true; }
     fetch("financials/data/" + encodeURIComponent(f.code) + ".json", { cache: "no-cache" })
