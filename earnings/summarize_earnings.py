@@ -1,10 +1,14 @@
 """
-실적 콜·미팅 전사 노트를 읽어 요약 draft를 만드는 로컬 도구.
+실적 콜·미팅 전문을 읽어 요약 draft를 만드는 로컬 도구.
+
+순서(해외 실적 콜): 전문을 먼저 노션 표에 올리고, 그 전문만 근거로 요약한 뒤,
+요약 끝에 노션 페이지 링크를 단다. 전문을 못 구한 콜은 노션에도 올리지 않고
+요약도 만들지 않으며, 대시보드에 전문을 못 구했다고만 표시한다(--missing).
 
 입력:
-  earnings/transcripts/TICKER_YYYY-MM-DD.txt (로컬 전용, 서버에 올리지 않음)
+  earnings/transcripts/TICKER_YYYY-MM-DD.txt (노션에 올린 것과 같은 전문. 로컬 전용, 서버에 올리지 않음)
 참고:
-  financials/data/<fin_code>.json, valuechain/valuechain.json, 이전 earnings/summary
+  valuechain/valuechain.json(회사 정보), 이전 earnings/summary(직전 콜과 비교)
 출력:
   기본: earnings/drafts/TICKER_YYYY-MM-DD.txt
   --publish: earnings/summary/TICKER_YYYY-MM-DD.txt + earnings/summary/index.json
@@ -15,7 +19,8 @@
 사용:
   python earnings/summarize_earnings.py --ticker MU --date 2026-09-30
   python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --dry-run
-  python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish
+  python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --publish --notion-url https://app.notion.com/p/<페이지 ID>
+  python earnings/summarize_earnings.py --ticker MU --date 2026-09-30 --missing --force
 """
 import argparse
 import datetime
@@ -39,7 +44,6 @@ import sync  # noqa: E402  (write_summary_index 재사용)
 TRANSCRIPT_DIR = os.path.join(EARNINGS_DIR, "transcripts")
 SUMMARY_DIR = os.path.join(EARNINGS_DIR, "summary")
 DRAFT_DIR = os.path.join(EARNINGS_DIR, "drafts")
-FINANCIALS_DIR = os.path.join(CODE_DIR, "financials", "data")
 VALUECHAIN_PATH = os.path.join(CODE_DIR, "valuechain", "valuechain.json")
 PROMPT_PATH = os.path.join(EARNINGS_DIR, "prompts", "earnings_summary.txt")
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -48,6 +52,10 @@ MAX_TRANSCRIPT_CHARS = int(os.environ.get("EARNINGS_MAX_TRANSCRIPT_CHARS", "1200
 MAX_PREVIOUS_CHARS = int(os.environ.get("EARNINGS_MAX_PREVIOUS_CHARS", "12000"))
 MAX_OUTPUT_CHARS = int(os.environ.get("EARNINGS_MAX_OUTPUT_CHARS", "15000"))
 MIN_SECTIONS = 5
+NOTION_LABEL = "노션 전문:"  # 요약 마지막 줄. dashboard.html이 링크로 바꿔 보여 준다.
+NOTION_URL_RE = re.compile(r"https://app\.notion\.com/p/[0-9A-Za-z-]+")
+MISSING_KIND = "전문 없음"  # 첫 줄 꼬리표. index.json의 kind로 들어가 탭 이름에 나온다.
+MISSING_TEXT = f"[{MISSING_KIND}]\n실적 콜 전문을 구하지 못했습니다.\n"
 
 
 class EarningsError(RuntimeError):
@@ -129,74 +137,21 @@ def _previous_summary(ticker: str, current_date: str) -> str:
             candidates.append((m.group(2), path))
     if not candidates:
         return ""
-    path = sorted(candidates)[-1][1]
-    return _read_text(path, MAX_PREVIOUS_CHARS)
-
-def _format_value(value, kind: str, unit: float, unit_label: str, decimals: int) -> str:
-    if value is None:
-        return "-"
-    if kind == "ratio":
-        return f"{float(value) * 100:.1f}%"
-    if kind == "multiple":
-        return f"{float(value):.1f}배"
-    try:
-        number = float(value) / (unit or 1)
-    except (TypeError, ValueError):
-        return str(value)
-    return f"{number:,.{decimals}f}{unit_label}"
+    for _, path in sorted(candidates, reverse=True):
+        text = _read_text(path, MAX_PREVIOUS_CHARS)
+        if not text.startswith(f"[{MISSING_KIND}]"):  # 전문을 못 구한 콜은 건너뛴다
+            return _strip_notion(text)
+    return ""
 
 
-def _financial_context(company: dict, ticker: str) -> str:
-    code = company.get("fin_code") or ticker
-    path = ""
-    for name in (code, ticker):
-        candidate = os.path.join(FINANCIALS_DIR, f"{_safe_name(name)}.json")
-        if os.path.exists(candidate):
-            path = candidate
-            break
-    if not path:
-        return "재무 데이터 없음"
-    try:
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError) as exc:
-        return f"재무 데이터 읽기 실패: {exc}"
-    columns = data.get("columns") or []
-    labels = [c.get("label") for c in columns][-2:]
-    if not labels:
-        return "재무 데이터 없음"
-    try:
-        unit = float(data.get("unit") or 1)
-    except (TypeError, ValueError):
-        unit = 1.0
-    unit_label = data.get("unit_label") or ""
-    decimals = int(data.get("decimals") or 0)
-    key_rows = {
-        "매출액", "매출총이익", "매출총이익률", "영업이익", "영업이익률",
-        "당기순이익", "순이익률", "CMBU", "CDBU", "MCBU", "AEBU",
-    }
-    periods = ", ".join(str(x) for x in labels)
-    lines = [f"[재무 탭(최근 열: {periods}, 단위: {unit_label or '-'})]"]
-    for table in data.get("tables") or []:
-        title = table.get("title") or ""
-        if title not in ("손익", "수주잔고 (RPO)", "FCFF"):
-            continue
-        lines.append(f"* {title}")
-        for row in table.get("rows") or []:
-            label = row.get("label") or ""
-            if title == "손익" and label not in key_rows:
-                continue
-            values = row.get("values") or []
-            if not values:
-                continue
-            pairs = list(zip(labels[-len(values):], values[-len(labels):]))
-            rendered = " / ".join(
-                f"{label_name} {_format_value(v, row.get('kind') or '', unit, unit_label, decimals)}"
-                for label_name, v in pairs
-            )
-            if rendered:
-                lines.append(f"  {label}: {rendered}")
-    return "\n".join(lines)
+def _strip_notion(text: str) -> str:
+    return "\n".join(x for x in text.splitlines() if not x.startswith(NOTION_LABEL)).strip()
+
+
+def _with_notion(text: str, url: str) -> str:
+    """요약 끝에 노션 전문 링크 줄을 붙인다(이미 있으면 바꾼다)."""
+    body = _strip_notion(text)
+    return f"{body}\n\n{NOTION_LABEL} {url}\n" if url else body + "\n"
 
 
 def _company_context(company: dict) -> str:
@@ -230,7 +185,6 @@ def _build_prompt(ticker: str, date: str, company: dict, transcript: str,
         ticker=ticker,
         date=date,
         company=_company_context(company),
-        financials=_financial_context(company, ticker),
         previous=previous or "이전 요약 없음",
         transcript=transcript_note + truncated,
     )
@@ -293,7 +247,6 @@ def _write_atomic(path: str, text: str) -> None:
         raise
 
 
-
 def _draft_path(ticker: str, date: str) -> str:
     return os.path.join(DRAFT_DIR, f"{_safe_name(ticker)}_{date}.txt")
 
@@ -320,7 +273,7 @@ def _call_summary(prompt: str) -> tuple:
         if strict:
             user += (
                 "\n\n[형식 재작성]\n이전 응답은 형식이 맞지 않았습니다. "
-                "반드시 '1.'부터 '6.'까지 번호 섹션을 만들고, 각 번호 아래에 "
+                "반드시 '1. 핵심 결론'부터 '6. 리스크·관전 포인트'까지 번호 섹션을 만들고, 각 제목 아래에 "
                 "불릿 없이 평문 1~4줄만 쓰세요. 다른 서두나 맺음말은 쓰지 마세요."
             )
         result = llm.chat(
@@ -355,12 +308,15 @@ def _call_summary(prompt: str) -> tuple:
 
 def run(date: str = "", ticker: str = "", force: bool = False,
         dry_run: bool = False, print_prompt: bool = False,
-        publish: bool = False, transcript_path: str = "") -> int:
+        publish: bool = False, transcript_path: str = "", notion_url: str = "") -> int:
     """전사 파일을 읽어 draft를 만들고, publish=True일 때만 summary/index에 반영한다."""
     ticker, date, path = _choose_transcript(ticker, date, transcript_path)
     today = datetime.datetime.now(KST).date().isoformat()
     if date > today:
         raise EarningsError(f"미래 날짜 전사는 요약할 수 없습니다: {date}")
+    is_domestic = re.fullmatch(r"\d{6}", ticker) is not None  # 국내 탐방ㆍ콜 노트는 노션 표 대상이 아님
+    if publish and not is_domestic and not notion_url:
+        raise EarningsError("전문을 노션에 먼저 올리고 --notion-url로 그 페이지 주소를 지정하세요.")
     transcript = _read_text(path)
     print(f"  전사 사용: {ticker}_{date}.txt ({len(transcript):,}자)")
     company = _load_company(ticker)
@@ -407,11 +363,26 @@ def run(date: str = "", ticker: str = "", force: bool = False,
         if os.path.exists(summary_path) and not force:
             print(f"{summary_path} 가 이미 있습니다. --force 없이는 덮어쓰지 않습니다.")
             return 2
-        _write_atomic(summary_path, text)
+        _write_atomic(summary_path, _with_notion(text, notion_url))
         sync.write_summary_index()
         print(f"summary 저장: {summary_path}")
         print("earnings/summary/index.json 갱신 완료")
-        print("공개 반영은 검토 후 `python sync.py`로 진행하세요.")
+        print("공개 반영은 검토 후 GitHub main에 커밋ㆍ푸시하면 다음 06:00 배치에서 됩니다.")
+    return 0
+
+
+def mark_missing(ticker: str, date: str, force: bool = False) -> int:
+    """전문을 끝내 못 구한 콜: 요약 자리에 안내문만 둔다.
+
+    서버는 요약 파일을 추가ㆍ갱신만 하므로 지우지 않고 안내문으로 덮어쓴다.
+    """
+    path = _summary_path(ticker, date)
+    if os.path.exists(path) and not force:
+        print(f"{path} 가 이미 있습니다. 안내문으로 바꾸려면 --force를 사용하세요.")
+        return 2
+    _write_atomic(path, MISSING_TEXT)
+    sync.write_summary_index()
+    print(f"전문 없음 표시: {path}")
     return 0
 
 
@@ -420,6 +391,13 @@ def _date_arg(value: str) -> str:
         return datetime.date.fromisoformat(value).isoformat()
     except ValueError as exc:
         raise argparse.ArgumentTypeError("날짜는 YYYY-MM-DD 형식으로 입력하세요.") from exc
+
+
+def _notion_arg(value: str) -> str:
+    url = value.split("?")[0].strip()
+    if not NOTION_URL_RE.fullmatch(url):
+        raise argparse.ArgumentTypeError("노션 주소는 https://app.notion.com/p/<페이지 ID> 형식이어야 합니다.")
+    return url
 
 
 def main() -> int:
@@ -437,6 +415,10 @@ def main() -> int:
     parser.add_argument("--transcript", help="전사 파일 경로를 직접 지정")
     parser.add_argument("--publish", action="store_true",
                         help="검토한 draft를 earnings/summary와 index에 반영")
+    parser.add_argument("--notion-url", type=_notion_arg, default=None,
+                        help="전문을 올린 노션 페이지 주소 (해외 실적 콜 --publish에 필수)")
+    parser.add_argument("--missing", action="store_true",
+                        help="전문을 못 구한 콜로 표시 (--ticker와 --date 필요, LLM 호출 없음)")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--dry-run", action="store_true", help="LLM 호출 후 파일을 쓰지 않음")
     group.add_argument("--print-prompt", action="store_true",
@@ -447,6 +429,10 @@ def main() -> int:
 
     if args.publish and (args.dry_run or args.print_prompt):
         parser.error("--publish는 --dry-run/--print-prompt와 함께 쓸 수 없습니다.")
+    if args.missing:
+        if not args.ticker or not args.date or args.publish or args.dry_run or args.print_prompt:
+            parser.error("--missing은 --ticker, --date와만 함께 씁니다(--force 가능).")
+        return mark_missing(args.ticker, args.date, args.force)
     if not args.ticker and not args.transcript:
         print("사용 가능한 전사(최근 30개):")
         for ticker, date, _ in _transcript_files()[-30:]:
@@ -466,6 +452,7 @@ def main() -> int:
             print_prompt=args.print_prompt,
             publish=args.publish,
             transcript_path=args.transcript or "",
+            notion_url=args.notion_url or "",
         )
     except (llm.LLMError, EarningsError, OSError) as exc:
         print(f"[실패] {exc}")
