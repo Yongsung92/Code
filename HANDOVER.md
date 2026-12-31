@@ -40,9 +40,9 @@ python market/fetch_us_themes.py   # 주달 미국 테마(상세 상승률 상�
 python macro/fetch_ai_arr.py       # AI ARR(주간+일별 이력 + 오늘 추정치)
 python run.py financials           # 재무데이터 전체 증분 실행
 python financials/fetch_financials.py FN   # 특정 기업만 재무 갱신(Fabrinet 예)
-python earnings/check_transcripts.py --ticker MU      # 전사 확인·재요약
+python earnings/check_transcripts.py --ticker MU      # 전사 확인·전문 저장(요약은 노션에 올린 뒤)
 python earnings/check_transcripts.py --dry-run       # 전사 유무만 확인
-python earnings/summarize_earnings.py --ticker MU --date 2026-12-17 --publish --force
+python earnings/summarize_earnings.py --ticker MU --date 2026-12-17 --publish --force --notion-url <노션 주소>
 python serve_dashboard.py          # 로컬 대시보드
 # 작업 전 git pull / 작업 후 commit·push (python sync.py 전체 업로드는 사용 금지)
 ```
@@ -78,7 +78,7 @@ python serve_dashboard.py          # 로컬 대시보드
 - `earnings/fetch_transcript_status.py` → Motley Fool/BigGo에 전사 전문이 올라온 기업만 `earnings/transcript_status.json`에 `available:true` 기록. 대시보드 `요약 대기`는 이 파일 기준.
 - `financials/fetch_financials.py` → 증분 갱신. 한국/미국은 최신 공시 식별자 변경 시, 대만/중국/홍콩/유럽은 `updated_at` 날짜가 오늘이 아니면 매일 재확인.
 - 재무 숫자는 정기공시(10-Q/분기·사업보고서/MOPS/Eastmoney/ESEF) 공개 시점에 반영됨(보도자료 시점 아님).
-- 실적 전사 요약은 완전 자동이 아님: 전사 게시 감지 후 `check_transcripts.py` 실행 시 다운로드·재요약. 임시요약(provisional) 로직은 폐기됨.
+- 실적 전사 요약은 완전 자동이 아님: 전사 게시 감지 후 `check_transcripts.py`로 전문을 받고, 노션 표에 올린 다음, 그 전문으로 `summarize_earnings.py --publish --notion-url`을 실행한다. 전문을 못 구한 콜은 `--missing`으로 표시만 한다. 임시요약(provisional) 로직은 폐기됨.
 
 ### 텔레그램 알림 (Lightsail 상시 systemd, 대시보드 배치와 별개)
 
