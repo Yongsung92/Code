@@ -463,6 +463,7 @@
   .vc-note-body { background: var(--surface-raise); border-radius: 8px; padding: 16px 20px; margin: 0 0 16px; max-width: 900px; line-height: 1.7; color: var(--text-primary); font-size: 14px; }
   .vc-note-body h3 { font-size: 15.5px; margin: 22px 0 8px; color: var(--text-primary); }
   .vc-note-body h3:first-child { margin-top: 0; }
+  .vc-note-body img { display: block; max-width: 100%; height: auto; margin: 8px 0; border-radius: 6px; background: #fff; }
   .vc-note-body p { margin: 6px 0; color: var(--text-secondary); }
   .vc-note-body ul { margin: 6px 0; padding-left: 20px; }
   .vc-note-body li { margin: 3px 0; }
@@ -5499,7 +5500,10 @@
         }
         out.push(h2 + "</ul>"); continue;
       }
-      if (/^#{1,2} /.test(ln)) out.push("<h3>" + vcInline(ln.replace(/^#{1,2} /, "")) + "</h3>");
+      // 그림: ![설명](notes/images/파일.png) 한 줄. 이 폴더의 그림만 허용
+      var img = /^!\[([^\]]*)\]\((notes\/images\/[\w.-]+\.png)\)\s*$/.exec(ln);
+      if (img) out.push('<img src="' + img[2] + '" alt="' + vcInline(img[1]).replace(/"/g, "&quot;") + '">');
+      else if (/^#{1,2} /.test(ln)) out.push("<h3>" + vcInline(ln.replace(/^#{1,2} /, "")) + "</h3>");
       else if (ln.trim()) out.push("<p>" + vcInline(ln) + "</p>");
       i++;
     }

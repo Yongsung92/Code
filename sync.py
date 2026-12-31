@@ -34,6 +34,7 @@ PATTERNS = [
     "valuechain/valuechain.json",
     "notes/index.json",
     "notes/*.md",
+    "notes/images/*.png",
     "records/index.json",
     "records/*.md",
     "earnings/summary/*.txt",
