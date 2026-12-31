@@ -32,7 +32,7 @@ venv/bin/python ops/notify_batch.py --env /home/ubuntu/telegram-watch/telegram.e
 서버의 배포 전용 사본(`/home/ubuntu/dashboard-repo`)을 main 최신으로 맞춘 뒤, **코드 파일만** 배치 폴더로 옮깁니다.
 옮기는 것: `*.py`, `*.sh`, `dashboard.html`, `requirements.txt`, `CLAUDE.md`(작업 안내), `*/prompts/*.txt`, `valuechain`ㆍ`financials`ㆍ`earnings`의 `companies.csv`.
 영상 요약도 옮깁니다: `youtube/*/manifest.csv`, `youtube/*/*/index.csv`, `youtube/*/*/summary/*.txt`. 추가ㆍ갱신만 하고 서버에서 지우지 않으며, 목록 CSV에 서버에만 있는 행이 있으면 덮지 않고 `deploy.log`에 "건너뜀"으로 남깁니다. 스크립트 전문(`en/`, `ko/`)은 저장소에 없으므로 옮기지 않습니다.
-투자 기록(`records/index.json`, `records/*.md`)과 학습 노트(`notes/index.json`, `notes/*.md`)도 같은 규칙으로 옮깁니다. `index.json`에 서버에만 있는 항목이 있으면 덮지 않고 "건너뜀"으로 남깁니다.
+투자 기록(`records/index.json`, `records/*.md`)과 학습 노트(`notes/index.json`, `notes/*.md`, `notes/images/*.png`)도 같은 규칙으로 옮깁니다. `index.json`에 서버에만 있는 항목이 있으면 덮지 않고 "건너뜀"으로 남깁니다.
 밸류체인 종목 스크립트 요약(`earnings/summary/*.txt`)도 추가ㆍ갱신만 합니다. `index.json`은 복사하지 않고 서버에 있는 요약 파일로 다시 만듭니다.
 데이터 파일(수집 결과 CSV/JSON, 뉴스 요약)과 서버에만 있는 `run_daily.sh`, `publish_dashboard.py`, `credentials.json`은 건드리지 않습니다.
 

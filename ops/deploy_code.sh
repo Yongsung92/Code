@@ -15,7 +15,7 @@
 #   - 추가ㆍ갱신만 한다. 저장소에서 빠져도 서버에서 지우지 않는다(.deployed_files 에 넣지 않음).
 #   - 목록 CSV는 서버 파일에만 있는 행(첫 칸 기준)이 있으면 덮지 않고 건너뛴다(서버 쪽 내용 보호).
 #   - 스크립트 전문(youtube/*/*/en|ko/)은 저장소에 없으므로 옮기지 않는다.
-# 투자 기록ㆍ학습 노트(CONTENT): records/index.json, records/*.md, notes/index.json, notes/*.md
+# 투자 기록ㆍ학습 노트(CONTENT): records/index.json, records/*.md, notes/index.json, notes/*.md, notes/images/*.png
 #   - 영상 요약과 같은 규칙(추가ㆍ갱신만). index.json에 서버에만 있는 항목이 있으면 덮지 않고 건너뛴다.
 # 종목 스크립트 요약(CONTENT): earnings/summary/*.txt
 #   - 추가ㆍ갱신만 한다. index.json은 복사하지 않고 서버에 있는 요약 파일로 다시 만든다(서버에만 있는 요약도 목록에 남음).
@@ -47,7 +47,7 @@ main() {
     | grep -vE '^\.claude/' > "$list"
   local content_list; content_list=$(mktemp)
   git -C "$REPO_DIR" -c core.quotepath=off ls-files | grep -E \
-    '^(youtube/[^/]+/(manifest\.csv|[^/]+/index\.csv|[^/]+/summary/[^/]+\.txt)|(records|notes)/(index\.json|[^/]+\.md)|earnings/summary/[^/]+\.txt)$' > "$content_list"
+    '^(youtube/[^/]+/(manifest\.csv|[^/]+/index\.csv|[^/]+/summary/[^/]+\.txt)|(records|notes)/(index\.json|[^/]+\.md)|notes/images/[^/]+\.png|earnings/summary/[^/]+\.txt)$' > "$content_list"
 
   # 3. 파이썬 문법 검사 (하나라도 틀리면 배포 안 함)
   local bad=0
