@@ -1,16 +1,13 @@
-"""실적 전사가 새로 올라왔는지 확인해, 있으면 전문을 earnings/transcripts/에 받아 둔다.
-
-요약은 여기서 만들지 않는다. 받은 전문을 먼저 노션 표에 올리고, 그 전문으로
-summarize_earnings.py --publish --notion-url을 실행한다(전문을 끝내 못 구하면 --missing).
+"""실적 전사가 새로 올라왔는지 확인해, 있으면 요약을 다시 만든다.
 
 대상:
-  - 최근 실적 발표 뒤 요약이 아직 없는 기업 → 전사가 올라오면 전문 저장
+  - 최근 실적 발표 뒤 요약이 아직 없는 기업 → 전사가 올라오면 요약 생성
 전사 출처는 BigGo Finance(https://finance.biggo.com) → Motley Fool 순서로 확인한다.
 
 사용법:
   python earnings/check_transcripts.py                 # 최근 14일 실적 중 전사가 아직 없는 기업 확인
   python earnings/check_transcripts.py --ticker MU     # 특정 티커만 확인
-  python earnings/check_transcripts.py --dry-run       # 전사 유무만 확인(저장 안 함)
+  python earnings/check_transcripts.py --dry-run       # 전사 유무만 확인(요약 실행 안 함)
 """
 import argparse
 import datetime
@@ -18,6 +15,7 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
 
 import requests
@@ -28,6 +26,7 @@ CODE_DIR = os.path.dirname(EARNINGS_DIR)
 SUMMARY_DIR = os.path.join(EARNINGS_DIR, "summary")
 TRANSCRIPT_DIR = os.path.join(EARNINGS_DIR, "transcripts")
 VALUECHAIN_PATH = os.path.join(CODE_DIR, "valuechain", "valuechain.json")
+SUMMARIZE_SCRIPT = os.path.join(EARNINGS_DIR, "summarize_earnings.py")
 KST = datetime.timezone(datetime.timedelta(hours=9))
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
 BIGGO_QUOTE_URL = "https://finance.biggo.com/quote/{ticker}/earnings-call"
@@ -220,6 +219,13 @@ def save_transcript(ticker: str, target_date: str, actual_date: str, text: str) 
     return path
 
 
+def run_summary(ticker: str, date: str, transcript_path: str) -> int:
+    cmd = [sys.executable, SUMMARIZE_SCRIPT, "--ticker", ticker, "--date", date,
+           "--transcript", transcript_path, "--publish", "--force"]
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+    return subprocess.run(cmd, cwd=CODE_DIR, env=env).returncode
+
+
 def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -231,7 +237,7 @@ def main() -> int:
                         help="확인할 티커 (여러 번 지정 가능, 생략하면 전체 대상)")
     parser.add_argument("--days", type=int, default=14,
                         help="요약 대기 기업 중 최근 며칠 실적까지 확인할지 (기본 14)")
-    parser.add_argument("--dry-run", action="store_true", help="전사 유무만 확인하고 저장하지 않음")
+    parser.add_argument("--dry-run", action="store_true", help="전사 유무만 확인하고 요약은 실행하지 않음")
     args = parser.parse_args()
 
     now = datetime.datetime.now(KST)
@@ -240,7 +246,7 @@ def main() -> int:
     if not targets:
         print("확인할 대상이 없습니다.")
         return 0
-    saved, waiting, failed = [], [], []
+    updated, waiting, failed = [], [], []
     for t in targets:
         ticker, date = t["ticker"], t["date"]
         try:
@@ -258,11 +264,14 @@ def main() -> int:
             continue
         path = save_transcript(ticker, date, found_date, text)
         print(f"  [{ticker}] 전사 저장: {path}")
-        saved.append(f"{ticker}_{date}")
+        code = run_summary(ticker, date, path)
+        if code == 0:
+            updated.append(f"{ticker}_{date}")
+        else:
+            print(f"  [{ticker}] 요약 실패 (exit {code})")
+            failed.append(ticker)
     print(f"[{datetime.datetime.now(KST):%Y-%m-%d %H:%M:%S}] 전사 확인 종료")
-    print(f"  저장 {len(saved)}건" + (": " + ", ".join(saved) if saved else ""))
-    if saved:
-        print("  다음 순서: 노션 표에 전문 올리기, 그 전문으로 summarize_earnings.py --publish --notion-url <주소>")
+    print(f"  갱신 {len(updated)}건" + (": " + ", ".join(updated) if updated else ""))
     print(f"  전사 없음 {len(waiting)}건" + (": " + ", ".join(waiting) if waiting else ""))
     if failed:
         print(f"  실패 {len(failed)}건: {', '.join(failed)}")

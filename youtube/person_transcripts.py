@@ -15,8 +15,6 @@ youtube/persons/<인물>/ 밑에 저장한다.
     summary/<video_id>.txt - 영상 내용에 맞게 주제 개수를 자유롭게 잡아 주제별 5줄 이내로 요약.
                               "주제 N:" 같은 라벨 없이 "1. ...", "2. ..." 식 번호만 붙인다
                               (채팅에서 만듦, 원문 번역이 아니라 직접 재구성한 것이라 공개 대시보드에 올라감)
-                              순서: 전문을 먼저 노션 표에 올리고, 그 전문으로 요약을 쓴 뒤, 마지막 줄에
-                              "노션 전문: https://app.notion.com/p/<페이지 ID>"를 넣는다(화면에서 링크로 보임)
 
 준비물:
   1. ffmpeg (Whisper/yt-dlp가 오디오 디코딩에 필요) - 없으면 winget으로 설치:
@@ -256,7 +254,7 @@ def process_video(entity: str, url: str, whisper_model: str, language: str, forc
         if not ko_rel:
             print("  한국어 번역은 아직 없습니다 - 채팅에서 번역을 요청하면 ko/ 폴더에 저장해드립니다.")
         if not summary_rel:
-            print("  요약도 아직 없습니다 - 전문을 노션에 올린 뒤 채팅에서 요약을 요청하면 노션 링크와 함께 summary/ 폴더에 저장해드립니다(주제 개수는 내용에 맞게, 주제당 5줄 이내).")
+            print("  요약도 아직 없습니다 - 채팅에서 요약을 요청하면 summary/ 폴더에 저장해드립니다(주제 개수는 내용에 맞게, 주제당 5줄 이내).")
 
     except Exception as e:
         key = video_id or url

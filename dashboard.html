@@ -479,8 +479,6 @@
   .vc-table span.need { color: var(--accent); font-weight: 600; font-size: 12px; }
   .past-earn-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .past-earn-body { white-space: pre-wrap; }
-  .summary-notion { white-space: normal; margin-bottom: 8px; }
-  .summary-notion a { color: var(--accent); font-weight: 600; }
   .vc-table a.fin { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 3px; cursor: pointer; }
   .vc-table a.fin:hover { color: var(--accent); }
   .vc-table .flag { font-size: 11.5px; color: var(--text-secondary); }
@@ -2822,20 +2820,6 @@
     if (persons.indexOf(current) !== -1) sel.value = current;
   }
 
-  // 요약 본문을 그리고, 마지막 "노션 전문: URL" 줄은 링크로 바꾼다(노션 주소만 허용)
-  function renderSummaryText(el, text) {
-    var m = /\n*^노션 전문:[ \t]*(https:\/\/app\.notion\.com\/p\/[0-9A-Za-z-]+)[ \t]*$/m.exec(text);
-    el.textContent = m ? text.replace(m[0], "").trim() : text;
-    if (!m) return;
-    var box = document.createElement("div"); box.className = "summary-notion";
-    var a = document.createElement("a");
-    a.href = m[1]; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = "노션 전문 보기";
-    a.title = "이 요약의 바탕이 된 전문 (노션 권한이 있는 계정만 열립니다)";
-    box.appendChild(a);
-    el.insertBefore(box, el.firstChild);
-  }
-
   function toggleGuruSummary(btn, detailRow, detailCell, summaryUrl) {
     if (!detailRow.hidden) {
       detailRow.hidden = true;
@@ -2849,7 +2833,7 @@
     fetch(summaryUrl, { cache: "no-cache" })
       .then(function (res) { if (!res.ok) throw new Error("missing"); return res.text(); })
       .then(function (text) {
-        renderSummaryText(detailCell, text.trim());
+        detailCell.textContent = text.trim();
         detailCell.dataset.loaded = "1";
       })
       .catch(function () { detailCell.textContent = "요약을 불러오지 못했습니다."; });
@@ -4842,7 +4826,7 @@
     function show(d, b) {
       nav.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
       b.classList.add("active");
-      if (cache[d]) { renderSummaryText(body, cache[d]); return; }
+      if (cache[d]) { body.textContent = cache[d]; return; }
       body.textContent = "불러오는 중...";
       var e = entries[d] || {};
       var url = e.path ? e.path : "earnings/summary/" + encodeURIComponent(ticker) + "_" + d + ".txt";
@@ -4851,7 +4835,7 @@
         .then(function (t) {
           var clean = t.trim().replace(/^\[[^\]\n]+\]\s*\n/, "");
           cache[d] = (e.title ? "[" + e.title + "]\n" + clean : clean);
-          if (b.classList.contains("active")) renderSummaryText(body, cache[d]);
+          if (b.classList.contains("active")) body.textContent = cache[d];
         })
         .catch(function () { body.textContent = "요약 파일을 불러오지 못했습니다."; });
     }
@@ -5184,9 +5168,6 @@
       else if (ts) state = "need";
       else state = dates.length ? "ok" : "none";
     }
-    // 가장 최근 실적 콜의 전문을 구하지 못한 기업: 요약 대신 안내문만 있다
-    var call = dates.filter(function (e) { return e.kind !== "영상"; })[0];
-    if (state === "ok" && call && call.kind === "전문 없음") state = "missing";
     return { state: state, dates: dates, transcript: ts };
   }
   function vcCalKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -5255,7 +5236,7 @@
     card.className = "card vc-pending-panel";
     card.innerHTML = '<div class="card-head"><div><p class="card-title">요약 대기 기업 <span></span></p>' +
       '<p class="hint vc-pending-note">실적 콜 전문이 게시됐지만 전사 기반 요약이 아직 없는 기업입니다. ' +
-      '전문을 노션에 올리고 그 전문으로 요약하면 이 목록에서 빠집니다. (<code>python earnings/check_transcripts.py</code>)</p></div></div>' +
+      '전사 전문으로 요약하면 이 목록에서 빠집니다. (<code>python earnings/check_transcripts.py</code>)</p></div></div>' +
       '<div class="scroll-x"><table class="holdings vc-table"><thead><tr>' +
       '<th>#</th><th>기업명</th><th>티커</th><th>국가</th><th class="num">최근 실적 발표일</th>' +
       '<th>전사 상태</th><th>전문</th><th>요약</th><th>비고</th>' +
@@ -5463,11 +5444,10 @@
         if (ss.state === "none") { scTd.textContent = "–"; scTd.title = "요약 없음"; }
         else {
           var sa = document.createElement("a");
-          var closed = ss.state === "need" ? "요약 필요" : ss.state === "missing" ? "전문 없음" : "✓";
-          sa.className = ss.state === "ok" ? "yes" : "need"; sa.textContent = closed;
+          var closed = ss.state === "need" ? "요약 필요" : "✓";
+          sa.className = ss.state === "need" ? "need" : "yes"; sa.textContent = closed;
           if (dates.length) {
-            sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 전사 전문 게시됨 · 요약 필요 · "
-                : ss.state === "missing" ? "최근 실적 콜 전문을 구하지 못함 · " : "")
+            sa.title = (ss.state === "need" ? c.last_earnings + " 발표분 전사 전문 게시됨 · 요약 필요 · " : "")
               + "요약 " + dates.length + "건 보기 (실적 콜ㆍ미팅)";
             pastRow = document.createElement("tr"); pastRow.hidden = true;
             var pastCell = document.createElement("td"); pastCell.colSpan = 13;
