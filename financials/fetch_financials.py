@@ -963,6 +963,9 @@ def year_figures(st: Statement) -> dict:
     v["sga"] = st.find(IS, ("TotalSellingGeneralAdministrativeExpenses",), ("판매비와관리비",))
     if v["sga"] is None and v["gross_profit"] is not None and v["op_income"] is not None:
         v["sga"] = v["gross_profit"] - v["op_income"]
+        # 매출원가 없이 영업비용 총액만 공시(안랩 2024~, 이글루ㆍ네이버ㆍ카카오): 매출총이익을 알 수 없으므로 비운다
+        if v["sga"] == 0 and v["cogs"] and st.find(IS, ("GrossProfit",), ("매출총이익",)) is None:
+            v["gross_profit"] = None
     pretax = st.find(IS, ("ProfitLossBeforeTax",), ("법인세비용차감전순이익",))
     tax = st.find(IS, ("IncomeTaxExpenseContinuingOperations",), ("법인세비용",))
     v["discontinued"] = st.find(IS, ("ProfitLossFromDiscontinuedOperations",), ("중단영업손익", "중단영업이익")) or 0
