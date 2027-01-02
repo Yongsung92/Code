@@ -82,8 +82,10 @@ def fetch_kr(code: str) -> dict:
     info = {x.get("code"): x.get("value") for x in d.get("totalInfos", [])}
     cap, ccy = _parse_cap(info.get("marketValue"))
     high52, low52 = _num(info.get("highPriceOf52Weeks")), _num(info.get("lowPriceOf52Weeks"))
+    # integration의 lastClosePrice는 '전일' 종가라 하루 늦다 -> 시가총액과 같은 기준인 basic의 최근 종가를 쓴다
+    basic = requests.get(f"https://m.stock.naver.com/api/stock/{code}/basic", headers=UA, timeout=15).json()
     return {"currency": "KRW", "cap_eok": cap, "cap_ccy": ccy, "high52": high52, "low52": low52,
-            **_derived(_num(info.get("lastClosePrice")), high52, low52)}
+            **_derived(_num(basic.get("closePrice")), high52, low52)}
 
 
 def fetch_world(code: str) -> dict:

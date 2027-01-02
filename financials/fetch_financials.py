@@ -963,9 +963,11 @@ def year_figures(st: Statement) -> dict:
     v["sga"] = st.find(IS, ("TotalSellingGeneralAdministrativeExpenses",), ("판매비와관리비",))
     if v["sga"] is None and v["gross_profit"] is not None and v["op_income"] is not None:
         v["sga"] = v["gross_profit"] - v["op_income"]
-        # 매출원가 없이 영업비용 총액만 공시(안랩 2024~, 이글루ㆍ네이버ㆍ카카오): 매출총이익을 알 수 없으므로 비운다
-        if v["sga"] == 0 and v["cogs"] and st.find(IS, ("GrossProfit",), ("매출총이익",)) is None:
-            v["gross_profit"] = None
+    # 매출원가 없이 영업비용 총액만 공시(안랩 2024~, 이글루ㆍ네이버ㆍ카카오): 매출 - 영업비용 = 영업이익이면 매출총이익을 알 수 없으므로 비운다.
+    # 영업비용을 음수로 적거나(네이버 2017~2022), 판관비ㆍ매출총이익 계정으로 겹쳐 태깅한(카카오 2016~2022) 보고서도 여기서 걸린다
+    if v["cogs"] and v["revenue"] is not None and v["op_income"] is not None \
+            and abs(v["revenue"] - abs(v["cogs"]) - v["op_income"]) <= 2_000_000:
+        v["cogs"], v["gross_profit"], v["sga"] = abs(v["cogs"]), None, 0
     pretax = st.find(IS, ("ProfitLossBeforeTax",), ("법인세비용차감전순이익",))
     tax = st.find(IS, ("IncomeTaxExpenseContinuingOperations",), ("법인세비용",))
     v["discontinued"] = st.find(IS, ("ProfitLossFromDiscontinuedOperations",), ("중단영업손익", "중단영업이익")) or 0
@@ -1535,6 +1537,10 @@ def build_kr(key: str, company: dict) -> dict:
     base_year = years[-1] if years else datetime.date.today().year - 1
     # 최근 사업보고서 다음 해의 1~3분기 (분기 3개월 값)
     quarters = quarterly_reports(key, corp_code, base_year + 1)
+    if not years and not quarters:
+        # 해가 바뀌고 첫 사업보고서가 나오기 전(1~3월)에는 작년 분기보고서로 (마키나락스)
+        base_year -= 1
+        quarters = quarterly_reports(key, corp_code, base_year + 1)
     if not years and not quarters:
         raise RuntimeError("XBRL 연차보고서가 없습니다 (사업보고서ㆍ분기보고서 없음)")
     if not years:
