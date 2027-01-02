@@ -9,9 +9,11 @@ valuechain.json에 쓴다. 시가총액은 원화(억원)로 환산해 같은 �
   - 환율(원화 환산): Yahoo 일봉 (USDKRW=X 등)
 
 기업을 추가하려면 companies.csv에 한 줄 넣고(실적 요약을 챙길 기업은 summary=Y) `python run.py valuechain`(또는 이 파일)을 실행하면 된다.
+해외 기업은 earnings/summary/에 실적 콜 요약이 하나라도 있으면 CSV가 비어 있어도 summary=Y로 본다(새 분기 '요약 대기' 알림 대상).
 """
 import csv
 import datetime
+import glob
 import json
 import os
 import re
@@ -23,6 +25,7 @@ import requests
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CSV_PATH = os.path.join(BASE_DIR, "companies.csv")
 OUT_PATH = os.path.join(BASE_DIR, "valuechain.json")
+SUMMARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "earnings", "summary")
 UA = {"User-Agent": "Mozilla/5.0"}
 
 _fx_cache = {}
@@ -123,16 +126,32 @@ def fetch_yahoo(code: str) -> dict:
             **_derived(q.get("regularMarketPrice"), high52, low52)}
 
 
+def _tickers_with_call() -> set:
+    """실적 콜 요약이 있는 티커 (첫 줄이 [탐방]ㆍ[영상] 같은 꼬리표면 실적 콜이 아니다)."""
+    found = set()
+    for path in glob.glob(os.path.join(SUMMARY_DIR, "*.txt")):
+        m = re.fullmatch(r"(.+)_\d{4}-\d{2}-\d{2}(_\d+)?\.txt", os.path.basename(path))
+        if not m or m.group(1) in found:
+            continue
+        with open(path, encoding="utf-8-sig") as f:
+            if not re.fullmatch(r"\[.+?\]", f.readline().strip()):
+                found.add(m.group(1))
+    return found
+
+
 def main() -> int:
     with open(CSV_PATH, encoding="utf-8-sig", newline="") as f:
         rows = [r for r in csv.DictReader(f) if r.get("name")]
     out, failed, codes = [], [], []
+    with_call = _tickers_with_call()
     _yahoo_session()  # 스레드마다 따로 만들지 않게 미리
 
     def quote(r):
         """시세 조회 (동시 8개). 반환 (item, code, 메시지, 실패했나)."""
         code = (r.get("naver_code") or r.get("ticker") or "").strip()
         item = {k: (r.get(k) or "").strip() for k in ("chain", "segment", "name", "country", "ticker", "product", "summary")}
+        if item["country"] != "한국" and item["ticker"] in with_call:
+            item["summary"] = "Y"
         m = re.fullmatch(r"(\d+)\.TWO?", code)  # 실적 탭 코드 (TSMC: 티커 TSM, 실적은 MOPS 2330)
         item["fin_code"] = m.group(1) if m else r.get("ticker", "")
         try:
